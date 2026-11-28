@@ -39,6 +39,10 @@ func GetReadableError(error string) string {
 		return fmt.Sprintf("the ID: \"%s\" is invalid, it should be in the form of \"owner/name\"", id)
 	}
 
+	if error == "The application:  does not exist" || error == "The application: admin/ does not exist" {
+		return "the application is not specified: the request has no application name, ID or client ID"
+	}
+
 	return error
 }
 
