@@ -338,147 +338,147 @@ func (a *Ormer) createTable() {
 	showSql := conf.GetConfigBool("showSql")
 	a.Engine.ShowSQL(showSql)
 
-	err := a.Engine.Sync2(new(Organization))
+	err := a.sync(new(Organization))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Group))
+	err = a.sync(new(Group))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(User))
+	err = a.sync(new(User))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Invitation))
+	err = a.sync(new(Invitation))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Application))
+	err = a.sync(new(Application))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Provider))
+	err = a.sync(new(Provider))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Resource))
+	err = a.sync(new(Resource))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Cert))
+	err = a.sync(new(Cert))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Key))
+	err = a.sync(new(Key))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Role))
+	err = a.sync(new(Role))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Permission))
+	err = a.sync(new(Permission))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Model))
+	err = a.sync(new(Model))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Adapter))
+	err = a.sync(new(Adapter))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Enforcer))
+	err = a.sync(new(Enforcer))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Session))
+	err = a.sync(new(Session))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Flow), new(FlowRun), new(Device))
+	err = a.sync(new(Flow), new(FlowRun), new(Device))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(McpRecord))
+	err = a.sync(new(McpRecord))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Token))
+	err = a.sync(new(Token))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Product))
+	err = a.sync(new(Product))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Payment))
+	err = a.sync(new(Payment))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Order))
+	err = a.sync(new(Order))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Plan))
+	err = a.sync(new(Plan))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Pricing))
+	err = a.sync(new(Pricing))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Subscription))
+	err = a.sync(new(Subscription))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Transaction))
+	err = a.sync(new(Transaction))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Coupon))
+	err = a.sync(new(Coupon))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(CouponUsage))
+	err = a.sync(new(CouponUsage))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Integration))
+	err = a.sync(new(Integration))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Syncer))
+	err = a.sync(new(Syncer))
 	if err != nil {
 		panic(err)
 	}
@@ -488,127 +488,192 @@ func (a *Ormer) createTable() {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Migration))
+	err = a.sync(new(Migration))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Record))
+	err = a.sync(new(Record))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Webhook))
+	err = a.sync(new(Webhook))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(WebhookEvent))
+	err = a.sync(new(WebhookEvent))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(VerificationRecord))
+	err = a.sync(new(VerificationRecord))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(MfaTotpStep))
+	err = a.sync(new(MfaTotpStep))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(MfaStepUp))
+	err = a.sync(new(MfaStepUp))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(MagicLink))
+	err = a.sync(new(MagicLink))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Ldap))
+	err = a.sync(new(Ldap))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(RadiusAccounting))
+	err = a.sync(new(RadiusAccounting))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(RadiusClient))
+	err = a.sync(new(RadiusClient))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(xormadapter.CasbinRule))
+	err = a.sync(new(xormadapter.CasbinRule))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Form))
+	err = a.sync(new(Form))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Ticket))
+	err = a.sync(new(Ticket))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Agent))
+	err = a.sync(new(Agent))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Server))
+	err = a.sync(new(Server))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Entry))
+	err = a.sync(new(Entry))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Site))
+	err = a.sync(new(Site))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Rule))
+	err = a.sync(new(Rule))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(ThirdPartyLink))
+	err = a.sync(new(ThirdPartyLink))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(PasswordHistory))
+	err = a.sync(new(PasswordHistory))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(SamlSession))
+	err = a.sync(new(SamlSession))
 	if err != nil {
 		panic(err)
 	}
 
-	err = a.Engine.Sync2(new(Setting))
+	err = a.sync(new(Setting))
 	if err != nil {
 		panic(err)
 	}
 
 	for _, table := range editionTables {
-		err = a.Engine.Sync2(table)
+		err = a.sync(table)
 		if err != nil {
 			panic(err)
 		}
 	}
+}
+
+// sync creates or updates the tables of the beans, and also widens the varchar or smaller text columns of a MySQL
+// database whose fields are larger text types now, which Sync2 leaves as they are, so that an old database does
+// not reject long values with "Data too long for column"
+func (a *Ormer) sync(beans ...interface{}) error {
+	err := a.Engine.Sync2(beans...)
+	if err != nil || a.driverName != "mysql" {
+		return err
+	}
+
+	for _, bean := range beans {
+		table, err := a.Engine.TableInfo(bean)
+		if err != nil {
+			return err
+		}
+
+		tableName := a.Engine.TableName(bean)
+		currentTypes := map[string]string{}
+		rows, err := a.Engine.DB().Query("SELECT column_name, data_type FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ?", tableName)
+		if err != nil {
+			fmt.Printf("sync() error: failed to read the columns of %s: %v\n", tableName, err)
+			continue
+		}
+		for rows.Next() {
+			var name, dataType string
+			err = rows.Scan(&name, &dataType)
+			if err != nil {
+				rows.Close()
+				return err
+			}
+			currentTypes[strings.ToLower(name)] = strings.ToUpper(dataType)
+		}
+		rows.Close()
+
+		for _, col := range table.Columns() {
+			expected := getTextTypeRank(col.SQLType.Name)
+			current, ok := currentTypes[strings.ToLower(col.Name)]
+			if expected == 0 || !ok || getTextTypeRank(current) >= expected {
+				continue
+			}
+
+			_, err = a.Engine.Exec(a.Engine.Dialect().ModifyColumnSQL(a.Engine.Quote(tableName), col))
+			if err != nil {
+				fmt.Printf("sync() error: failed to widen column %s.%s from %s to %s: %v\n", tableName, col.Name, current, col.SQLType.Name, err)
+			}
+		}
+	}
+	return nil
+}
+
+func getTextTypeRank(sqlType string) int {
+	switch strings.ToUpper(sqlType) {
+	case "VARCHAR", "CHAR":
+		return 1
+	case "TINYTEXT":
+		return 2
+	case "TEXT":
+		return 3
+	case "MEDIUMTEXT":
+		return 4
+	case "LONGTEXT":
+		return 5
+	}
+	return 0
 }
 
 // the "migration" table of the schema migrator removed in 2023 is keyed by an "id" column and is no longer used,
