@@ -840,7 +840,11 @@ func signinToUserOrganization(authForm *form.AuthForm) error {
 		return nil
 	}
 	organization, username := util.GetOwnerAndNameFromIdNoCheck(authForm.Username)
-	if organization == "" || username == "" || organization == object.CasdoorOrganization {
+	if organization == "" || username == "" {
+		return nil
+	}
+	if organization == object.CasdoorOrganization {
+		authForm.Username = username
 		return nil
 	}
 
