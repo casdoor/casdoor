@@ -473,6 +473,9 @@ func (c *ApiController) Logout() {
 				c.redirectToPostLogout(application, redirectUri, state)
 				return
 			}
+			if c.redirectAfterLogout(application, "") {
+				return
+			}
 			c.ResponseOk()
 			return
 		}
@@ -502,6 +505,10 @@ func (c *ApiController) Logout() {
 		// "post_logout_redirect_uri" has been made optional, see: https://github.com/casdoor/casdoor/issues/2151
 		if redirectUri != "" {
 			c.redirectToPostLogout(application, redirectUri, state)
+			return
+		}
+
+		if c.redirectAfterLogout(application, bcOwner) {
 			return
 		}
 
@@ -573,12 +580,48 @@ func (c *ApiController) Logout() {
 
 		// "post_logout_redirect_uri" has been made optional, see: https://github.com/casdoor/casdoor/issues/2151
 		if redirectUri == "" {
+			if c.redirectAfterLogout(application, token.Organization) {
+				return
+			}
 			c.ResponseOk()
 			return
 		}
 		c.redirectToPostLogout(application, redirectUri, state)
 		return
 	}
+}
+
+// isBrowserNavigation reports whether the browser itself opened the URL, as when an RP sends the user agent
+// to the end_session_endpoint, rather than a page fetching it or a backend calling it
+func (c *ApiController) isBrowserNavigation() bool {
+	if mode := c.Ctx.Request.Header.Get("Sec-Fetch-Mode"); mode != "" {
+		return mode == "navigate"
+	}
+	return strings.Contains(c.Ctx.Request.Header.Get("Accept"), "text/html")
+}
+
+// redirectAfterLogout sends a browser that opened the logout endpoint without "post_logout_redirect_uri" to the
+// application's homepage, or to the sign-in page, instead of leaving it on a JSON response
+func (c *ApiController) redirectAfterLogout(application *object.Application, organization string) bool {
+	if !c.isBrowserNavigation() {
+		return false
+	}
+
+	if application != nil && application.Name != "app-built-in" && application.HomepageUrl != "" {
+		c.Ctx.Redirect(http.StatusFound, application.HomepageUrl)
+		return true
+	}
+
+	if application != nil {
+		organization = application.Organization
+	}
+	originFrontend, _ := object.GetOriginFromHost(c.Ctx.Request.Host)
+	loginUrl := fmt.Sprintf("%s/login", originFrontend)
+	if organization != "" && organization != "built-in" {
+		loginUrl = fmt.Sprintf("%s/login/%s", originFrontend, url.PathEscape(organization))
+	}
+	c.Ctx.Redirect(http.StatusFound, loginUrl)
+	return true
 }
 
 // redirectToPostLogout validates "post_logout_redirect_uri" against the application's allowed
