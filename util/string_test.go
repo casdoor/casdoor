@@ -208,3 +208,33 @@ func TestParseId(t *testing.T) {
 		})
 	}
 }
+
+func TestGetOwnerAndNameAndOtherFromIdWithError(t *testing.T) {
+	scenarios := []struct {
+		description string
+		id          string
+		owner       string
+		name        string
+		application string
+		hasError    bool
+	}{
+		{"Should parse a valid id", "built-in/admin/app-built-in", "built-in", "admin", "app-built-in", false},
+		{"Should return an error for an id with too few separators", "built-in/admin", "", "", "", true},
+		{"Should return an error for an id without separators", "built-in", "", "", "", true},
+		{"Should return an error for an id with too many separators", "a/b/c/d", "", "", "", true},
+		{"Should return an error for an empty id", "", "", "", "", true},
+	}
+	for _, scenery := range scenarios {
+		t.Run(scenery.description, func(t *testing.T) {
+			owner, name, application, err := GetOwnerAndNameAndOtherFromIdWithError(scenery.id)
+			if scenery.hasError {
+				assert.NotNil(t, err, "An error is expected for id: "+scenery.id)
+			} else {
+				assert.Nil(t, err, "No error is expected for id: "+scenery.id)
+				assert.Equal(t, scenery.owner, owner, "The returned owner not is expected")
+				assert.Equal(t, scenery.name, name, "The returned name not is expected")
+				assert.Equal(t, scenery.application, application, "The returned application not is expected")
+			}
+		})
+	}
+}

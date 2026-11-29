@@ -153,6 +153,15 @@ func GetOwnerAndNameAndOtherFromId(id string) (string, string, string) {
 	return tokens[0], tokens[1], tokens[2]
 }
 
+func GetOwnerAndNameAndOtherFromIdWithError(id string) (string, string, string, error) {
+	tokens := strings.Split(id, "/")
+	if len(tokens) != 3 {
+		return "", "", "", errors.New("GetOwnerAndNameAndOtherFromId() error, wrong token count for ID: " + id)
+	}
+
+	return tokens[0], tokens[1], tokens[2], nil
+}
+
 func GetSharedOrgFromApp(rawName string) (name string, organization string) {
 	name = rawName
 	splitName := strings.Split(rawName, "-org-")

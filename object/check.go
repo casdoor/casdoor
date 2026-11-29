@@ -503,7 +503,10 @@ func CheckUserPermission(requestUserId, userId string, strict bool, lang string)
 		return false, errors.New(i18n.Translate(lang, "general:Please login first"))
 	}
 
-	userOwner := util.GetOwnerFromId(userId)
+	userOwner, _, err := util.GetOwnerAndNameFromIdWithError(userId)
+	if err != nil {
+		return false, err
+	}
 
 	if userId != "" {
 		targetUser, err := GetUser(userId)
