@@ -26,8 +26,8 @@ export function getRandomKeyForObfuscator(obfuscatorType) {
 }
 
 export const passwordObfuscatorKeyRegexes = {
-  "DES": /^[1-9a-f]{16}$/,
-  "AES": /^[1-9a-f]{32}$/,
+  "DES": /^[0-9a-fA-F]{16}$/,
+  "AES": /^[0-9a-fA-F]{32}$/,
 };
 
 function encrypt(cipher, key, iv, password) {
@@ -85,11 +85,7 @@ function encryptByAes(key, password) {
 }
 
 function getRandomHexKey(length) {
-  const characters = "123456789abcdef";
-  let key = "";
-  for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * characters.length);
-    key += characters[randomIndex];
-  }
-  return key;
+  const bytes = new Uint8Array(length / 2);
+  window.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
