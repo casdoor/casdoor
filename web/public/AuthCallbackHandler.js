@@ -106,6 +106,9 @@
   function getResponseType(innerParams) {
     var method = innerParams.get("method");
     if (method === "signup" || method === "signin") {
+      if (innerParams.get("userCode")) {
+        return "device";
+      }
       var realRedirectUri = innerParams.get("redirect_uri");
       if (realRedirectUri === null) {
         var samlRequest = getParameterIgnoreCase(innerParams, "SAMLRequest");
@@ -399,6 +402,7 @@
       invitationCode: innerParams.get("invitationCode") || "",
       redirectUri: redirectUri,
       method: method,
+      userCode: innerParams.get("userCode") || "",
       codeVerifier: codeVerifier
     };
 
@@ -515,6 +519,11 @@
       }
       return;
     }
+
+     if (responseType == "device") {
+       setStatus("Logged in successfully. You can close this window and return to your device.", false);
+       return;
+     }
 
     goToReactFallback();
   }
