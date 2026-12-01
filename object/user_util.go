@@ -288,6 +288,10 @@ func getExternalUserByFields(application *Application, field string) (*User, err
 }
 
 func SetUserField(user *User, field string, value string) (bool, error) {
+	if !util.FilterSQLIdentifier(field) {
+		return false, fmt.Errorf("invalid user field: %s", field)
+	}
+
 	bean := make(map[string]interface{})
 	if field == "password" {
 		organization, err := GetOrganizationByUser(user)

@@ -137,6 +137,11 @@ func (c *ApiController) Unlink() {
 		return
 	}
 
+	if !object.IsUserProviderField(providerType) {
+		c.ResponseError(c.T("link:Please link first"))
+		return
+	}
+
 	value := object.GetUserField(unlinkedUser, providerType)
 
 	if value == "" {

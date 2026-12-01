@@ -774,6 +774,9 @@ func getUserByProvider(organization string, provider *object.Provider, providerI
 	if provider.Category == "SAML" {
 		return object.GetUserByFields(organization, providerId)
 	}
+	if !object.IsUserProviderField(provider.Type) {
+		return nil, nil
+	}
 
 	user, err := object.GetUserByField(organization, provider.Type, providerId)
 	if err != nil || user != nil {
@@ -812,6 +815,10 @@ func checkUserFace(user *object.User, authForm *form.AuthForm, faceIdProvider *o
 func linkUserByProvider(user *object.User, provider *object.Provider, providerId string) (bool, error) {
 	if object.IsFlexibleCustomProvider(provider.Type) {
 		return object.LinkFlexibleCustomAccount(user, provider.Name, providerId)
+	}
+	// a SAML provider without a column of its own, such as Keycloak, finds its users by the NameID
+	if !object.IsUserProviderField(provider.Type) {
+		return false, nil
 	}
 	return object.LinkUserAccount(user, provider.Type, providerId)
 }

@@ -1638,7 +1638,21 @@ func GetUserInfo(user *User, scope string, aud string, host string) (*Userinfo, 
 	return &resp, nil
 }
 
+// IsUserProviderField tells whether a provider type has its own user column, the type of a provider is free text
+// and must never name another column
+func IsUserProviderField(providerType string) bool {
+	for _, field := range userProviderFields {
+		if strings.EqualFold(field, providerType) {
+			return true
+		}
+	}
+	return false
+}
+
 func LinkUserAccount(user *User, field string, value string) (bool, error) {
+	if !IsUserProviderField(field) {
+		return false, fmt.Errorf("the provider type: %s can't be linked to a user", field)
+	}
 	return SetUserField(user, field, value)
 }
 
