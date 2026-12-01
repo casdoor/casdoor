@@ -134,7 +134,7 @@ func (c *ApiController) WebAuthnSigninBegin() {
 	var sessionData *webauthn.SessionData
 
 	if userName == "" {
-		options, sessionData, err = webauthnObj.BeginDiscoverableLogin()
+		options, sessionData, err = webauthnObj.BeginDiscoverableLogin(webauthn.WithUserVerification(protocol.VerificationRequired))
 	} else {
 		var user *object.User
 		user, err = object.GetUserByFields(userOwner, userName)
@@ -152,7 +152,7 @@ func (c *ApiController) WebAuthnSigninBegin() {
 			return
 		}
 
-		options, sessionData, err = webauthnObj.BeginLogin(user)
+		options, sessionData, err = webauthnObj.BeginLogin(user, webauthn.WithUserVerification(protocol.VerificationRequired))
 	}
 
 	if err != nil {
