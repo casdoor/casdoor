@@ -54,6 +54,9 @@ type Setting struct {
 	// a global (admin-owned) Email provider used by the applications that do not list an Email provider of their own
 	DefaultEmailProvider string `xorm:"varchar(100)" json:"defaultEmailProvider"`
 
+	// a global (admin-owned) Storage provider used by the applications that do not list a Storage provider of their own
+	DefaultStorageProvider string `xorm:"varchar(100)" json:"defaultStorageProvider"`
+
 	// the elements (e.g. iframe, video) and the URL prefixes of the files they load that organization admins may use
 	// in the custom HTML of applications, besides the built-in layout and text elements and file hosts
 	CustomHtmlAllowedTags []string `xorm:"mediumtext" json:"customHtmlAllowedTags"`
@@ -150,6 +153,17 @@ func (setting *Setting) check() error {
 		}
 	}
 
+	setting.DefaultStorageProvider = strings.TrimSpace(setting.DefaultStorageProvider)
+	if setting.DefaultStorageProvider != "" {
+		provider, err := getProvider("admin", setting.DefaultStorageProvider)
+		if err != nil {
+			return err
+		}
+		if provider == nil || provider.Category != "Storage" {
+			return fmt.Errorf("the default Storage provider must be a global Storage provider")
+		}
+	}
+
 	tags := []string{}
 	for _, tag := range setting.CustomHtmlAllowedTags {
 		tag = strings.ToLower(strings.Trim(strings.TrimSpace(tag), "<>/ "))
@@ -214,6 +228,19 @@ func GetDefaultEmailProvider() (*Provider, error) {
 
 	provider, err := getProvider("admin", setting.DefaultEmailProvider)
 	if err != nil || provider == nil || provider.Category != "Email" {
+		return nil, err
+	}
+	return provider, nil
+}
+
+func GetDefaultStorageProvider() (*Provider, error) {
+	setting, err := GetSetting()
+	if err != nil || setting == nil || setting.DefaultStorageProvider == "" {
+		return nil, err
+	}
+
+	provider, err := getProvider("admin", setting.DefaultStorageProvider)
+	if err != nil || provider == nil || provider.Category != "Storage" {
 		return nil, err
 	}
 	return provider, nil

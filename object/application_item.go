@@ -111,7 +111,11 @@ func (application *Application) GetSmsProvider(method string, countryCode string
 }
 
 func (application *Application) GetStorageProvider() (*Provider, error) {
-	return application.GetProviderByCategory("Storage")
+	provider, err := application.GetProviderByCategory("Storage")
+	if err != nil || provider != nil {
+		return provider, err
+	}
+	return GetDefaultStorageProvider()
 }
 
 func (application *Application) getSignupItem(itemName string) *SignupItem {

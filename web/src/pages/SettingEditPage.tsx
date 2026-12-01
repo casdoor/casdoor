@@ -9,11 +9,13 @@ import {useAccount} from "@/hooks/use-account";
 export default function SettingEditPage() {
   const {account, setAccount} = useAccount();
   const [emailProviders, setEmailProviders] = React.useState<any[]>([]);
+  const [storageProviders, setStorageProviders] = React.useState<any[]>([]);
 
   React.useEffect(() => {
     ProviderBackend.getProviders("admin").then((res) => {
       if (res.status === "ok") {
         setEmailProviders((res.data ?? []).filter((provider) => provider.owner === "admin" && provider.category === "Email"));
+        setStorageProviders((res.data ?? []).filter((provider) => provider.owner === "admin" && provider.category === "Storage"));
       }
     });
   }, []);
@@ -66,6 +68,15 @@ export default function SettingEditPage() {
       options: () => [
         {value: "", label: i18next.t("general:None")},
         ...emailProviders.map((provider) => ({value: provider.name, label: provider.displayName ? `${provider.displayName} (${provider.name})` : provider.name})),
+      ],
+    },
+    {
+      type: "select",
+      name: "defaultStorageProvider",
+      labelKey: "setting:Default Storage provider",
+      options: () => [
+        {value: "", label: i18next.t("general:None")},
+        ...storageProviders.map((provider) => ({value: provider.name, label: provider.displayName ? `${provider.displayName} (${provider.name})` : provider.name})),
       ],
     },
     {type: "tags", name: "customHtmlAllowedTags", labelKey: "setting:Allowed custom HTML elements", placeholder: "iframe, video, source"},

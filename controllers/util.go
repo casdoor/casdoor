@@ -396,7 +396,12 @@ func (c *ApiController) GetProviderFromContext(category string) (*object.Provide
 		return nil, fmt.Errorf(c.T("util:No application is found for userId: %s"), userId)
 	}
 
-	provider, err := application.GetProviderByCategory(category)
+	var provider *object.Provider
+	if category == "Storage" {
+		provider, err = application.GetStorageProvider()
+	} else {
+		provider, err = application.GetProviderByCategory(category)
+	}
 	if err != nil {
 		return nil, err
 	}
