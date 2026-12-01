@@ -171,8 +171,13 @@ func uploadFile(provider *Provider, fullFilePath string, fileBuffer *bytes.Buffe
 
 	fileUrl, objectKey := GetUploadFileUrl(provider, fullFilePath, true)
 	objectKeyRefined := refineObjectKey(provider, objectKey)
+	if provider.Type == "Casdoor" {
+		// the Casdoor SDK puts the path into the query string as it is
+		objectKeyRefined = url.QueryEscape(objectKeyRefined)
+	}
 
-	object, err := storageProvider.Put(objectKeyRefined, fileBuffer)
+	// a new reader for every attempt of UploadFileSafe, a drained buffer would upload an empty file on a retry
+	object, err := storageProvider.Put(objectKeyRefined, bytes.NewReader(fileBuffer.Bytes()))
 	if err != nil {
 		return "", "", err
 	}
