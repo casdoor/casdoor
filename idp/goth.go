@@ -485,7 +485,12 @@ func (idp *GothIdProvider) GetUserInfo(token *oauth2.Token) (*UserInfo, error) {
 	if err != nil {
 		return nil, err
 	}
-	return getUser(gothUser, idp.Provider.Name()), nil
+	userInfo := getUser(gothUser, idp.Provider.Name())
+	// goth keeps the email_verified claim of Apple's verified ID token in the session, not in the user
+	if session, ok := idp.Session.(*apple.Session); ok {
+		userInfo.EmailVerified = userInfo.Email != "" && session.ID.EmailVerified
+	}
+	return userInfo, nil
 }
 
 func getUser(gothUser goth.User, provider string) *UserInfo {
