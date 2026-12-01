@@ -55,25 +55,35 @@ func newPermissionEnforcer(p *Permission, isEnforcing bool, permissionIDs ...str
 		return nil, err
 	}
 
+	targetPermissions, err := getPermissionEnforcerTargets(p, permissionIDs...)
+	if err != nil {
+		return nil, err
+	}
+
 	policyFilterV5 := []string{p.GetId()}
 	if len(permissionIDs) != 0 {
 		policyFilterV5 = permissionIDs
 	}
 
-	policyFilter := xormadapter.Filter{
-		// Permission enforcers only persist p rules. Legacy g rows are rebuilt from roles at runtime.
-		Ptype: []string{"p"},
-		V5:    policyFilterV5,
+	if isEnforcing {
+		targetPermissions = getEnabledPermissions(targetPermissions)
+		policyFilterV5 = []string{}
+		for _, permission := range targetPermissions {
+			policyFilterV5 = append(policyFilterV5, permission.GetId())
+		}
 	}
 
-	err = enforcer.LoadFilteredPolicy(policyFilter)
-	if err != nil {
-		return nil, err
-	}
+	if len(policyFilterV5) != 0 {
+		policyFilter := xormadapter.Filter{
+			// Permission enforcers only persist p rules. Legacy g rows are rebuilt from roles at runtime.
+			Ptype: []string{"p"},
+			V5:    policyFilterV5,
+		}
 
-	targetPermissions, err := getPermissionEnforcerTargets(p, permissionIDs...)
-	if err != nil {
-		return nil, err
+		err = enforcer.LoadFilteredPolicy(policyFilter)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	roleResolver := newPermissionRoleResolver()
@@ -92,6 +102,16 @@ func newPermissionEnforcer(p *Permission, isEnforcing bool, permissionIDs ...str
 	}
 
 	return enforcer, nil
+}
+
+func getEnabledPermissions(permissions []*Permission) []*Permission {
+	res := []*Permission{}
+	for _, permission := range permissions {
+		if permission.IsEnabled {
+			res = append(res, permission)
+		}
+	}
+	return res
 }
 
 func removeDisabledRolePolicies(enforcer *casbin.Enforcer, permissions []*Permission, roleResolver *permissionRoleResolver) error {
