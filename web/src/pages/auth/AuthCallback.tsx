@@ -116,6 +116,8 @@ export default function AuthCallback() {
   const [merging, setMerging] = React.useState(false);
   // reloaded after the provider's code was spent: the authorize request to start again, "" when there is none
   const [signinAgainUrl, setSigninAgainUrl] = React.useState<string | null>(null);
+  // signed in for the device verification page: the user goes back to the device, so stay here
+  const [deviceDone, setDeviceDone] = React.useState(false);
   const startedRef = React.useRef(false);
 
   React.useEffect(() => {
@@ -232,7 +234,17 @@ export default function AuthCallback() {
         return;
       }
 
-      if (type === "login" || type === "device") {
+      if (type === "device") {
+        const deviceApplication = params.get("application") ?? applicationName;
+        if (deviceApplication) {
+          ApplicationBackend.getApplication("admin", deviceApplication).then((appRes: any) => {
+            setApplication(appRes.status === "ok" ? appRes.data : null);
+            setDeviceDone(true);
+          }).catch(() => setDeviceDone(true));
+        } else {
+          setDeviceDone(true);
+        }
+      } else if (type === "login") {
         Setting.showMessage("success", i18next.t("application:Logged in successfully"));
         navigate(Setting.getFromLink());
       } else if (type === "code") {
@@ -433,6 +445,16 @@ export default function AuthCallback() {
             </Button>
           </div>
         </div>
+      </AuthLayout>
+    );
+  }
+
+  if (deviceDone) {
+    return (
+      <AuthLayout application={application}>
+        <Alert>
+          <AlertDescription>{i18next.t("application:Logged in successfully")}</AlertDescription>
+        </Alert>
       </AuthLayout>
     );
   }

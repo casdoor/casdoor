@@ -106,6 +106,10 @@
   function getResponseType(innerParams) {
     var method = innerParams.get("method");
     if (method === "signup" || method === "signin") {
+      // signing in on the device verification page (/login/oauth/device/:userCode)
+      if (innerParams.get("userCode")) {
+        return "device";
+      }
       var realRedirectUri = innerParams.get("redirect_uri");
       if (realRedirectUri === null) {
         var samlRequest = getParameterIgnoreCase(innerParams, "SAMLRequest");
@@ -399,6 +403,7 @@
       invitationCode: innerParams.get("invitationCode") || "",
       redirectUri: redirectUri,
       method: method,
+      userCode: innerParams.get("userCode") || "",
       codeVerifier: codeVerifier
     };
 
@@ -459,7 +464,8 @@
       return;
     }
 
-    if (shouldFallbackToReact(res)) {
+    // the device verification page shows the result with the application's branding and language
+    if (shouldFallbackToReact(res) || responseType === "device") {
       storeReactFallbackPayload({
         search: window.location.search,
         body: body,
