@@ -485,6 +485,12 @@ func (idp *GothIdProvider) GetUserInfo(token *oauth2.Token) (*UserInfo, error) {
 	if err != nil {
 		return nil, err
 	}
+	if session, ok := idp.Session.(*apple.Session); ok && gothUser.RawData == nil {
+		gothUser.RawData = map[string]interface{}{
+			"email_verified":   session.ID.EmailVerified,
+			"is_private_email": session.ID.IsPrivateEmail,
+		}
+	}
 	return getUser(gothUser, idp.Provider.Name()), nil
 }
 
