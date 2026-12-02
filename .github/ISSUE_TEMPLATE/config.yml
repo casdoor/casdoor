@@ -8,4 +8,4 @@ contact_links:
     about: Ask questions and talk with the community
   - name: Security vulnerability
     url: https://github.com/casdoor/casdoor/security/policy
-    about: Do not open a public issue, follow the security policy to report it privately
+    about: Do not open a public issue. AI-driven vulnerability scanning is treated as a cyber attack; follow the security policy to report vulnerabilities privately
