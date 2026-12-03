@@ -15,6 +15,7 @@
 package object
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
 
@@ -76,16 +77,46 @@ func SendSms(provider *Provider, content string, phoneNumbers ...string) error {
 		}
 	}
 
-	params := map[string]string{}
-	if provider.Type == sender.TencentCloud {
-		params["0"] = content
-	} else {
-		params["code"] = content
-		if provider.Type == "Alibaba Cloud PNVS SMS" {
-			params["min"] = strconv.FormatInt(conf.GetVerificationCodeTimeout(), 10)
-		}
+	params, err := getSmsParams(provider, content)
+	if err != nil {
+		return err
 	}
 
 	err = client.SendMessage(params, phoneNumbers...)
 	return err
+}
+
+// getSmsParams builds the template parameters for a provider. Most providers take
+// a single `code`; Tencent Cloud is positional (params["0"], params["1"], ...) and
+// rejects a list whose length does not match the template, so it is the one place
+// where the template shape has to be spelled out (Provider.TemplateParams).
+//
+// Supported logical names (in template order):
+//   - code:    the verification code (or the message content)
+//   - minutes: conf.GetVerificationCodeTimeout(), for templates that state validity
+func getSmsParams(provider *Provider, content string) (map[string]string, error) {
+	params := map[string]string{}
+	if provider.Type == sender.TencentCloud {
+		names := []string{"code"}
+		if strings.TrimSpace(provider.TemplateParams) != "" {
+			names = strings.Split(provider.TemplateParams, ",")
+		}
+		for i, name := range names {
+			switch strings.TrimSpace(name) {
+			case "code":
+				params[strconv.Itoa(i)] = content
+			case "minutes":
+				params[strconv.Itoa(i)] = strconv.FormatInt(conf.GetVerificationCodeTimeout(), 10)
+			default:
+				return nil, fmt.Errorf("unsupported SMS template parameter %q (supported: code, minutes)", strings.TrimSpace(name))
+			}
+		}
+		return params, nil
+	}
+
+	params["code"] = content
+	if provider.Type == "Alibaba Cloud PNVS SMS" {
+		params["min"] = strconv.FormatInt(conf.GetVerificationCodeTimeout(), 10)
+	}
+	return params, nil
 }

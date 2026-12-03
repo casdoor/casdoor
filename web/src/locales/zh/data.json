@@ -2170,6 +2170,8 @@
     "Team ID - Tooltip": "团队的唯一标识符",
     "Template code": "模板代码",
     "Template code - Tooltip": "标识特定模板的唯一编码",
+    "Template parameters": "模板参数",
+    "Template parameters - Tooltip": "短信模板的占位参数，按模板顺序逗号分隔。支持：code（验证码）、minutes（验证码有效期分钟）。单参数模板留空。",
     "Tenant ID": "租户ID",
     "Tenant ID - Tooltip": "租户的唯一标识符",
     "Test Email": "测试Email配置",
