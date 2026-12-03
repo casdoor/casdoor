@@ -111,7 +111,7 @@
     "Please register using the phone  corresponding to the invitation code": "Regístrese usando el número de teléfono correspondiente al código de invitación",
     "Please register using the username corresponding to the invitation code": "Regístrese usando el nombre de usuario correspondiente al código de invitación",
     "Session outdated, please login again": "Sesión expirada, por favor vuelva a iniciar sesión",
-    "The account has already linked another %s account": "The account has already linked another %s account",
+    "The account has already linked another %s account": "La cuenta ya está vinculada a otra cuenta %s",
     "The email domain: %s is not allowed to sign up": "El dominio de correo electrónico: %s no tiene permitido registrarse",
     "The invitation code has already been used": "El código de invitación ya ha sido utilizado",
     "The password is not allowed: %s": "Esta contraseña no está permitida: %s",
@@ -308,7 +308,7 @@
     "Only admin can modify the %s.": "Solo el administrador puede modificar los %s.",
     "The %s is immutable.": "El %s es inmutable.",
     "Unknown modify rule %s.": "Regla de modificación desconocida %s.",
-    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "La adición de un nuevo usuario a la organización 'integrada' está actualmente deshabilitada. Tenga en cuenta: todos los usuarios de la organización 'integrada' son administradores globales en Casdoor. Consulte los docs: https://casdoor.org/docs/basic/core-concepts#how  -does-casdoor-manage-itself. Si todavía desea crear un usuario para la organización 'integrada', vaya a la página de configuración de la organización y habilite la opción 'Tiene consentimiento de privilegios'."
+    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option."
   },
   "pam": {
     "%s requests access to %s": "%s solicita acceso a %s",
@@ -380,7 +380,7 @@
     "The provider type: %s is not supported": "El tipo de proveedor: %s no es compatible"
   },
   "subscription": {
-    "Error": "Error"
+    "Error": "Fallo"
   },
   "ticket": {
     "Ticket not found": "Ticket no encontrado"
