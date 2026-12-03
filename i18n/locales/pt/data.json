@@ -49,6 +49,8 @@
     "The order: %s does not exist": "O pedido: %s não existe",
     "The organization: %s does not exist": "A organização: %s não existe",
     "The organization: %s has disabled users to signin": "A organização: %s desativou o login de usuários",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "O ofuscador de senhas da organização está configurado incorretamente, peça ao administrador para corrigi-lo nas configurações da organização",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "A senha deve ser criptografada com o ofuscador de senhas %s da organização. Entre pela página de login ou criptografe a senha antes de chamar a API",
     "The plan: %s does not exist": "O plano: %s não existe",
     "The pricing: %s does not exist": "O preço: %s não existe",
     "The pricing: %s does not have plan: %s": "O preço: %s não tem o plano: %s",
@@ -259,6 +261,7 @@
     "The LDAP: %s does not exist": "O LDAP: %s não existe",
     "The client ID: %s is already used by another application": "O ID do cliente: %s já está sendo usado por outro aplicativo",
     "The object does not exist": "O objeto não existe",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "A organização: %s ainda não tem nenhum aplicativo; só é possível adicionar usuários depois de criar um aplicativo nela",
     "The organization: %s should have one application at least": "A organização: %s deve ter pelo menos um aplicativo",
     "The syncer: %s does not exist": "O sincronizador: %s não existe",
     "The token: %s does not exist": "O token: %s não existe",
@@ -270,6 +273,7 @@
     "The user: %s in line %d is duplicated with line %d": "O usuário: %s na linha %d está duplicado com a linha %d",
     "The user: %s is not found": "O usuário: %s não foi encontrado",
     "The users already exist: %s": "Os seguintes usuários já existem: %s",
+    "The verification code has expired or has already been used, please get a new code": "O código de verificação expirou ou já foi usado, solicite um novo código",
     "User is required for User category transaction": "Usuário é obrigatório para transação de categoria de usuário",
     "User not found": "Usuário não encontrado",
     "Wrong userId": "ID de usuário incorreto",
@@ -306,7 +310,9 @@
   "organization": {
     "Only admin can modify the %s.": "Apenas o administrador pode modificar o %s.",
     "The %s is immutable.": "O %s é imutável.",
+    "The %s password obfuscator key should be %d hexadecimal characters": "A chave do ofuscador de senhas %s deve ter %d caracteres hexadecimais",
     "Unknown modify rule %s.": "Regra de modificação desconhecida: %s.",
+    "Unsupported password obfuscator: %s": "Ofuscador de senhas não suportado: %s",
     "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "A adição de novos usuários à organização 'built-in' está desativada. Observe que todos os usuários nessa organização são administradores globais no Casdoor. Consulte a documentação: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Se ainda desejar criar um usuário, vá até a página de configurações da organização e habilite a opção 'Possui consentimento de privilégios'."
   },
   "pam": {

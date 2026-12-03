@@ -49,6 +49,8 @@
     "The order: %s does not exist": "Die Bestellung: %s existiert nicht",
     "The organization: %s does not exist": "Die Organisation: %s existiert nicht",
     "The organization: %s has disabled users to signin": "Die Organisation: %s hat die Anmeldung von Benutzern deaktiviert",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Der Passwortverschleierer der Organisation ist falsch konfiguriert. Bitte bitten Sie den Administrator, ihn in den Organisationseinstellungen zu korrigieren",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Das Passwort muss mit dem %s-Passwortverschleierer der Organisation verschlüsselt werden. Bitte melden Sie sich über die Anmeldeseite an oder verschlüsseln Sie das Passwort vor dem API-Aufruf",
     "The plan: %s does not exist": "Der Plan: %s existiert nicht",
     "The pricing: %s does not exist": "Die Preisgestaltung: %s existiert nicht",
     "The pricing: %s does not have plan: %s": "Die Preisgestaltung: %s hat keinen Plan: %s",
@@ -259,6 +261,7 @@
     "The LDAP: %s does not exist": "Das LDAP: %s existiert nicht",
     "The client ID: %s is already used by another application": "Die Client-ID: %s wird bereits von einer anderen Anwendung verwendet",
     "The object does not exist": "Das Objekt existiert nicht",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "Die Organisation: %s hat noch keine Anwendung. Benutzer können erst hinzugefügt werden, nachdem darin eine Anwendung erstellt wurde",
     "The organization: %s should have one application at least": "Die Organisation: %s sollte mindestens eine Anwendung haben",
     "The syncer: %s does not exist": "Der Synchronizer: %s existiert nicht",
     "The token: %s does not exist": "Das Token: %s existiert nicht",
@@ -270,6 +273,7 @@
     "The user: %s in line %d is duplicated with line %d": "Der Benutzer: %s in Zeile %d ist ein Duplikat von Zeile %d",
     "The user: %s is not found": "Der Benutzer: %s wurde nicht gefunden",
     "The users already exist: %s": "Die folgenden Benutzer existieren bereits: %s",
+    "The verification code has expired or has already been used, please get a new code": "Der Bestätigungscode ist abgelaufen oder wurde bereits verwendet, bitte fordern Sie einen neuen Code an",
     "User is required for User category transaction": "Benutzer ist für Benutzer-Kategorie-Transaktionen erforderlich",
     "User not found": "Benutzer nicht gefunden",
     "Wrong userId": "Falsche Benutzer-ID",
@@ -306,7 +310,9 @@
   "organization": {
     "Only admin can modify the %s.": "Nur der Administrator kann das %s ändern.",
     "The %s is immutable.": "Das %s ist unveränderlich.",
+    "The %s password obfuscator key should be %d hexadecimal characters": "Der Schlüssel des %s-Passwortverschleierers muss aus %d Hexadezimalzeichen bestehen",
     "Unknown modify rule %s.": "Unbekannte Änderungsregel %s.",
+    "Unsupported password obfuscator: %s": "Nicht unterstützter Passwortverschleierer: %s",
     "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Das Hinzufügen eines neuen Benutzers zur 'eingebauten' Organisation ist derzeit deaktiviert. Bitte beachten Sie: Alle Benutzer in der 'eingebauten' Organisation sind globale Administratoren in Casdoor. Siehe die Docs: https://casdoor.org/docs/basic/core-concepts#how  -does-casdoor-manage-sich selbst. Wenn Sie immer noch einen Benutzer für die 'eingebaute' Organisation erstellen möchten, gehen Sie auf die Einstellungsseite der Organisation und aktivieren Sie die Option 'Habt Berechtigungszustimmung'."
   },
   "pam": {

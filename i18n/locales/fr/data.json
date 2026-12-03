@@ -49,6 +49,8 @@
     "The order: %s does not exist": "La commande : %s n'existe pas",
     "The organization: %s does not exist": "L'organisation : %s n'existe pas",
     "The organization: %s has disabled users to signin": "L'organisation: %s a désactivé la connexion des utilisateurs",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "L'obfuscateur de mot de passe de l'organisation est mal configuré, demandez à l'administrateur de le corriger dans les paramètres de l'organisation",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Le mot de passe doit être chiffré avec l'obfuscateur de mot de passe %s de l'organisation. Connectez-vous depuis la page de connexion ou chiffrez le mot de passe avant d'appeler l'API",
     "The plan: %s does not exist": "Le plan : %s n'existe pas",
     "The pricing: %s does not exist": "Le tarif : %s n'existe pas",
     "The pricing: %s does not have plan: %s": "Le tarif : %s n'a pas de plan : %s",
@@ -259,6 +261,7 @@
     "The LDAP: %s does not exist": "Le LDAP : %s n'existe pas",
     "The client ID: %s is already used by another application": "L'ID client : %s est déjà utilisé par une autre application",
     "The object does not exist": "L'objet n'existe pas",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "L'organisation : %s n'a encore aucune application, les utilisateurs ne peuvent être ajoutés qu'après la création d'une application dans celle-ci",
     "The organization: %s should have one application at least": "L'organisation : %s doit avoir au moins une application",
     "The syncer: %s does not exist": "Le synchroniseur : %s n'existe pas",
     "The token: %s does not exist": "Le jeton : %s n'existe pas",
@@ -270,6 +273,7 @@
     "The user: %s in line %d is duplicated with line %d": "L'utilisateur : %s à la ligne %d est en double avec la ligne %d",
     "The user: %s is not found": "L'utilisateur : %s est introuvable",
     "The users already exist: %s": "Les utilisateurs suivants existent déjà : %s",
+    "The verification code has expired or has already been used, please get a new code": "Le code de vérification a expiré ou a déjà été utilisé, veuillez demander un nouveau code",
     "User is required for User category transaction": "L'utilisateur est requis pour la transaction de catégorie Utilisateur",
     "User not found": "Utilisateur introuvable",
     "Wrong userId": "ID utilisateur incorrect",
@@ -306,7 +310,9 @@
   "organization": {
     "Only admin can modify the %s.": "Seul l'administrateur peut modifier le %s.",
     "The %s is immutable.": "Le %s est immuable.",
+    "The %s password obfuscator key should be %d hexadecimal characters": "La clé de l'obfuscateur de mot de passe %s doit comporter %d caractères hexadécimaux",
     "Unknown modify rule %s.": "Règle de modification inconnue %s.",
+    "Unsupported password obfuscator: %s": "Obfuscateur de mot de passe non pris en charge : %s",
     "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "L'ajout d'un nouvel utilisateur à l'organisation « built-in » (intégrée) est actuellement désactivé. Veuillez noter : Tous les utilisateurs de l'organisation « built-in » sont des administrateurs globaux dans Casdoor. Consulter la documentation : https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Si vous souhaitez encore créer un utilisateur pour l'organisation « built-in », accédez à la page des paramètres de l'organisation et activez l'option « A le consentement aux privilèges »."
   },
   "pam": {

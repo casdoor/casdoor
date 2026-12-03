@@ -49,6 +49,8 @@
     "The order: %s does not exist": "Đơn hàng: %s không tồn tại",
     "The organization: %s does not exist": "Tổ chức: %s không tồn tại",
     "The organization: %s has disabled users to signin": "Tổ chức: %s đã vô hiệu hóa đăng nhập của người dùng",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Bộ làm rối mật khẩu của tổ chức bị cấu hình sai, vui lòng yêu cầu quản trị viên sửa trong phần cài đặt tổ chức",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Mật khẩu phải được mã hóa bằng bộ làm rối mật khẩu %s của tổ chức. Vui lòng đăng nhập từ trang đăng nhập hoặc mã hóa mật khẩu trước khi gọi API",
     "The plan: %s does not exist": "Kế hoạch: %s không tồn tại",
     "The pricing: %s does not exist": "Giá: %s không tồn tại",
     "The pricing: %s does not have plan: %s": "Giá: %s không có kế hoạch: %s",
@@ -259,6 +261,7 @@
     "The LDAP: %s does not exist": "LDAP: %s không tồn tại",
     "The client ID: %s is already used by another application": "ID ứng dụng khách: %s đã được một ứng dụng khác sử dụng",
     "The object does not exist": "Đối tượng không tồn tại",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "Tổ chức: %s chưa có ứng dụng nào, chỉ có thể thêm người dùng sau khi tạo một ứng dụng trong tổ chức này",
     "The organization: %s should have one application at least": "Tổ chức: %s cần có ít nhất một ứng dụng",
     "The syncer: %s does not exist": "Bộ đồng bộ: %s không tồn tại",
     "The token: %s does not exist": "Token: %s không tồn tại",
@@ -270,6 +273,7 @@
     "The user: %s in line %d is duplicated with line %d": "Người dùng: %s ở dòng %d bị trùng với dòng %d",
     "The user: %s is not found": "Người dùng: %s không được tìm thấy",
     "The users already exist: %s": "Những người dùng sau đã tồn tại: %s",
+    "The verification code has expired or has already been used, please get a new code": "Mã xác minh đã hết hạn hoặc đã được sử dụng, vui lòng lấy mã mới",
     "User is required for User category transaction": "Người dùng được yêu cầu cho giao dịch danh mục Người dùng",
     "User not found": "Không tìm thấy người dùng",
     "Wrong userId": "ID người dùng sai",
@@ -306,7 +310,9 @@
   "organization": {
     "Only admin can modify the %s.": "Chỉ những người quản trị mới có thể sửa đổi %s.",
     "The %s is immutable.": "%s không thể thay đổi được.",
+    "The %s password obfuscator key should be %d hexadecimal characters": "Khóa của bộ làm rối mật khẩu %s phải gồm %d ký tự thập lục phân",
     "Unknown modify rule %s.": "Quy tắc thay đổi không xác định %s.",
+    "Unsupported password obfuscator: %s": "Bộ làm rối mật khẩu không được hỗ trợ: %s",
     "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Thêm người dùng mới vào tổ chức 'built-in' (tích hợp sẵn) hiện đang bị vô hiệu hóa. Lưu ý: Tất cả người dùng trong tổ chức 'built-in' đều là quản trị viên toàn cầu trong Casdoor. Xem tài liệu: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Nếu bạn vẫn muốn tạo người dùng cho tổ chức 'built-in', hãy truy cập trang cài đặt của tổ chức và bật tùy chọn 'Có đồng ý quyền đặc biệt'."
   },
   "pam": {

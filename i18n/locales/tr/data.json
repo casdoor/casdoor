@@ -49,6 +49,8 @@
     "The order: %s does not exist": "Sipariş: %s mevcut değil",
     "The organization: %s does not exist": "Organizasyon: %s mevcut değil",
     "The organization: %s has disabled users to signin": "Organizasyon: %s kullanıcıların oturum açmasını devre dışı bıraktı",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Kuruluşun parola gizleyicisi yanlış yapılandırılmış, lütfen yöneticiden kuruluş ayarlarında düzeltmesini isteyin",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Parola, kuruluşun %s parola gizleyicisiyle şifrelenmelidir. Lütfen giriş sayfasından oturum açın veya API'yi çağırmadan önce parolayı şifreleyin",
     "The plan: %s does not exist": "Plan: %s mevcut değil",
     "The pricing: %s does not exist": "Fiyatlandırma: %s mevcut değil",
     "The pricing: %s does not have plan: %s": "Fiyatlandırma: %s planı yok: %s",
@@ -259,6 +261,7 @@
     "The LDAP: %s does not exist": "LDAP: %s mevcut değil",
     "The client ID: %s is already used by another application": "İstemci kimliği: %s zaten başka bir uygulama tarafından kullanılıyor",
     "The object does not exist": "Nesne mevcut değil",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "Kuruluş: %s henüz hiçbir uygulamaya sahip değil, kullanıcılar ancak içinde bir uygulama oluşturulduktan sonra eklenebilir",
     "The organization: %s should have one application at least": "Organizasyon: %s en az bir uygulamaya sahip olmalı",
     "The syncer: %s does not exist": "Senkronizasyon: %s mevcut değil",
     "The token: %s does not exist": "Belirteç: %s mevcut değil",
@@ -270,6 +273,7 @@
     "The user: %s in line %d is duplicated with line %d": "Kullanıcı: %s (%d. satır), %d. satır ile tekrarlanıyor",
     "The user: %s is not found": "Kullanıcı: %s bulunamadı",
     "The users already exist: %s": "Şu kullanıcılar zaten mevcut: %s",
+    "The verification code has expired or has already been used, please get a new code": "Doğrulama kodunun süresi dolmuş veya kod zaten kullanılmış, lütfen yeni bir kod alın",
     "User is required for User category transaction": "Kullanıcı kategorisi işlemi için kullanıcı gerekli",
     "User not found": "Kullanıcı bulunamadı",
     "Wrong userId": "Yanlış kullanıcı kimliği",
@@ -306,7 +310,9 @@
   "organization": {
     "Only admin can modify the %s.": "Yalnızca yönetici %s değiştirebilir.",
     "The %s is immutable.": "%s değiştirilemez.",
+    "The %s password obfuscator key should be %d hexadecimal characters": "%s parola gizleyici anahtarı %d onaltılık karakter olmalıdır",
     "Unknown modify rule %s.": "Bilinmeyen değiştirme kuralı %s.",
+    "Unsupported password obfuscator: %s": "Desteklenmeyen parola gizleyici: %s",
     "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "'built-in' (yerleşik) organizasyona yeni bir kullanıcı ekleme şu anda devre dışı bırakılmıştır. Not: 'built-in' organizasyonundaki tüm kullanıcılar Casdoor'da genel yöneticilerdir. Belgelere bakın: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Hala 'built-in' organizasyonu için bir kullanıcı oluşturmak isterseniz, organizasyonun ayarları sayfasına gidin ve 'Yetki onayı var' seçeneğini etkinleştirin."
   },
   "pam": {

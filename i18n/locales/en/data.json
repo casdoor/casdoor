@@ -49,6 +49,8 @@
     "The order: %s does not exist": "The order: %s does not exist",
     "The organization: %s does not exist": "The organization: %s does not exist",
     "The organization: %s has disabled users to signin": "The organization: %s has disabled users to signin",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API",
     "The plan: %s does not exist": "The plan: %s does not exist",
     "The pricing: %s does not exist": "The pricing: %s does not exist",
     "The pricing: %s does not have plan: %s": "The pricing: %s does not have plan: %s",
@@ -259,6 +261,7 @@
     "The LDAP: %s does not exist": "The LDAP: %s does not exist",
     "The client ID: %s is already used by another application": "The client ID: %s is already used by another application",
     "The object does not exist": "The object does not exist",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "The organization: %s has no application yet, users can only be added after an application is created in it",
     "The organization: %s should have one application at least": "The organization: %s should have one application at least",
     "The syncer: %s does not exist": "The syncer: %s does not exist",
     "The token: %s does not exist": "The token: %s does not exist",
@@ -270,6 +273,7 @@
     "The user: %s in line %d is duplicated with line %d": "The user: %s in line %d is duplicated with line %d",
     "The user: %s is not found": "The user: %s is not found",
     "The users already exist: %s": "The users already exist: %s",
+    "The verification code has expired or has already been used, please get a new code": "The verification code has expired or has already been used, please get a new code",
     "User is required for User category transaction": "User is required for User category transaction",
     "User not found": "User not found",
     "Wrong userId": "Wrong userId",
@@ -306,7 +310,9 @@
   "organization": {
     "Only admin can modify the %s.": "Only admin can modify the %s.",
     "The %s is immutable.": "The %s is immutable.",
+    "The %s password obfuscator key should be %d hexadecimal characters": "The %s password obfuscator key should be %d hexadecimal characters",
     "Unknown modify rule %s.": "Unknown modify rule %s.",
+    "Unsupported password obfuscator: %s": "Unsupported password obfuscator: %s",
     "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option."
   },
   "pam": {

@@ -751,7 +751,13 @@ func (c *ApiController) SetPassword() {
 		}
 	} else {
 		if code != c.GetSession("verifiedCode") {
-			c.ResponseError(c.T("general:Missing parameter"))
+			// the same form sent again after the code was used, e.g. a retry on a flaky network,
+			// has already set this password, so answer it the same way as the first time
+			if c.GetSession("passwordResetDigest") == util.GetHmacSha256(code, userId+"/"+newPassword) {
+				c.ResponseOk()
+				return
+			}
+			c.ResponseError(c.T("general:The verification code has expired or has already been used, please get a new code"))
 			return
 		}
 		if userId != c.GetSession("verifiedUserId") {
@@ -878,6 +884,10 @@ func (c *ApiController) SetPassword() {
 	if err != nil {
 		c.ResponseError(err.Error())
 		return
+	}
+
+	if code != "" {
+		c.SetSession("passwordResetDigest", util.GetHmacSha256(code, userId+"/"+newPassword))
 	}
 
 	c.ResponseOk()

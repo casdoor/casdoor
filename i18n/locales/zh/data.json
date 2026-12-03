@@ -49,6 +49,8 @@
     "The order: %s does not exist": "订单: %s 不存在",
     "The organization: %s does not exist": "组织: %s 不存在",
     "The organization: %s has disabled users to signin": "组织: %s 禁止用户登录",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "该组织的密码混淆配置有误，请联系管理员在组织设置中修正",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "该组织开启了 %s 密码混淆，密码需要先加密再提交，请从登录页登录，或调用 API 前先加密密码",
     "The plan: %s does not exist": "计划: %s不存在",
     "The pricing: %s does not exist": "定价: %s不存在",
     "The pricing: %s does not have plan: %s": "定价: %s没有计划: %s",
@@ -259,6 +261,7 @@
     "The LDAP: %s does not exist": "LDAP: %s 不存在",
     "The client ID: %s is already used by another application": "客户端 ID：%s 已被其他应用使用",
     "The object does not exist": "对象不存在",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "组织 %s 还没有应用，需要先在该组织中创建一个应用，才能添加用户",
     "The organization: %s should have one application at least": "组织: %s 应该拥有至少一个应用",
     "The syncer: %s does not exist": "同步器: %s 不存在",
     "The token: %s does not exist": "令牌：%s 不存在",
@@ -270,6 +273,7 @@
     "The user: %s in line %d is duplicated with line %d": "用户: %s (第 %d 行) 与第 %d 行重复",
     "The user: %s is not found": "用户: %s 未找到",
     "The users already exist: %s": "以下用户已存在: %s",
+    "The verification code has expired or has already been used, please get a new code": "验证码已过期或已使用，请重新获取验证码",
     "User is required for User category transaction": "用户类别交易需要用户",
     "User not found": "未找到用户",
     "Wrong userId": "错误的 userId",
@@ -306,7 +310,9 @@
   "organization": {
     "Only admin can modify the %s.": "仅允许管理员可以修改%s",
     "The %s is immutable.": "%s 是不可变的",
+    "The %s password obfuscator key should be %d hexadecimal characters": "%s 密码混淆的密钥应为 %d 位十六进制字符",
     "Unknown modify rule %s.": "未知的修改规则: %s",
+    "Unsupported password obfuscator: %s": "不支持的密码混淆方式：%s",
     "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "目前，向'built-in'组织添加新用户的功能已禁用。请注意：'built-in'组织中的所有用户均为Casdoor的全局管理员。请参阅文档：https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself。如果您仍希望为built-in组织创建用户，请转到该组织的设置页面并启用“特权同意”选项。"
   },
   "pam": {

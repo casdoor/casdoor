@@ -140,6 +140,11 @@ func (c *ApiController) UpdateOrganization() {
 		return
 	}
 
+	if err = object.CheckPasswordObfuscator(organization.PasswordObfuscatorType, organization.PasswordObfuscatorKey, c.GetAcceptLanguage()); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
 	if err = object.CheckOrganizationEdition(&organization); err != nil {
 		c.ResponseError(err.Error())
 		return
@@ -196,6 +201,11 @@ func (c *ApiController) AddOrganization() {
 	}
 
 	if err = object.CheckIpWhitelist(organization.IpWhitelist, c.GetAcceptLanguage()); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	if err = object.CheckPasswordObfuscator(organization.PasswordObfuscatorType, organization.PasswordObfuscatorKey, c.GetAcceptLanguage()); err != nil {
 		c.ResponseError(err.Error())
 		return
 	}

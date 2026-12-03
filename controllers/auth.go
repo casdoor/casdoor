@@ -1126,7 +1126,11 @@ func (c *ApiController) Login() {
 			if application.OrganizationObj != nil {
 				password, err = util.GetUnobfuscatedPassword(application.OrganizationObj.PasswordObfuscatorType, application.OrganizationObj.PasswordObfuscatorKey, authForm.Password)
 				if err != nil {
-					c.ResponseError(err.Error())
+					if errors.Is(err, util.ErrInvalidPasswordCipher) {
+						c.ResponseError(fmt.Sprintf(c.T("auth:The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API"), application.OrganizationObj.PasswordObfuscatorType))
+					} else {
+						c.ResponseError(c.T("auth:The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings"))
+					}
 					return
 				}
 			}

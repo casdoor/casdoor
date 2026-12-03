@@ -20,8 +20,36 @@ import (
 	"crypto/cipher"
 	"crypto/des"
 	"encoding/hex"
+	"errors"
 	"fmt"
 )
+
+var (
+	ErrInvalidPasswordObfuscator = errors.New("the password obfuscator of the organization is invalid")
+	ErrInvalidPasswordCipher     = errors.New("the password is not encrypted with the password obfuscator of the organization")
+)
+
+var passwordObfuscatorKeyLengths = map[string]int{
+	"DES": 16,
+	"AES": 32,
+}
+
+func CheckPasswordObfuscator(passwordObfuscatorType string, passwordObfuscatorKey string) (int, error) {
+	if passwordObfuscatorType == "Plain" || passwordObfuscatorType == "" {
+		return 0, nil
+	}
+
+	keyLength, ok := passwordObfuscatorKeyLengths[passwordObfuscatorType]
+	if !ok {
+		return 0, fmt.Errorf("%w: unsupported type %s", ErrInvalidPasswordObfuscator, passwordObfuscatorType)
+	}
+
+	if _, err := hex.DecodeString(passwordObfuscatorKey); err != nil || len(passwordObfuscatorKey) != keyLength {
+		return keyLength, fmt.Errorf("%w: the %s key should be %d hexadecimal characters", ErrInvalidPasswordObfuscator, passwordObfuscatorType, keyLength)
+	}
+
+	return keyLength, nil
+}
 
 func unPaddingPkcs7(s []byte, blockSize int) ([]byte, error) {
 	length := len(s)
@@ -40,17 +68,17 @@ func unPaddingPkcs7(s []byte, blockSize int) ([]byte, error) {
 func decryptDesOrAes(passwordCipher string, block cipher.Block) (string, error) {
 	passwordCipherBytes, err := hex.DecodeString(passwordCipher)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("%w: %s", ErrInvalidPasswordCipher, err.Error())
 	}
 
 	if len(passwordCipherBytes) < block.BlockSize() {
-		return "", fmt.Errorf("the password ciphertext should contain a random hexadecimal string of length %d at the beginning", block.BlockSize()*2)
+		return "", fmt.Errorf("%w: the password ciphertext should contain a random hexadecimal string of length %d at the beginning", ErrInvalidPasswordCipher, block.BlockSize()*2)
 	}
 
 	iv := passwordCipherBytes[:block.BlockSize()]
 	password := passwordCipherBytes[block.BlockSize():]
 	if len(password) == 0 || len(password)%block.BlockSize() != 0 {
-		return "", fmt.Errorf("the password ciphertext should be a non-empty hexadecimal string whose length is a multiple of %d after the random string", block.BlockSize()*2)
+		return "", fmt.Errorf("%w: the password ciphertext should be a non-empty hexadecimal string whose length is a multiple of %d after the random string", ErrInvalidPasswordCipher, block.BlockSize()*2)
 	}
 
 	mode := cipher.NewCBCDecrypter(block, iv)
@@ -58,7 +86,7 @@ func decryptDesOrAes(passwordCipher string, block cipher.Block) (string, error) 
 
 	password, err = unPaddingPkcs7(password, block.BlockSize())
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("%w: %s", ErrInvalidPasswordCipher, err.Error())
 	}
 
 	return string(password), nil
@@ -70,7 +98,7 @@ func GetUnobfuscatedPassword(passwordObfuscatorType string, passwordObfuscatorKe
 	} else if passwordObfuscatorType == "DES" || passwordObfuscatorType == "AES" {
 		key, err := hex.DecodeString(passwordObfuscatorKey)
 		if err != nil {
-			return "", err
+			return "", fmt.Errorf("%w: %s", ErrInvalidPasswordObfuscator, err.Error())
 		}
 
 		var block cipher.Block
@@ -80,11 +108,11 @@ func GetUnobfuscatedPassword(passwordObfuscatorType string, passwordObfuscatorKe
 			block, err = aes.NewCipher(key)
 		}
 		if err != nil {
-			return "", err
+			return "", fmt.Errorf("%w: %s", ErrInvalidPasswordObfuscator, err.Error())
 		}
 
 		return decryptDesOrAes(passwordCipher, block)
 	} else {
-		return "", fmt.Errorf("unsupported password obfuscator type: %s", passwordObfuscatorType)
+		return "", fmt.Errorf("%w: unsupported type %s", ErrInvalidPasswordObfuscator, passwordObfuscatorType)
 	}
 }

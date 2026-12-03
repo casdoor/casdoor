@@ -1200,7 +1200,7 @@ func AddUser(user *User, lang string) (bool, error) {
 			return false, err
 		}
 		if applicationCount == 0 {
-			return false, fmt.Errorf(i18n.Translate(lang, "general:The organization: %s should have one application at least"), organization.Name)
+			return false, fmt.Errorf(i18n.Translate(lang, "general:The organization: %s has no application yet, users can only be added after an application is created in it"), organization.Name)
 		}
 	}
 

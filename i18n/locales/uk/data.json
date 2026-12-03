@@ -49,6 +49,8 @@
     "The order: %s does not exist": "Замовлення: %s не існує",
     "The organization: %s does not exist": "Організація: %s не існує",
     "The organization: %s has disabled users to signin": "Організація: %s вимкнула вхід користувачів",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "Обфускатор паролів організації налаштовано неправильно, попросіть адміністратора виправити його в налаштуваннях організації",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "Пароль має бути зашифрований обфускатором паролів %s організації. Увійдіть через сторінку входу або зашифруйте пароль перед викликом API",
     "The plan: %s does not exist": "План: %s не існує",
     "The pricing: %s does not exist": "Тариф: %s не існує",
     "The pricing: %s does not have plan: %s": "Тариф: %s не має план: %s",
@@ -259,6 +261,7 @@
     "The LDAP: %s does not exist": "LDAP: %s не існує",
     "The client ID: %s is already used by another application": "Ідентифікатор клієнта: %s уже використовується іншим застосунком",
     "The object does not exist": "Об'єкт не існує",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "Організація: %s ще не має жодного застосунку, користувачів можна додати лише після створення в ній застосунку",
     "The organization: %s should have one application at least": "Організація: %s має мати щонайменше один додаток",
     "The syncer: %s does not exist": "Синхронізатор: %s не існує",
     "The token: %s does not exist": "Токен: %s не існує",
@@ -270,6 +273,7 @@
     "The user: %s in line %d is duplicated with line %d": "Користувач: %s у рядку %d дублюється з рядком %d",
     "The user: %s is not found": "Користувач: %s не знайдено",
     "The users already exist: %s": "Наступні користувачі вже існують: %s",
+    "The verification code has expired or has already been used, please get a new code": "Код підтвердження прострочено або вже використано, отримайте новий код",
     "User is required for User category transaction": "Користувач обов'язковий для транзакції категорії користувача",
     "User not found": "Користувача не знайдено",
     "Wrong userId": "Неправильний userId",
@@ -306,7 +310,9 @@
   "organization": {
     "Only admin can modify the %s.": "Лише адміністратор може змінити %s.",
     "The %s is immutable.": "%s незмінний.",
+    "The %s password obfuscator key should be %d hexadecimal characters": "Ключ обфускатора паролів %s має містити %d шістнадцяткових символів",
     "Unknown modify rule %s.": "Невідоме правило зміни %s.",
+    "Unsupported password obfuscator: %s": "Непідтримуваний обфускатор паролів: %s",
     "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Додавання нового користувача до організації «built-in» (вбудованої) на даний момент вимкнено. Зауважте: усі користувачі в організації «built-in» є глобальними адміністраторами в Casdoor. Дивіться документацію: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Якщо ви все ще хочете створити користувача для організації «built-in», перейдіть на сторінку налаштувань організації та увімкніть опцію «Має згоду на привілеї»."
   },
   "pam": {

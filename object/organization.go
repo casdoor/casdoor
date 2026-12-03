@@ -382,6 +382,17 @@ func checkReservedOrganizationName(name string) error {
 	return nil
 }
 
+func CheckPasswordObfuscator(passwordObfuscatorType string, passwordObfuscatorKey string, lang string) error {
+	keyLength, err := util.CheckPasswordObfuscator(passwordObfuscatorType, passwordObfuscatorKey)
+	if err == nil {
+		return nil
+	}
+	if keyLength == 0 {
+		return fmt.Errorf(i18n.Translate(lang, "organization:Unsupported password obfuscator: %s"), passwordObfuscatorType)
+	}
+	return fmt.Errorf(i18n.Translate(lang, "organization:The %s password obfuscator key should be %d hexadecimal characters"), passwordObfuscatorType, keyLength)
+}
+
 func AddOrganization(organization *Organization) (bool, error) {
 	err := checkReservedOrganizationName(organization.Name)
 	if err != nil {

@@ -49,6 +49,8 @@
     "The order: %s does not exist": "注文：%s は存在しません",
     "The organization: %s does not exist": "組織「%s」は存在しません",
     "The organization: %s has disabled users to signin": "組織: %s はユーザーのサインインを無効にしました",
+    "The password obfuscator of the organization is misconfigured, please ask the administrator to fix it in the organization settings": "組織のパスワード難読化の設定が正しくありません。管理者に組織設定で修正するよう依頼してください",
+    "The password should be encrypted with the %s password obfuscator of the organization, please sign in from the login page or encrypt the password before calling the API": "この組織では %s パスワード難読化が有効です。ログインページからサインインするか、API を呼び出す前にパスワードを暗号化してください",
     "The plan: %s does not exist": "プラン: %sは存在しません",
     "The pricing: %s does not exist": "料金: %sは存在しません",
     "The pricing: %s does not have plan: %s": "料金: %sにはプラン%sがありません",
@@ -259,6 +261,7 @@
     "The LDAP: %s does not exist": "LDAP：%s は存在しません",
     "The client ID: %s is already used by another application": "クライアント ID：%s は既に別のアプリケーションで使用されています",
     "The object does not exist": "オブジェクトが存在しません",
+    "The organization: %s has no application yet, users can only be added after an application is created in it": "組織 %s にはまだアプリケーションがありません。この組織でアプリケーションを作成してからユーザーを追加してください",
     "The organization: %s should have one application at least": "組織「%s」は少なくとも1つのアプリケーションを持っている必要があります",
     "The syncer: %s does not exist": "同期装置：%s は存在しません",
     "The token: %s does not exist": "トークン：%s は存在しません",
@@ -270,6 +273,7 @@
     "The user: %s in line %d is duplicated with line %d": "ユーザー: %s (%d 行目) は %d 行目と重複しています",
     "The user: %s is not found": "ユーザー：%s が見つかりません",
     "The users already exist: %s": "次のユーザーは既に存在します: %s",
+    "The verification code has expired or has already been used, please get a new code": "認証コードの有効期限が切れたか、すでに使用されています。新しいコードを取得してください",
     "User is required for User category transaction": "ユーザーカテゴリトランザクションにはユーザーが必要です",
     "User not found": "ユーザーが見つかりません",
     "Wrong userId": "無効なユーザーIDです",
@@ -306,7 +310,9 @@
   "organization": {
     "Only admin can modify the %s.": "管理者のみが%sを変更できます。",
     "The %s is immutable.": "%sは不変です。",
+    "The %s password obfuscator key should be %d hexadecimal characters": "%s パスワード難読化のキーは %d 桁の16進数文字である必要があります",
     "Unknown modify rule %s.": "未知の変更ルール%s。",
+    "Unsupported password obfuscator: %s": "サポートされていないパスワード難読化方式：%s",
     "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "「built-in」（組み込み）組織への新しいユーザーの追加は現在無効になっています。注意：「built-in」組織のすべてのユーザーは、Casdoor のグローバル管理者です。ドキュメントを参照してください：https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself。「built-in」組織のユーザーを作成したい場合は、組織の設定ページに移動し、「特権同意を持つ」オプションを有効にしてください。"
   },
   "pam": {
