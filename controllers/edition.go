@@ -108,8 +108,6 @@ func (c *ApiController) getEditionFeatureName(feature string) string {
 		return c.T("edition:Hardware OTP token import")
 	case edition.FeaturePluginIdp:
 		return c.T("edition:Identity provider plugins")
-	case edition.FeaturePluginIdv:
-		return c.T("edition:ID verification plugins")
 	case edition.FeatureFormFill:
 		return c.T("edition:Form autofill")
 	case edition.FeatureHsm:

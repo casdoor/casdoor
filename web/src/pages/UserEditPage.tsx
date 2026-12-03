@@ -4,6 +4,16 @@ import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
 import {ShieldCheck, Users} from "lucide-react";
 import {UnauthorizedPage} from "@/components/common/UnauthorizedPage";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
@@ -73,8 +83,9 @@ const ADDRESS_TAGS = [
 export default function UserEditPage({self}: {self?: boolean} = {}) {
   const params = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const {account, accessToken, reload: reloadAccount} = useAccount();
-  const returnUrl = new URLSearchParams(useLocation().search).get("returnUrl") ?? "";
+  const returnUrl = new URLSearchParams(location.search).get("returnUrl") ?? "";
   // "/account" edits the signed-in user, every other route takes the name from the URL
   const organizationName = self ? account?.owner ?? "" : params.organizationName ?? "";
   const userName = self ? account?.name ?? "" : params.userName ?? "";
@@ -142,6 +153,46 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
   React.useEffect(() => {
     setMfaItems(user?.multiFactorAuths ?? []);
   }, [user]);
+
+  // the ID verification provider an admin has to finish: {provider, integrationId, installed, cause}
+  const [idvSetup, setIdvSetup] = React.useState<any>(null);
+  const [verifying, setVerifying] = React.useState(false);
+  const requestVerification = (target: any) => {
+    setVerifying(true);
+    // a check on the service's own page, such as photographing a passport, comes back here
+    const back = `${window.location.origin}${location.pathname}?idv=return${window.location.hash}`;
+    UserBackend.verifyIdentification(target.owner, target.name, "", back).then((res: any) => {
+      if (res.status === "ok") {
+        if (res.data2?.status === "redirect" && res.data2.redirectUrl) {
+          window.location.href = res.data2.redirectUrl;
+        } else if (res.data2?.status === "pending") {
+          Setting.showMessage("info", i18next.t("user:The verification is still being processed, try again later"));
+        } else {
+          Setting.showMessage("success", i18next.t("user:Identity verification successful"));
+          reload();
+        }
+      } else if (res.code === "idv-unavailable" && res.data?.provider) {
+        setIdvSetup(res.data);
+      } else {
+        Setting.showMessage("error", res.msg);
+      }
+    }).finally(() => setVerifying(false));
+  };
+  const idvReturnHandled = React.useRef(false);
+  React.useEffect(() => {
+    if (idvReturnHandled.current || !user?.name || mode === "add") {
+      return;
+    }
+    const params = new URLSearchParams(location.search);
+    if (params.get("idv") !== "return") {
+      return;
+    }
+    idvReturnHandled.current = true;
+    params.delete("idv");
+    navigate({pathname: location.pathname, search: params.toString()}, {replace: true});
+    requestVerification(user);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.name, mode]);
 
   React.useEffect(() => {
     OrganizationBackend.getOrganization("admin", organizationName).then((res: any) => {
@@ -283,15 +334,8 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
       Setting.showMessage("error", i18next.t("user:Please fill in your real name first"));
       return;
     }
-    // the backend picks the provider and the logged-in user itself
-    UserBackend.verifyIdentification(user.owner, user.name, "").then((res: any) => {
-      if (res.status === "ok") {
-        Setting.showMessage("success", i18next.t("user:Identity verification successful"));
-        reload();
-      } else {
-        Setting.showMessage("error", res.msg);
-      }
-    });
+    // the backend picks the provider, and installs one from the Marketplace if the organization has none
+    requestVerification(user);
   };
 
   const isSelfOrAdmin = isSelf || isAdmin;
@@ -675,7 +719,7 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
         <div className="flex items-center gap-2">
           <Button
             // the verification result is written back to the saved user, so it needs the user to exist
-            disabled={!!user.isVerified || mode === "add"}
+            disabled={!!user.isVerified || mode === "add" || verifying}
             onClick={verifyIdentification}
           >
             {user.isVerified ? i18next.t("user:Verified") : i18next.t("user:Verify Identity")}
@@ -685,6 +729,25 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
           ) : user.isVerified ? (
             <Badge variant="success">{i18next.t("user:Identity verified")}</Badge>
           ) : null}
+          <AlertDialog open={!!idvSetup} onOpenChange={(open) => !open && setIdvSetup(null)}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{i18next.t("user:Set up ID verification")}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {idvSetup?.installed
+                    ? i18next.t("user:Casdoor installed the plugin %s from the Marketplace for ID verification, fill in its keys and users can verify").replace("%s", idvSetup.integrationId)
+                    : i18next.t("user:The ID verification provider %s does not work").replace("%s", idvSetup?.provider ?? "")}
+                </AlertDialogDescription>
+                {!idvSetup?.installed && idvSetup?.cause ? (
+                  <p className="break-all rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">{idvSetup.cause}</p>
+                ) : null}
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{i18next.t("general:Cancel")}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => navigate(`/providers/${idvSetup.provider}`)}>{i18next.t("user:Fill in the keys")}</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </AccountItemRow>
     ),

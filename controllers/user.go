@@ -18,6 +18,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/url"
 	"strings"
 
@@ -1157,6 +1158,7 @@ func (c *ApiController) ExitImpersonateUser() {
 // @Param   owner     query    string  false  "The owner of the user (optional, defaults to logged-in user)"
 // @Param   name      query    string  false  "The name of the user (optional, defaults to logged-in user)"
 // @Param   provider  query    string  false  "The name of the ID Verification provider (optional, auto-selected if not provided)"
+// @Param   returnUrl query    string  false  "Where a check on the service's own page sends the user back to, on this site"
 // @Success 200 {object} controllers.Response The Response object
 // @router /verify-identification [post]
 func (c *ApiController) VerifyIdentification() {
@@ -1177,19 +1179,17 @@ func (c *ApiController) VerifyIdentification() {
 			c.ResponseError(err.Error())
 			return
 		}
-	} else {
-		// If user is specified, check if current user has permission to verify other users
-		// Only admins can verify other users
-		loggedInUser := c.GetSessionUsername()
-		if loggedInUser != util.GetId(owner, name) && !c.IsAdmin() {
-			c.ResponseError(c.T("auth:Unauthorized operation"))
-			return
-		}
 	}
 
 	user, err := object.GetUser(util.GetId(owner, name))
 	if err != nil {
 		c.ResponseError(err.Error())
+		return
+	}
+
+	// only the user and the admins of the user's organization can verify the user
+	if c.GetSessionUsername() != util.GetId(owner, name) && (user == nil || !c.IsAdminOf(user)) {
+		c.ResponseError(c.T("auth:Unauthorized operation"))
 		return
 	}
 
@@ -1208,10 +1208,17 @@ func (c *ApiController) VerifyIdentification() {
 		return
 	}
 
+	returnUrl := c.Ctx.Input.Query("returnUrl")
+	if returnUrl != "" && !isSameSiteUrl(returnUrl, c.Ctx.Request) {
+		c.ResponseError(c.T("user:The return URL must be on this site"))
+		return
+	}
+
 	var provider *object.Provider
+	var application *object.Application
 	// If provider not specified, find suitable IDV provider from user's application
 	if providerName == "" {
-		application, err := object.GetApplicationByUser(user)
+		application, err = object.GetApplicationByUser(user)
 		if err != nil {
 			c.ResponseError(err.Error())
 			return
@@ -1222,18 +1229,26 @@ func (c *ApiController) VerifyIdentification() {
 			return
 		}
 
-		// Find IDV provider from application
-		idvProvider, err := object.GetIdvProviderByApplication(util.GetId(application.Owner, application.Name), "false", c.GetAcceptLanguage())
+		provider, err = object.GetApplicationIdvProvider(application, user)
 		if err != nil {
 			c.ResponseError(err.Error())
 			return
 		}
 
-		if idvProvider == nil {
-			c.ResponseError(c.T("provider:No ID Verification provider configured"))
+		// install the plugin for the user's ID and have the administrators fill in its keys
+		if provider == nil {
+			var installed bool
+			provider, installed, err = object.InstallIdvProvider(application, user, c.Ctx.Request.Host, c.GetAcceptLanguage())
+			unavailable := &object.IdvUnavailableError{IntegrationId: object.GetSuggestedIdvIntegration(user), Installed: installed}
+			if err != nil {
+				unavailable.Cause = err.Error()
+			} else {
+				unavailable.Provider = provider.GetId()
+				unavailable.Cause = "the provider has no keys yet"
+			}
+			c.responseIdvUnavailable(application, user, unavailable, c.T("user:ID verification is not set up yet, the administrators have been notified"))
 			return
 		}
-		provider = idvProvider
 	} else {
 		provider, err = object.GetProvider(providerName)
 		if err != nil {
@@ -1259,20 +1274,31 @@ func (c *ApiController) VerifyIdentification() {
 
 	var verified bool
 	if provider.Type == object.ProviderTypePlugin {
-		pluginProvider, err := ee.GetPluginIdvProvider(provider, user.Phone)
+		var outcome *object.IdvOutcome
+		var reason string
+		if provider.ClientSecret == "" {
+			err = fmt.Errorf("the provider has no keys yet")
+		} else {
+			outcome, reason, err = object.VerifyUserIdentityWithPlugin(user, provider, returnUrl)
+		}
 		if err != nil {
-			c.ResponseError(err.Error())
+			unavailable := &object.IdvUnavailableError{Provider: provider.GetId(), IntegrationId: provider.SubType, Cause: err.Error()}
+			c.responseIdvUnavailable(application, user, unavailable, c.T("user:ID verification is not available now, the administrators have been notified"))
 			return
 		}
-		verified, err = pluginProvider.VerifyIdentity(user.IdCardType, user.IdCard, user.RealName)
-		if err != nil {
-			c.ResponseError(err.Error())
+		if outcome == nil {
+			if reason != "" {
+				c.ResponseError(c.T("user:Identity verification failed") + ": " + reason)
+			} else {
+				c.ResponseError(c.T("user:Identity verification failed"))
+			}
 			return
 		}
-		if !verified && pluginProvider.GetReason() != "" {
-			c.ResponseError(c.T("user:Identity verification failed") + ": " + pluginProvider.GetReason())
+		if outcome.Status != "verified" {
+			c.ResponseOk("", outcome)
 			return
 		}
+		verified = true
 	} else {
 		idvProvider := object.GetIdvProviderFromProvider(provider)
 		if idvProvider == nil {
@@ -1300,5 +1326,37 @@ func (c *ApiController) VerifyIdentification() {
 		return
 	}
 
-	c.ResponseOk(user.RealName)
+	c.ResponseOk(user.RealName, &object.IdvOutcome{Status: "verified"})
+}
+
+const idvUnavailableCode = "idv-unavailable"
+
+// responseIdvUnavailable tells the administrators by email, and an administrator who is verifying right away, which
+// provider to finish
+func (c *ApiController) responseIdvUnavailable(application *object.Application, user *object.User, unavailable *object.IdvUnavailableError, msg string) {
+	organization := user.Owner
+	if application != nil {
+		organization = application.Organization
+	}
+	object.NotifyIdvAdmins(organization, user, unavailable, c.Ctx.Request.Host, c.GetAcceptLanguage())
+	if !c.IsAdminOf(user) {
+		unavailable = &object.IdvUnavailableError{IntegrationId: unavailable.IntegrationId, Installed: unavailable.Installed}
+	}
+	c.ResponseErrorWithCode(idvUnavailableCode, msg, unavailable)
+}
+
+func isSameSiteUrl(rawUrl string, request *http.Request) bool {
+	u, err := url.Parse(rawUrl)
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+		return false
+	}
+	host := request.Host
+	if origin := request.Header.Get("Origin"); origin != "" {
+		originUrl, err := url.Parse(origin)
+		if err != nil {
+			return false
+		}
+		host = originUrl.Host
+	}
+	return strings.EqualFold(u.Host, host)
 }

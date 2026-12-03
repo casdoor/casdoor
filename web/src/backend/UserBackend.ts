@@ -293,7 +293,7 @@ export function removeUserFromGroup({owner, name, groupName}) {
   }).then(res => res.json());
 }
 
-export function verifyIdentification(owner, name, provider) {
+export function verifyIdentification(owner, name, provider, returnUrl = "") {
   let url = `${Setting.ServerUrl}/api/verify-identification`;
   const params = [];
 
@@ -304,6 +304,10 @@ export function verifyIdentification(owner, name, provider) {
 
   if (provider) {
     params.push(`provider=${encodeURIComponent(provider)}`);
+  }
+
+  if (returnUrl) {
+    params.push(`returnUrl=${encodeURIComponent(returnUrl)}`);
   }
 
   if (params.length > 0) {

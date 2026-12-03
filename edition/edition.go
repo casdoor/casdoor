@@ -64,7 +64,6 @@ const (
 	FeatureSecurityOverview = "Security dashboard and reports"
 	FeatureOtpTokenImport   = "Hardware OTP token import"
 	FeaturePluginIdp        = "Identity provider plugins"
-	FeaturePluginIdv        = "ID verification plugins"
 	FeatureFormFill         = "Form autofill"
 	FeatureHsm              = "Hardware security module"
 	FeatureCertLogin        = "Certificate and UKey login"

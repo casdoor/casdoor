@@ -147,20 +147,30 @@ func GetIdpUserInfo(m *Module, config *Config, token *IdpToken) (*IdpUser, error
 	return user, err
 }
 
+// IdvRequest asks an action of kind "idv" to check a user's identity. UserId is organization/name, ReturnUrl is where
+// a check on the service's own page sends the user back to, and SessionId asks again about such a check
+type IdvRequest struct {
+	IdCardType string `json:"idCardType"`
+	IdCard     string `json:"idCard"`
+	RealName   string `json:"realName"`
+	Phone      string `json:"phone"`
+	UserId     string `json:"userId"`
+	ReturnUrl  string `json:"returnUrl"`
+	SessionId  string `json:"sessionId"`
+}
+
 type IdvResult struct {
-	Ok     bool   `json:"ok"`
-	Reason string `json:"reason"`
+	Ok          bool   `json:"ok"`
+	Reason      string `json:"reason"`
+	RedirectUrl string `json:"redirectUrl"`
+	SessionId   string `json:"sessionId"`
+	Pending     bool   `json:"pending"`
 }
 
 // VerifyIdentity runs "idv.verify" of an action of kind "idv"
-func VerifyIdentity(m *Module, config *Config, idCardType string, idCard string, realName string, phone string) (*IdvResult, error) {
+func VerifyIdentity(m *Module, config *Config, req *IdvRequest) (*IdvResult, error) {
 	res := &IdvResult{}
-	err := Call(m.Name, m.Module, m.Hosts, "idv.verify", config, map[string]string{
-		"idCardType": idCardType,
-		"idCard":     idCard,
-		"realName":   realName,
-		"phone":      phone,
-	}, res)
+	err := Call(m.Name, m.Module, m.Hosts, "idv.verify", config, req, res)
 	return res, err
 }
 

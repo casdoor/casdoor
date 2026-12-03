@@ -20,9 +20,9 @@ import (
 	"golang.org/x/oauth2"
 )
 
-// Third-party sign-in and ID verification by actions of kind "idp" and "idv" installed from the Marketplace, such as
-// the government and office IM platforms (Zhejiang Zhengding, WeLink, Yunzhijia) and the real-name checks of Tencent
-// Cloud. They need an enterprise edition license, or the edition of a paid plugin made for the commercial edition.
+// Third-party sign-in by actions of kind "idp" installed from the Marketplace, such as the government and office IM
+// platforms (Zhejiang Zhengding, WeLink, Yunzhijia). They need an enterprise edition license, or the edition of a paid
+// plugin made for the commercial edition.
 
 const (
 	idpTokenExtraKey = "casdoorPluginExtra"
@@ -181,43 +181,6 @@ func (p *pluginIdProvider) GetUserInfo(token *oauth2.Token) (*idp.UserInfo, erro
 	}, nil
 }
 
-type pluginIdvProvider struct {
-	module *action.Module
-	config *action.Config
-	phone  string
-	reason string
-}
-
-func (p *pluginIdvProvider) VerifyIdentity(idCardType string, idCard string, realName string) (bool, error) {
-	res, err := action.VerifyIdentity(p.module, p.config, idCardType, idCard, realName, p.phone)
-	if err != nil {
-		return false, err
-	}
-	p.reason = res.Reason
-	return res.Ok, nil
-}
-
-// GetPluginIdvProvider is the idv.IdvProvider of an ID Verification provider of type Plugin, the phone is sent too for
-// the three-factor check of the carriers
-func GetPluginIdvProvider(provider *object.Provider, phone string) (*pluginIdvProvider, error) {
-	if err := edition.Require(edition.Enterprise, edition.FeaturePluginIdv); err != nil {
-		return nil, err
-	}
-	if provider.SubType == "" {
-		return nil, fmt.Errorf("choose the plugin of the provider: %s", provider.Name)
-	}
-	m, _, err := object.GetInstalledAction(provider.Owner, provider.SubType, "idv")
-	if err != nil {
-		return nil, err
-	}
-	return &pluginIdvProvider{module: m, config: provider.GetActionConfig(), phone: phone}, nil
-}
-
-// GetReason is why the plugin said the identity didn't match
-func (p *pluginIdvProvider) GetReason() string {
-	return p.reason
-}
-
 // CheckProviderEdition refuses saving a provider of a kind that needs a license the instance doesn't have
 func CheckProviderEdition(provider *object.Provider) error {
 	if provider == nil || provider.Type != object.ProviderTypePlugin {
@@ -225,9 +188,6 @@ func CheckProviderEdition(provider *object.Provider) error {
 	}
 	if provider.Category == "OAuth" {
 		return requirePluginIdpEdition(provider)
-	}
-	if provider.Category == "ID Verification" {
-		return edition.Require(edition.Enterprise, edition.FeaturePluginIdv)
 	}
 	return nil
 }
