@@ -1640,7 +1640,7 @@
     "Groups they administer, with subgroups": "Zarządzane grupy wraz z podgrupami",
     "Has privilege consent": "Ma zgodę na przywileje",
     "Has privilege consent - Tooltip": "Zapobiegaj dodawaniu użytkowników do wbudowanej organizacji, jeśli HasPrivilegeConsent ma wartość false",
-    "Has privilege consent warning": "Dodawanie nowego użytkownika do organizacji „built-in' (wbudowanej) jest obecnie wyłączone. Należy zauważyć, że wszyscy użytkownicy w organizacji „built-in' są globalnymi administratorami w Casdoor. Zobacz dokumentację: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Jeśli nadal chcesz utworzyć użytkownika dla organizacji „built-in', przejdź do strony ustawień organizacji i włącz opcję „Ma zgodę na uprawnienia'.",
+    "Has privilege consent warning": "Dodawanie nowego użytkownika do organizacji „built-in' (wbudowanej) jest obecnie wyłączone. Należy zauważyć, że wszyscy użytkownicy w organizacji „built-in' są globalnymi administratorami w Casdoor. Zobacz dokumentację: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Jeśli nadal chcesz utworzyć użytkownika dla organizacji „built-in', przejdź do strony ustawień organizacji i włącz opcję „Ma zgodę na uprawnienia'.",
     "Inactive timeout minutes": "Limit bezczynności (minuty)",
     "Init score": "Początkowy wynik",
     "Init score - Tooltip": "Początkowe punkty przyznawane użytkownikom po rejestracji",

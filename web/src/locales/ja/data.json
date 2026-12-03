@@ -1640,7 +1640,7 @@
     "Groups they administer, with subgroups": "管理するグループ（サブグループを含む）",
     "Has privilege consent": "権限同意あり",
     "Has privilege consent - Tooltip": "HasPrivilegeConsentがfalseの場合、組み込み組織にユーザーを追加できません",
-    "Has privilege consent warning": "「built-in」（組み込み）組織への新しいユーザーの追加は現在無効になっています。注意：「built-in」組織のすべてのユーザーは、Casdoor のグローバル管理者です。ドキュメントを参照してください：https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself。「built-in」組織のユーザーを作成したい場合は、組織の設定ページに移動し、「特権同意を持つ」オプションを有効にしてください。",
+    "Has privilege consent warning": "「built-in」（組み込み）組織への新しいユーザーの追加は現在無効になっています。注意：「built-in」組織のすべてのユーザーは、Casdoor のグローバル管理者です。ドキュメントを参照してください：https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself。「built-in」組織のユーザーを作成したい場合は、組織の設定ページに移動し、「特権同意を持つ」オプションを有効にしてください。",
     "Inactive timeout minutes": "無操作タイムアウト（分）",
     "Init score": "イニットスコア",
     "Init score - Tooltip": "登録時にユーザーに与えられる初期スコアポイント",

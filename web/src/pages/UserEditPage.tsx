@@ -111,6 +111,33 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
     deps: [organizationName, userName],
   });
   const affiliation = useAffiliation(application, user);
+  // users in built-in are global admins, so the server refuses new ones until the
+  // organization allows it; say so before the form is filled in, not after saving
+  const [builtInOrganization, setBuiltInOrganization] = React.useState<any>(null);
+  const addingToBuiltIn = mode === "add" && user?.owner === "built-in";
+  React.useEffect(() => {
+    if (!addingToBuiltIn) {
+      return;
+    }
+    OrganizationBackend.getOrganization("admin", "built-in").then((res: any) => {
+      if (res.status === "ok" && res.data) {
+        setBuiltInOrganization(res.data);
+      }
+    });
+  }, [addingToBuiltIn]);
+
+  const allowBuiltInUsers = async() => {
+    const res: any = await OrganizationBackend.updateOrganization("admin", "built-in", {
+      ...builtInOrganization,
+      hasPrivilegeConsent: true,
+    });
+    if (res.status === "ok") {
+      setBuiltInOrganization({...builtInOrganization, hasPrivilegeConsent: true});
+      Setting.showMessage("success", i18next.t("general:Successfully saved"));
+    } else {
+      Setting.showMessage("error", res.msg);
+    }
+  };
 
   React.useEffect(() => {
     setMfaItems(user?.multiFactorAuths ?? []);
@@ -1235,6 +1262,40 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
       onSave={save}
       saving={saving}
     >
+      {addingToBuiltIn && builtInOrganization && !builtInOrganization.hasPrivilegeConsent ? (
+        <Alert variant="warning" className="mb-4">
+          <AlertTitle>{i18next.t("user:Users in built-in are global administrators")}</AlertTitle>
+          <AlertDescription>
+            <p>
+              {i18next.t(
+                "user:A user in the built-in organization can manage every organization, application and user of this Casdoor, so adding users to built-in is turned off. To let a colleague manage your own users and applications, create an organization and add them to it as an admin (turn on \"Is admin\").",
+              )}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" asChild>
+                <Link to="/organizations">{i18next.t("user:Create an organization instead")}</Link>
+              </Button>
+              <ConfirmButton
+                size="sm"
+                variant="outline"
+                destructive={false}
+                title={i18next.t("user:Allow adding global administrators?")}
+                description={i18next.t(
+                  "user:This turns on \"Has privilege consent\" for the built-in organization. Every user you add to built-in will be able to manage this whole Casdoor.",
+                )}
+                onConfirm={allowBuiltInUsers}
+              >
+                {i18next.t("user:Allow adding users to built-in")}
+              </ConfirmButton>
+              <Button size="sm" variant="ghost" asChild>
+                <a href="https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself" target="_blank" rel="noreferrer">
+                  {i18next.t("general:Learn more")}
+                </a>
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      ) : null}
       {isSelf && user.needUpdatePassword ? (
         <Alert variant="warning" className="mb-4">
           <AlertTitle>{i18next.t("user:You need to update your password")}</AlertTitle>

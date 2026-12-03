@@ -1640,7 +1640,7 @@
     "Groups they administer, with subgroups": "Yönettiği gruplar (alt gruplarla)",
     "Has privilege consent": "Ayrıcalık onayı var",
     "Has privilege consent - Tooltip": "HasPrivilegeConsent yanlış ise yerleşik organizasyona kullanıcı eklemeyi engelle",
-    "Has privilege consent warning": "'built-in' (yerleşik) organizasyona yeni bir kullanıcı ekleme şu anda devre dışı bırakılmıştır. Not: 'built-in' organizasyonundaki tüm kullanıcılar Casdoor'da genel yöneticilerdir. Belgelere bakın: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Hala 'built-in' organizasyonu için bir kullanıcı oluşturmak isterseniz, organizasyonun ayarları sayfasına gidin ve 'Yetki onayı var' seçeneğini etkinleştirin.",
+    "Has privilege consent warning": "'built-in' (yerleşik) organizasyona yeni bir kullanıcı ekleme şu anda devre dışı bırakılmıştır. Not: 'built-in' organizasyonundaki tüm kullanıcılar Casdoor'da genel yöneticilerdir. Belgelere bakın: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Hala 'built-in' organizasyonu için bir kullanıcı oluşturmak isterseniz, organizasyonun ayarları sayfasına gidin ve 'Yetki onayı var' seçeneğini etkinleştirin.",
     "Inactive timeout minutes": "Hareketsizlik zaman aşımı (dakika)",
     "Init score": "Başlangıç puanı",
     "Init score - Tooltip": "Kullanıcılara kayıt sırasında verilen başlangıç puanları",

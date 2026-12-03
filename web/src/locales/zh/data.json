@@ -1643,7 +1643,7 @@
     "Groups they administer, with subgroups": "管理的组（含子组）",
     "Has privilege consent": "特权同意",
     "Has privilege consent - Tooltip": "如果为假，则禁止为built-in组织新增用户",
-    "Has privilege consent warning": "目前，向'built-in'组织添加新用户的功能已禁用。请注意：'built-in'组织中的所有用户均为Casdoor的全局管理员。请参阅文档：https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself。如果您仍希望为'built-in'组织创建用户，请转到该组织的设置页面并启用“特权同意”选项。",
+    "Has privilege consent warning": "目前，向'built-in'组织添加新用户的功能已禁用。请注意：'built-in'组织中的所有用户均为Casdoor的全局管理员。请参阅文档：https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself。如果您仍希望为'built-in'组织创建用户，请转到该组织的设置页面并启用“特权同意”选项。",
     "Inactive timeout minutes": "空闲超时分钟数",
     "Init score": "初始积分",
     "Init score - Tooltip": "用户注册后所拥有的初始积分",
@@ -2729,7 +2729,13 @@
     "Your account has been deleted": "账号已注销",
     "Your password must be updated before you can continue to use your account, please click the \"Modify password...\" button below": "你必须先更新密码才能继续使用账号，请点击下方的“修改密码...”按钮",
     "Zip code": "邮政编码",
-    "input password": "输入密码"
+    "input password": "输入密码",
+    "Users in built-in are global administrators": "built-in 组织的用户都是全局管理员",
+    "A user in the built-in organization can manage every organization, application and user of this Casdoor, so adding users to built-in is turned off. To let a colleague manage your own users and applications, create an organization and add them to it as an admin (turn on \"Is admin\").": "built-in 组织里的用户能管理这个 Casdoor 的所有组织、应用和用户，所以默认不能往 built-in 加用户。要让同事管理你自己的用户和应用，请新建一个组织，把同事加进去并打开“是组织管理员”。",
+    "Create an organization instead": "改为新建组织",
+    "Allow adding global administrators?": "允许添加全局管理员吗？",
+    "This turns on \"Has privilege consent\" for the built-in organization. Every user you add to built-in will be able to manage this whole Casdoor.": "这会打开 built-in 组织的“特权同意”。之后加进 built-in 的每个用户都能管理整个 Casdoor。",
+    "Allow adding users to built-in": "允许向 built-in 添加用户"
   },
   "verification": {
     "Is used": "已使用",

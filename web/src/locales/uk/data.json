@@ -1640,7 +1640,7 @@
     "Groups they administer, with subgroups": "Групи, якими керує, з підгрупами",
     "Has privilege consent": "Має привілейовану згоду",
     "Has privilege consent - Tooltip": "Запобігти додаванню користувачів до вбудованої організації, якщо HasPrivilegeConsent є false",
-    "Has privilege consent warning": "Додавання нового користувача до організації 'built-in' наразі вимкнено. Зверніть увагу: всі користувачі в організації 'built-in' є глобальними адміністраторами в Casdoor. Зверніться до документації: https://casdoor.org/docs/basic/core-concepts#how-does-casdoor-manage-itself. Якщо ви все одно хочете створити користувача для організації 'built-in', перейдіть на сторінку налаштувань організації та увімкніть параметр 'Has privilege consent'.",
+    "Has privilege consent warning": "Додавання нового користувача до організації 'built-in' наразі вимкнено. Зверніть увагу: всі користувачі в організації 'built-in' є глобальними адміністраторами в Casdoor. Зверніться до документації: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. Якщо ви все одно хочете створити користувача для організації 'built-in', перейдіть на сторінку налаштувань організації та увімкніть параметр 'Has privilege consent'.",
     "Inactive timeout minutes": "Тайм-аут неактивності (хвилини)",
     "Init score": "Початковий бал",
     "Init score - Tooltip": "Початкові балові очки, що нараховуються користувачам при реєстрації",
