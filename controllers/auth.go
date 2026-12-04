@@ -1362,6 +1362,13 @@ func (c *ApiController) Login() {
 			}
 		}
 
+		setOAuthProperties := func(user *object.User) (bool, error) {
+			if provider.IsWeComInternal() {
+				return provider.SetWeComOAuthProperties(organization, user, userInfo, token)
+			}
+			return object.SetUserOAuthProperties(organization, user, provider.Type, userInfo, token, provider.UserMapping)
+		}
+
 		if authForm.Method == "signup" || authForm.Method == "signin" {
 			user := &object.User{}
 			if provider.Category == "SAML" && !object.IsFlexibleCustomProvider(provider.Type) {
@@ -1382,7 +1389,7 @@ func (c *ApiController) Login() {
 			if user != nil && !user.IsDeleted {
 				// Sign in via OAuth (want to sign up but already have account)
 				// sync info from 3rd-party if possible
-				_, err = object.SetUserOAuthProperties(organization, user, provider.Type, userInfo, token, provider.UserMapping)
+				_, err = setOAuthProperties(user)
 				if err != nil {
 					c.ResponseError(err.Error())
 					return
@@ -1573,7 +1580,7 @@ func (c *ApiController) Login() {
 				}
 
 				// sync info from 3rd-party if possible
-				_, err = object.SetUserOAuthProperties(organization, user, provider.Type, userInfo, token, provider.UserMapping)
+				_, err = setOAuthProperties(user)
 				if err != nil {
 					c.ResponseError(err.Error())
 					return
@@ -1636,7 +1643,7 @@ func (c *ApiController) Login() {
 			}
 
 			// sync info from 3rd-party if possible
-			_, err = object.SetUserOAuthProperties(organization, user, provider.Type, userInfo, token, provider.UserMapping)
+			_, err = setOAuthProperties(user)
 			if err != nil {
 				c.ResponseError(err.Error())
 				return
