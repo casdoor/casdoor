@@ -20,7 +20,13 @@ import (
 	"strings"
 )
 
-var jsonTypeErrorRegex = regexp.MustCompile(`^json: cannot unmarshal (\w+)(?: \S+)? into Go (?:struct field \w+\.(\S+)|value) of type (\S+)$`)
+var (
+	jsonTypeErrorRegex    = regexp.MustCompile(`^json: cannot unmarshal (\w+)(?: \S+)? into (?:Go struct field \w+\.(\S+)|Go value|\w+\.(\S+)) of type (\S+)$`)
+	dataTooLongErrorRegex = regexp.MustCompile(`Error 1406 \(22001\): Data too long for column '(\w+)'(?: at row \d+)?`)
+)
+
+// GetColumnMaxLength returns the maximum length of a database column, or 0 when it is not known
+var GetColumnMaxLength func(column string) int
 
 // GetReadableError rewrites the raw errors of Go that reach the API caller into what the caller can act on
 func GetReadableError(error string) string {
@@ -29,10 +35,23 @@ func GetReadableError(error string) string {
 	}
 
 	if match := jsonTypeErrorRegex.FindStringSubmatch(error); match != nil {
-		if match[2] == "" {
-			return fmt.Sprintf("invalid JSON: the request body should be %s, not %s", describeJsonType(match[3]), describeJsonType(match[1]))
+		field := match[2] + match[3]
+		if field == "" {
+			return fmt.Sprintf("invalid JSON: the request body should be %s, not %s", describeJsonType(match[4]), describeJsonType(match[1]))
 		}
-		return fmt.Sprintf("invalid JSON: the field \"%s\" should be %s, not %s", match[2], describeJsonType(match[3]), describeJsonType(match[1]))
+		return fmt.Sprintf("invalid JSON: the field \"%s\" should be %s, not %s", field, describeJsonType(match[4]), describeJsonType(match[1]))
+	}
+
+	if dataTooLongErrorRegex.MatchString(error) {
+		return dataTooLongErrorRegex.ReplaceAllStringFunc(error, func(text string) string {
+			column := dataTooLongErrorRegex.FindStringSubmatch(text)[1]
+			if GetColumnMaxLength != nil {
+				if maxLength := GetColumnMaxLength(column); maxLength > 0 {
+					return fmt.Sprintf("the value of the field \"%s\" is too long, it can have at most %d characters", SnakeToCamel(column), maxLength)
+				}
+			}
+			return fmt.Sprintf("the value of the field \"%s\" is too long", SnakeToCamel(column))
+		})
 	}
 
 	if id, ok := strings.CutPrefix(error, "GetOwnerAndNameFromId() error, wrong token count for ID: "); ok {

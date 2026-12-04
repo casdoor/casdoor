@@ -15,6 +15,7 @@
 package object
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -92,6 +93,21 @@ type ScopeItem struct {
 	DisplayName string   `json:"displayName"`
 	Description string   `json:"description"`
 	Tools       []string `json:"tools"` // MCP tools allowed by this scope
+}
+
+// UnmarshalJSON also takes a scope given by its name alone, as in ["openid", "profile"]
+func (item *ScopeItem) UnmarshalJSON(data []byte) error {
+	var name string
+	if json.Unmarshal(data, &name) == nil {
+		*item = ScopeItem{Name: name}
+		return nil
+	}
+
+	type scopeItem ScopeItem
+	if err := json.Unmarshal(data, (*scopeItem)(item)); err != nil {
+		return fmt.Errorf("a scope should be a name or an object like {\"name\": \"openid\"}, not: %s", string(data))
+	}
+	return nil
 }
 
 type Application struct {

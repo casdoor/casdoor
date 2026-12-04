@@ -19,7 +19,7 @@ var managedKinds = []string{"organization", "provider", "role", "permission", "g
 
 var idProperty = map[string]interface{}{
 	"type":        "string",
-	"description": "The ID of the object: \"<owner>/<name>\"",
+	"description": "The ID of the object: \"<owner>/<name>\", an organization or application may be given by its name alone",
 }
 
 func stringProperty(description string) map[string]interface{} {
@@ -94,10 +94,10 @@ func getGetTool(k *kind) *toolDef {
 		Properties:  map[string]interface{}{"id": idProperty},
 		Required:    []string{"id"},
 		Organization: func(t *toolCall) (string, error) {
-			return t.getKindOrganization(k, t.getString("id")), nil
+			return t.getKindOrganization(k, k.normalizeId(t.getString("id"))), nil
 		},
 		Run: func(t *toolCall) (string, error) {
-			id, err := t.requireString("id")
+			id, err := t.requireKindId(k)
 			if err != nil {
 				return "", err
 			}
@@ -164,10 +164,10 @@ func getUpdateTool(k *kind) *toolDef {
 		},
 		Required: []string{"id", "fields"},
 		Organization: func(t *toolCall) (string, error) {
-			return t.getKindOrganization(k, t.getString("id")), nil
+			return t.getKindOrganization(k, k.normalizeId(t.getString("id"))), nil
 		},
 		Run: func(t *toolCall) (string, error) {
-			id, err := t.requireString("id")
+			id, err := t.requireKindId(k)
 			if err != nil {
 				return "", err
 			}
@@ -218,10 +218,10 @@ func getDeleteTool(k *kind) *toolDef {
 		Properties:  map[string]interface{}{"id": idProperty},
 		Required:    []string{"id"},
 		Organization: func(t *toolCall) (string, error) {
-			return t.getKindOrganization(k, t.getString("id")), nil
+			return t.getKindOrganization(k, k.normalizeId(t.getString("id"))), nil
 		},
 		Run: func(t *toolCall) (string, error) {
-			id, err := t.requireString("id")
+			id, err := t.requireKindId(k)
 			if err != nil {
 				return "", err
 			}
@@ -257,6 +257,29 @@ func (t *toolCall) getUpdateFields(k *kind) (map[string]interface{}, error) {
 		}
 	}
 	return t.getObject("fields")
+}
+
+// normalizeId adds the owner "admin" to the bare name of an organization or application, whose owner is always "admin"
+func (k *kind) normalizeId(id string) string {
+	if id == "" || strings.Contains(id, "/") {
+		return id
+	}
+	if k.Name == "organization" || k.Name == "application" {
+		return "admin/" + id
+	}
+	return id
+}
+
+func (t *toolCall) requireKindId(k *kind) (string, error) {
+	id, err := t.requireString("id")
+	if err != nil {
+		return "", err
+	}
+	id = k.normalizeId(id)
+	if !strings.Contains(id, "/") {
+		return "", fmt.Errorf("the ID: \"%s\" should be \"<owner>/<name>\", where the owner of a %s is its organization", id, k.Name)
+	}
+	return id, nil
 }
 
 // getKindOrganization is the organization of the object with the ID, without loading it when the ID tells

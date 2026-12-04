@@ -22,6 +22,7 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"sync"
 
 	"github.com/beego/beego/v2/server/web"
 	"github.com/casdoor/casdoor/conf"
@@ -703,4 +704,38 @@ func (a *Ormer) dropLegacyMigrationTable() error {
 		return nil
 	}
 	return a.Engine.DropTables(new(Migration))
+}
+
+func init() {
+	util.GetColumnMaxLength = getColumnMaxLength
+}
+
+var (
+	columnMaxLengths     map[string]int
+	columnMaxLengthsOnce sync.Once
+)
+
+// getColumnMaxLength is the length of a column in the database, or 0 when the tables give the column different lengths
+func getColumnMaxLength(column string) int {
+	columnMaxLengthsOnce.Do(func() {
+		columnMaxLengths = map[string]int{}
+		if ormer == nil {
+			return
+		}
+		tables, err := ormer.Engine.DBMetas()
+		if err != nil {
+			return
+		}
+		for _, table := range tables {
+			for _, col := range table.Columns() {
+				length, ok := columnMaxLengths[col.Name]
+				if ok && length != int(col.Length) {
+					columnMaxLengths[col.Name] = 0
+					continue
+				}
+				columnMaxLengths[col.Name] = int(col.Length)
+			}
+		}
+	})
+	return columnMaxLengths[column]
 }

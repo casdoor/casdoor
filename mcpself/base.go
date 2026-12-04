@@ -210,7 +210,7 @@ func BuildMcpResponse(id interface{}, result interface{}, err *McpError) McpResp
 
 // sendInvalidParamsError sends an invalid params error
 func (c *McpController) sendInvalidParamsError(id interface{}, details string) {
-	c.McpResponseError(id, -32602, "Invalid params", details)
+	c.McpResponseError(id, -32602, "Invalid params: "+util.GetReadableError(details), details)
 }
 
 // SendToolResult sends a successful tool execution result
@@ -232,7 +232,7 @@ func (c *McpController) SendToolErrorResult(id interface{}, errorMsg string) {
 		Content: []TextContent{
 			{
 				Type: "text",
-				Text: errorMsg,
+				Text: util.GetReadableError(errorMsg),
 			},
 		},
 		IsError: true,
