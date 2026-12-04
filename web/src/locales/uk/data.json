@@ -249,6 +249,7 @@
     "SAML reply URL": "URL-адреса відповіді SAML",
     "SAML single logout URL": "URL єдиного виходу SAML",
     "SCIM URL": "URL SCIM",
+    "Fill in the SCIM URL, or turn off provisioning": "Укажіть URL SCIM або вимкніть надання облікових записів",
     "SSL cert": "Сертифікат SSL",
     "SSL cert - Tooltip": "Сертифікат SSL для захисту HTTPS-з'єднань із застосунком",
     "Save the application first, the check uses the saved settings and your own account": "Спершу збережіть програму, перевірка використовує збережені налаштування і ваш обліковий запис",

@@ -249,6 +249,7 @@
     "SAML reply URL": "URL de resposta do SAML",
     "SAML single logout URL": "URL de logout único do SAML",
     "SCIM URL": "URL do SCIM",
+    "Fill in the SCIM URL, or turn off provisioning": "Preencha a URL do SCIM ou desative o provisionamento",
     "SSL cert": "Certificado SSL",
     "SSL cert - Tooltip": "Certificado SSL para proteger conexões HTTPS com a aplicação",
     "Save the application first, the check uses the saved settings and your own account": "Salve a aplicação primeiro, o teste usa as configurações salvas e a sua própria conta",

@@ -249,6 +249,7 @@
     "SAML reply URL": "URL phản hồi SAML",
     "SAML single logout URL": "URL đăng xuất một lần SAML",
     "SCIM URL": "URL SCIM",
+    "Fill in the SCIM URL, or turn off provisioning": "Hãy điền URL SCIM hoặc tắt cấp phát tài khoản",
     "SSL cert": "Chứng chỉ SSL",
     "SSL cert - Tooltip": "Chứng chỉ SSL để bảo mật kết nối HTTPS với ứng dụng",
     "Save the application first, the check uses the saved settings and your own account": "Hãy lưu ứng dụng trước, phần thử dùng cài đặt đã lưu và tài khoản của bạn",

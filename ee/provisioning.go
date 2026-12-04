@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"sync"
 	"time"
 
@@ -67,8 +68,8 @@ func CheckProvisioningConfig(application *object.Application) error {
 
 	switch config.Type {
 	case object.ProvisioningTypeScim:
-		if config.Url == "" {
-			return fmt.Errorf("the SCIM URL of the provisioning is empty")
+		if strings.TrimSpace(config.Url) == "" {
+			return fmt.Errorf("provisioning is turned on but its SCIM URL is empty: fill in the SCIM URL on the Provisioning tab of the application, or turn provisioning off")
 		}
 	case object.ProvisioningTypeDatabase:
 		syncer, err := getProvisioningSyncer(application, config)

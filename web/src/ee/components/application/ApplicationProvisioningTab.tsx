@@ -213,7 +213,7 @@ export function ApplicationProvisioningTab({application, updateField, mode}: {ap
       </FormRow>
       {type === "SCIM" ? (
         <>
-          <FormRow labelKey="application:SCIM URL">
+          <FormRow labelKey="application:SCIM URL" required error={config.isEnabled && !config.url?.trim() ? i18next.t("application:Fill in the SCIM URL, or turn off provisioning") : undefined}>
             <Input placeholder="https://app.example.com/scim/v2" value={config.url ?? ""} onChange={(e) => set("url", e.target.value)} />
           </FormRow>
           <FormRow labelKey="token:Access token">

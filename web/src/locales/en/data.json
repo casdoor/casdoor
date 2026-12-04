@@ -270,6 +270,7 @@
     "SAML reply URL": "SAML reply URL",
     "SAML single logout URL": "SAML single logout URL",
     "SCIM URL": "SCIM URL",
+    "Fill in the SCIM URL, or turn off provisioning": "Fill in the SCIM URL, or turn off provisioning",
     "SSL cert": "SSL cert",
     "SSL cert - Tooltip": "SSL certificate for securing HTTPS connections to the application",
     "Save the application first, the check uses the saved settings and your own account": "Save the application first, the check uses the saved settings and your own account",

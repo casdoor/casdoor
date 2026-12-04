@@ -789,6 +789,13 @@ func CheckPermissionForUpdateUser(oldUser, newUser *User, isAdmin bool, allowDis
 		if !userVisible(isAdmin, item) {
 			newUser.CountryCode = oldUser.CountryCode
 		} else {
+			// the country code is picked in the phone field, so a user who may change the phone may change it too
+			phoneItem := GetAccountItemByName("Phone", organization)
+			if item != nil && item.ModifyRule == "Admin" && phoneItem != nil && phoneItem.ModifyRule == "Self" && userVisible(isAdmin, phoneItem) {
+				countryCodeItem := *item
+				countryCodeItem.ModifyRule = "Self"
+				item = &countryCodeItem
+			}
 			itemsChanged = append(itemsChanged, item)
 		}
 	}

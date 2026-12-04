@@ -1312,6 +1312,14 @@ func (c *ApiController) Login() {
 			token, err = idProvider.GetToken(authForm.Code)
 			tracing.End(tokenSpan, err)
 			if err != nil {
+				if strings.Contains(err.Error(), "invalid_grant") {
+					providerName := provider.Type
+					if strings.HasPrefix(provider.Type, "Custom") && provider.DisplayName != "" {
+						providerName = provider.DisplayName
+					}
+					c.ResponseError(fmt.Sprintf(c.T("auth:The sign-in with %s has expired or was already used, please sign in again"), providerName))
+					return
+				}
 				c.ResponseError(err.Error())
 				return
 			}
@@ -1798,8 +1806,12 @@ func (c *ApiController) Login() {
 			resp = c.HandleLoggedIn(application, user, &authForm)
 
 			c.Ctx.Input.SetParam("recordUserId", user.GetId())
+		} else if authForm.Code != "" {
+			// the second step of a provider sign-in whose session is gone, e.g. finished in another tab
+			c.ResponseError(c.T("auth:Please sign in again"))
+			return
 		} else {
-			c.ResponseError(fmt.Sprintf(c.T("auth:Unknown authentication type (not password or provider), form = %s"), util.StructToJson(authForm)))
+			c.ResponseError(c.T("auth:Unknown authentication type (not password or provider)"))
 			return
 		}
 	}

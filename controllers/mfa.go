@@ -107,8 +107,12 @@ func (c *ApiController) MfaSetupVerify() {
 	dest := c.Ctx.Request.Form.Get("dest")
 	countryCode := c.Ctx.Request.Form.Get("countryCode")
 
-	if mfaType == "" || passcode == "" {
-		c.ResponseError("missing auth type or passcode")
+	if mfaType == "" {
+		c.ResponseError("missing the MFA type")
+		return
+	}
+	if passcode == "" {
+		c.ResponseError(c.T("mfa:Please enter the verification code"))
 		return
 	}
 

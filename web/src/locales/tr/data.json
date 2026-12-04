@@ -249,6 +249,7 @@
     "SAML reply URL": "SAML yanıt URL'si",
     "SAML single logout URL": "SAML tekli oturum kapatma URL'si",
     "SCIM URL": "SCIM URL'si",
+    "Fill in the SCIM URL, or turn off provisioning": "SCIM URL'sini girin veya hesap sağlamayı kapatın",
     "SSL cert": "SSL sertifikası",
     "SSL cert - Tooltip": "Uygulamaya HTTPS bağlantılarını güvence altına almak için SSL sertifikası",
     "Save the application first, the check uses the saved settings and your own account": "Önce uygulamayı kaydedin, deneme kayıtlı ayarları ve kendi hesabınızı kullanır",

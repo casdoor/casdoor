@@ -251,6 +251,7 @@
     "SAML reply URL": "SAML回复URL",
     "SAML single logout URL": "SAML 单点登出 URL",
     "SCIM URL": "SCIM 地址",
+    "Fill in the SCIM URL, or turn off provisioning": "请填写 SCIM 地址，或关闭账号供应",
     "SSL cert": "SSL证书",
     "SSL cert - Tooltip": "用于保护应用HTTPS连接的SSL证书",
     "Save the application first, the check uses the saved settings and your own account": "请先保存应用，试用按已保存的设置、用你自己的账号验证",

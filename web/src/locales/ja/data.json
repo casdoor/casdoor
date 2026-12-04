@@ -249,6 +249,7 @@
     "SAML reply URL": "SAMLリプライURL",
     "SAML single logout URL": "SAML シングルログアウト URL",
     "SCIM URL": "SCIM URL",
+    "Fill in the SCIM URL, or turn off provisioning": "SCIM URL を入力するか、プロビジョニングをオフにしてください",
     "SSL cert": "SSL証明書",
     "SSL cert - Tooltip": "HTTPSコネクション保護用SSL証明書",
     "Save the application first, the check uses the saved settings and your own account": "先にアプリを保存してください。保存済みの設定とあなた自身のアカウントで確認します",
