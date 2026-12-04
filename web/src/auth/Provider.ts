@@ -447,18 +447,52 @@ export function getLoginHint(): string {
   return new URLSearchParams(window.location.search).get("login_hint") ?? "";
 }
 
-export function getAuthUrl(application: any, provider: any, method: string, code?: string) {
-  const url = buildAuthUrl(application, provider, method, code);
-  const loginHint = getLoginHint();
-  const param = LOGIN_HINT_PARAMS[Setting.isCustomOAuthType(provider?.type) ? "Custom" : provider?.type];
-  if (!url || !loginHint || !param || method === "link" || !/^https?:/.test(url) || url.includes(`${param}=`)) {
+// the OIDC prompt values each identity provider accepts; Google rejects prompt=login, so only these are passed on
+const PROMPT_VALUES: Record<string, string[]> = {
+  "Google": ["consent", "select_account"],
+  "AzureAD": ["login", "consent", "select_account"],
+  "MicrosoftOnline": ["login", "consent", "select_account"],
+  "Okta": ["login", "consent"],
+  "Auth0": ["login", "consent"],
+  "ADFS": ["login"],
+  "Casdoor": ["login"],
+  "Custom": ["login", "consent", "select_account"],
+  "GitHub": ["select_account"],
+};
+
+/**
+ * The prompt that the application sent to Casdoor's own authorize page, limited to the values the
+ * upstream identity provider supports, so that the user can e.g. pick another Google account
+ */
+export function getUpstreamPrompt(providerType: string): string {
+  const allowed = PROMPT_VALUES[providerType];
+  if (!allowed) {
+    return "";
+  }
+  const prompt = new URLSearchParams(window.location.search).get("prompt") ?? "";
+  return prompt.split(" ").filter(value => allowed.includes(value)).join(" ");
+}
+
+function appendParam(url: string, param: string, value: string) {
+  if (!value || url.includes(`${param}=`)) {
     return url;
   }
-
   const hashIndex = url.indexOf("#");
   const base = hashIndex === -1 ? url : url.slice(0, hashIndex);
   const hash = hashIndex === -1 ? "" : url.slice(hashIndex);
-  return `${base}${base.includes("?") ? "&" : "?"}${param}=${encodeURIComponent(loginHint)}${hash}`;
+  return `${base}${base.includes("?") ? "&" : "?"}${param}=${encodeURIComponent(value)}${hash}`;
+}
+
+export function getAuthUrl(application: any, provider: any, method: string, code?: string) {
+  const url = buildAuthUrl(application, provider, method, code);
+  if (!url || method === "link" || !/^https?:/.test(url)) {
+    return url;
+  }
+
+  const type = Setting.isCustomOAuthType(provider?.type) ? "Custom" : provider?.type;
+  const loginHintParam = LOGIN_HINT_PARAMS[type];
+  const withHint = loginHintParam ? appendParam(url, loginHintParam, getLoginHint()) : url;
+  return appendParam(withHint, "prompt", getUpstreamPrompt(type));
 }
 
 function buildAuthUrl(application: any, provider: any, method: string, code?: string) {

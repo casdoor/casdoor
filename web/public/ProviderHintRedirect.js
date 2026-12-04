@@ -192,6 +192,59 @@
     return state;
   }
 
+  var loginHintParams = {
+    "Google": "login_hint",
+    "AzureAD": "login_hint",
+    "AzureADB2C": "login_hint",
+    "MicrosoftOnline": "login_hint",
+    "Okta": "login_hint",
+    "Auth0": "login_hint",
+    "ADFS": "login_hint",
+    "Casdoor": "login_hint",
+    "Custom": "login_hint",
+    "GitHub": "login"
+  };
+
+  // the OIDC prompt values each identity provider accepts; Google rejects prompt=login, so only these are passed on
+  var promptValues = {
+    "Google": ["consent", "select_account"],
+    "AzureAD": ["login", "consent", "select_account"],
+    "MicrosoftOnline": ["login", "consent", "select_account"],
+    "Okta": ["login", "consent"],
+    "Auth0": ["login", "consent"],
+    "ADFS": ["login"],
+    "Casdoor": ["login"],
+    "Custom": ["login", "consent", "select_account"],
+    "GitHub": ["select_account"]
+  };
+
+  function appendParam(url, param, value) {
+    if (!value || url.indexOf(param + "=") !== -1) {
+      return url;
+    }
+    var hashIndex = url.indexOf("#");
+    var base = hashIndex === -1 ? url : url.slice(0, hashIndex);
+    var hash = hashIndex === -1 ? "" : url.slice(hashIndex);
+    return base + (base.indexOf("?") !== -1 ? "&" : "?") + param + "=" + encodeURIComponent(value) + hash;
+  }
+
+  // pass the application's login_hint and prompt on to the identity provider, e.g. prompt=select_account shows Google's account chooser
+  function addUpstreamParams(url, provider) {
+    if (!url || !/^https?:/.test(url)) {
+      return url;
+    }
+    var type = provider.type.indexOf("Custom") === 0 || provider.type === "OIDC" ? "Custom" : provider.type;
+    var query = new URLSearchParams(window.location.search);
+    if (loginHintParams[type]) {
+      url = appendParam(url, loginHintParams[type], query.get("login_hint") || "");
+    }
+    var allowed = promptValues[type] || [];
+    var prompt = (query.get("prompt") || "").split(" ").filter(function(value) {
+      return allowed.indexOf(value) !== -1;
+    }).join(" ");
+    return appendParam(url, "prompt", prompt);
+  }
+
   async function getAuthUrl(application, provider, method, code) {
     if (!application || !provider) {
       return "";
@@ -404,7 +457,7 @@
       return;
     }
 
-    var authUrl = await getAuthUrl(application, providerItem.provider, "signup");
+    var authUrl = addUpstreamParams(await getAuthUrl(application, providerItem.provider, "signup"), providerItem.provider);
     if (!authUrl) {
       redirectToFallback();
       return;
