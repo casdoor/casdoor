@@ -297,6 +297,7 @@
     "You can't unlink yourself, you are not a member of any application": "Ви не можете від’єднати себе, ви не є учасником жодного додатка"
   },
   "mfa": {
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Підтвердьте, що це ви, паролем, кодом застосунку автентифікації або кодом відновлення",
     "Step-up verification is not enabled for the application: %s": "Step-up перевірку не увімкнено для програми: %s",
     "The MFA type: %s is not allowed for step-up verification by the application": "Тип MFA %s не дозволено програмою для step-up перевірки",
     "The step-up token has already been used": "Step-up токен уже використано",

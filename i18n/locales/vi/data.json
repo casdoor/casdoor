@@ -297,6 +297,7 @@
     "You can't unlink yourself, you are not a member of any application": "Bạn không thể hủy liên kết của mình, bởi vì bạn không phải là thành viên của bất kỳ ứng dụng nào"
   },
   "mfa": {
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Vui lòng xác nhận là bạn bằng mật khẩu, mã ứng dụng xác thực hoặc mã khôi phục",
     "Step-up verification is not enabled for the application: %s": "Ứng dụng %s chưa bật xác minh step-up",
     "The MFA type: %s is not allowed for step-up verification by the application": "Ứng dụng không cho phép loại MFA %s khi xác minh step-up",
     "The step-up token has already been used": "Token step-up đã được sử dụng",

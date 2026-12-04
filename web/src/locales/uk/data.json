@@ -1505,6 +1505,8 @@
     "A confirmation card has been sent to your phone, please approve the sign-in there": "Картку підтвердження надіслано на ваш телефон, підтвердьте вхід на ньому",
     "Approve": "Підтвердити",
     "Approve it only if you are signing in right now": "Підтверджуйте, лише якщо ви зараз входите",
+    "Authenticator code": "Код застосунку автентифікації",
+    "Confirm it is you to disable multi-factor authentication": "Підтвердьте, що це ви, щоб вимкнути багатофакторну автентифікацію",
     "Confirm your sign-in": "Підтвердьте вхід",
     "Each time you sign in to your Account, you'll need your password and a authentication code": "Кожного разу, коли ви входите в обліковий запис, вам знадобляться пароль і код автентифікації",
     "Enable multi-factor authentication": "Увімкнути багатофакторну автентифікацію",

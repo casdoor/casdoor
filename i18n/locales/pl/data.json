@@ -297,6 +297,7 @@
     "You can't unlink yourself, you are not a member of any application": "Nie możesz odłączyć siebie, nie jesteś członkiem żadnej aplikacji"
   },
   "mfa": {
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Potwierdź swoją tożsamość hasłem, kodem z aplikacji uwierzytelniającej lub kodem odzyskiwania",
     "Step-up verification is not enabled for the application: %s": "Weryfikacja step-up nie jest włączona dla aplikacji: %s",
     "The MFA type: %s is not allowed for step-up verification by the application": "Typ MFA %s nie jest dozwolony przez aplikację w weryfikacji step-up",
     "The step-up token has already been used": "Token step-up został już użyty",

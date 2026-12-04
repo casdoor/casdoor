@@ -1505,6 +1505,8 @@
     "A confirmation card has been sent to your phone, please approve the sign-in there": "Telefonunuza bir onay kartı gönderildi, lütfen girişi orada onaylayın",
     "Approve": "Onayla",
     "Approve it only if you are signing in right now": "Yalnızca şu anda siz giriş yapıyorsanız onaylayın",
+    "Authenticator code": "Kimlik doğrulayıcı kodu",
+    "Confirm it is you to disable multi-factor authentication": "Çok faktörlü kimlik doğrulamayı kapatmak için kimliğinizi doğrulayın",
     "Confirm your sign-in": "Girişinizi onaylayın",
     "Each time you sign in to your Account, you'll need your password and a authentication code": "Hesabınıza her oturum açtığınızda şifreniz ve bir doğrulama kodu gerekecek",
     "Enable multi-factor authentication": "Çok faktörlü kimlik doğrulamayı etkinleştir",

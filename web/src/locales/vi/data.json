@@ -1505,6 +1505,8 @@
     "A confirmation card has been sent to your phone, please approve the sign-in there": "Thẻ xác nhận đã được gửi tới điện thoại, vui lòng duyệt đăng nhập trên đó",
     "Approve": "Đồng ý",
     "Approve it only if you are signing in right now": "Chỉ đồng ý nếu chính bạn đang đăng nhập",
+    "Authenticator code": "Mã ứng dụng xác thực",
+    "Confirm it is you to disable multi-factor authentication": "Xác nhận là bạn để tắt xác thực đa yếu tố",
     "Confirm your sign-in": "Xác nhận đăng nhập",
     "Each time you sign in to your Account, you'll need your password and a authentication code": "Mỗi lần đăng nhập vào Tài khoản của bạn, bạn sẽ cần mật khẩu và mã xác thực",
     "Enable multi-factor authentication": "Bật xác thực đa yếu tố",

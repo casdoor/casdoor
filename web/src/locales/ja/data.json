@@ -1505,6 +1505,8 @@
     "A confirmation card has been sent to your phone, please approve the sign-in there": "確認カードを携帯に送信しました。携帯でサインインを承認してください",
     "Approve": "承認",
     "Approve it only if you are signing in right now": "今ご自身がサインインしている場合のみ承認してください",
+    "Authenticator code": "認証アプリのコード",
+    "Confirm it is you to disable multi-factor authentication": "多要素認証を無効にするには本人確認が必要です",
     "Confirm your sign-in": "サインインの確認",
     "Each time you sign in to your Account, you'll need your password and a authentication code": "アカウントにサインインするたびに、パスワードと認証コードが必要です",
     "Enable multi-factor authentication": "多要素認証を有効にする",

@@ -297,6 +297,7 @@
     "You can't unlink yourself, you are not a member of any application": "あなたは自分自身をアンリンクすることはできません、あなたはどのアプリケーションのメンバーでもありません"
   },
   "mfa": {
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "パスワード、認証アプリのコード、またはリカバリーコードで本人確認をしてください",
     "Step-up verification is not enabled for the application: %s": "アプリ %s ではステップアップ認証が有効になっていません",
     "The MFA type: %s is not allowed for step-up verification by the application": "MFA 方式 %s はこのアプリのステップアップ認証で許可されていません",
     "The step-up token has already been used": "このステップアップトークンは使用済みです",

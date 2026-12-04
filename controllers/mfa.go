@@ -15,6 +15,7 @@
 package controllers
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -338,8 +339,11 @@ func (c *ApiController) MfaSetupEnable() {
 // @Title DeleteMfa
 // @Tag MFA API
 // @Description Delete MFA
-// @Param   owner formData string true "The owner of the user"
-// @Param   name  formData string true "The name of the user"
+// @Param   owner        formData string true  "The owner of the user"
+// @Param   name         formData string true  "The name of the user"
+// @Param   password     formData string false "The current password, required when users disable their own MFA unless passcode or recoveryCode is given"
+// @Param   passcode     formData string false "A TOTP passcode of the user's authenticator app"
+// @Param   recoveryCode formData string false "One of the user's MFA recovery codes"
 // @Success 200 {object} controllers.Response The Response object
 // @router /delete-mfa/ [post]
 func (c *ApiController) DeleteMfa() {
@@ -355,6 +359,14 @@ func (c *ApiController) DeleteMfa() {
 	if user == nil {
 		c.ResponseError("User doesn't exist")
 		return
+	}
+
+	if c.GetSessionUsername() == userId && hasEnabledMfa(user) {
+		err = c.checkMfaDisableProof(user)
+		if err != nil {
+			c.ResponseError(err.Error())
+			return
+		}
 	}
 
 	err = object.DisabledMultiFactorAuth(user)
@@ -397,4 +409,52 @@ func (c *ApiController) SetPreferredMfa() {
 		return
 	}
 	c.ResponseOk(object.GetAllMfaProps(user, true))
+}
+
+func hasEnabledMfa(user *object.User) bool {
+	for _, mfaProps := range object.GetAllMfaProps(user, true) {
+		if mfaProps.Enabled {
+			return true
+		}
+	}
+	return len(user.RecoveryCodes) > 0
+}
+
+func (c *ApiController) checkMfaDisableProof(user *object.User) error {
+	lang := c.GetAcceptLanguage()
+	password := c.Ctx.Request.Form.Get("password")
+	passcode := c.Ctx.Request.Form.Get("passcode")
+	recoveryCode := c.Ctx.Request.Form.Get("recoveryCode")
+
+	if password != "" {
+		organization, err := object.GetOrganizationByUser(user)
+		if err != nil {
+			return err
+		}
+		if organization != nil && organization.PasswordObfuscatorType != "" && organization.PasswordObfuscatorType != "Plain" {
+			plainPassword, err := util.GetUnobfuscatedPassword(organization.PasswordObfuscatorType, organization.PasswordObfuscatorKey, password)
+			if err == nil {
+				password = plainPassword
+			}
+		}
+
+		if user.Ldap != "" {
+			return object.CheckLdapUserPassword(user, password, lang)
+		}
+		return object.CheckPassword(user, password, lang)
+	}
+
+	if passcode != "" {
+		mfaProps := user.GetMfaProps(object.TotpType, false)
+		if !mfaProps.Enabled {
+			return fmt.Errorf(c.T("mfa:The user has not enabled the MFA type: %s"), object.TotpType)
+		}
+		return object.VerifyMfaWithLimit(user, func() error { return c.verifyMfaPasscode(user, mfaProps, passcode) }, lang)
+	}
+
+	if recoveryCode != "" {
+		return object.VerifyMfaWithLimit(user, func() error { return object.MfaRecover(user, recoveryCode) }, lang)
+	}
+
+	return errors.New(c.T("mfa:Please confirm it is you with your password, an authenticator code or a recovery code"))
 }

@@ -41,6 +41,7 @@ import {FaceIdTable} from "@/components/user/FaceIdTable";
 import {CropperDivModal, UserImageField} from "@/components/user/CropperDivModal";
 import {ThirdPartyLogins} from "@/components/user/OAuthWidget";
 import {AccountItemRow, AccountItemsProvider} from "@/components/user/AccountItemRow";
+import {DisableMfaButton} from "@/components/user/DisableMfaButton";
 import {EnableMfaButton} from "@/components/user/EnableMfaButton";
 import {TotpMfaType} from "@/components/auth/mfa/constants";
 import {MfaItemsTable} from "@/components/auth/mfa/MfaItemsTable";
@@ -98,7 +99,6 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
   };
   const [organization, setOrganization] = React.useState<any>({});
   const [mfaItems, setMfaItems] = React.useState<any[]>([]);
-  const [removingMfa, setRemovingMfa] = React.useState(false);
   // the signup application drives the 3rd-party login rows and the reset-code flow
   const [application, setApplication] = React.useState<any>(null);
   // until the user's organization is known, the page cannot tell which rows are hidden
@@ -309,20 +309,6 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
         Setting.showMessage("error", res.msg);
       }
     });
-  };
-
-  const deleteMfa = () => {
-    setRemovingMfa(true);
-    return MfaBackend.DeleteMfa({owner: user.owner, name: user.name})
-      .then((res: any) => {
-        if (res.status === "ok") {
-          Setting.showMessage("success", i18next.t("general:Successfully deleted"));
-          setMfaItems(res.data ?? []);
-        } else {
-          Setting.showMessage("error", i18next.t("general:Failed to delete"));
-        }
-      })
-      .finally(() => setRemovingMfa(false));
   };
 
   const verifyIdentification = () => {
@@ -1158,16 +1144,13 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
           </div>
           <div className="flex gap-2">
             {mfaItems.some((item: any) => item.enabled) ? (
-              <ConfirmButton
-                variant="destructive"
-                size="sm"
-                loading={removingMfa}
-                title={`${i18next.t("general:Sure to disable")}?`}
-                description={i18next.t("mfa:Multi-factor authentication")}
-                onConfirm={deleteMfa}
-              >
-                {i18next.t("general:Disable")}
-              </ConfirmButton>
+              <DisableMfaButton
+                user={user}
+                organization={userOrganization}
+                isSelf={isSelf}
+                mfaItems={mfaItems}
+                onDisabled={setMfaItems}
+              />
             ) : null}
           </div>
         </div>

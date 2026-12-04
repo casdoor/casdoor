@@ -297,6 +297,7 @@
     "You can't unlink yourself, you are not a member of any application": "您无法自行解绑，您不是任何应用程序的成员"
   },
   "mfa": {
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "请输入密码、验证器动态码或恢复码确认是您本人",
     "Step-up verification is not enabled for the application: %s": "应用 %s 没有开启二次验证（Step-up MFA）",
     "The MFA type: %s is not allowed for step-up verification by the application": "应用不允许用 %s 方式做二次验证",
     "The step-up token has already been used": "这个二次验证凭证已经用过了",

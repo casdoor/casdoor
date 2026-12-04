@@ -1505,6 +1505,8 @@
     "A confirmation card has been sent to your phone, please approve the sign-in there": "Se envió una tarjeta de confirmación a su teléfono, apruebe allí el inicio de sesión",
     "Approve": "Aprobar",
     "Approve it only if you are signing in right now": "Apruebe solo si usted está iniciando sesión ahora mismo",
+    "Authenticator code": "Código del autenticador",
+    "Confirm it is you to disable multi-factor authentication": "Confirme que es usted para desactivar la autenticación multifactor",
     "Confirm your sign-in": "Confirme su inicio de sesión",
     "Each time you sign in to your Account, you'll need your password and a authentication code": "Cada vez que inicies sesión en tu cuenta, necesitarás tu contraseña y un código de autenticación",
     "Enable multi-factor authentication": "Habilitar autenticación multifactor",

@@ -1508,6 +1508,8 @@
     "A confirmation card has been sent to your phone, please approve the sign-in there": "确认卡片已发到你的手机，请在手机上确认登录",
     "Approve": "同意",
     "Approve it only if you are signing in right now": "只有你本人正在登录时才同意",
+    "Authenticator code": "验证器动态码",
+    "Confirm it is you to disable multi-factor authentication": "关闭多因素认证前请确认是您本人",
     "Confirm your sign-in": "确认登录",
     "Each time you sign in to your Account, you'll need your password and a authentication code": "每次登录帐户时，都需要密码和认证码",
     "Enable multi-factor authentication": "启用多因素认证",

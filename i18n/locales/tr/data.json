@@ -297,6 +297,7 @@
     "You can't unlink yourself, you are not a member of any application": "Kendinizin bağlantısını kaldıramazsınız, hiçbir uygulamanın üyesi değilsiniz"
   },
   "mfa": {
+    "Please confirm it is you with your password, an authenticator code or a recovery code": "Lütfen parolanız, kimlik doğrulayıcı kodu veya kurtarma kodu ile kimliğinizi doğrulayın",
     "Step-up verification is not enabled for the application: %s": "%s uygulaması için adım yükseltme doğrulaması etkin değil",
     "The MFA type: %s is not allowed for step-up verification by the application": "%s MFA türüne bu uygulamanın adım yükseltme doğrulamasında izin verilmiyor",
     "The step-up token has already been used": "Adım yükseltme belirteci zaten kullanıldı",

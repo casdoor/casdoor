@@ -1553,6 +1553,8 @@
     "A confirmation card has been sent to your phone, please approve the sign-in there": "A confirmation card has been sent to your phone, please approve the sign-in there",
     "Approve": "Approve",
     "Approve it only if you are signing in right now": "Approve it only if you are signing in right now",
+    "Authenticator code": "Authenticator code",
+    "Confirm it is you to disable multi-factor authentication": "Confirm it is you to disable multi-factor authentication",
     "Confirm your sign-in": "Confirm your sign-in",
     "Each time you sign in to your Account, you'll need your password and a authentication code": "Each time you sign in to your Account, you'll need your password and a authentication code",
     "Enable multi-factor authentication": "Enable multi-factor authentication",
