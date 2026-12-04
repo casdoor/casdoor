@@ -186,6 +186,9 @@ export function ApplicationBasicTab({
       <FormRow labelKey="organization:Tags">
         <TagsInput value={application.tags ?? []} onChange={(v) => updateField("tags", v)} />
       </FormRow>
+      <FormRow label={i18next.t("subscription:Group")} tooltip={i18next.t("application:Group - Tooltip")}>
+        <Input value={application.group ?? ""} onChange={(e) => updateField("group", e.target.value)} />
+      </FormRow>
       <FormRow labelKey="application:Default tag">
         <SearchableSelect
           value={application.defaultTag ?? ""}

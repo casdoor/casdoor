@@ -150,6 +150,7 @@ type Application struct {
 	OrganizationObj              *Organization   `xorm:"-" json:"organizationObj"`
 	CertPublicKey                string          `xorm:"-" json:"certPublicKey"`
 	Tags                         []string        `xorm:"mediumtext" json:"tags"`
+	Group                        string          `xorm:"varchar(100)" json:"group"`
 	SamlAttributes               []*SamlItem     `xorm:"varchar(1000)" json:"samlAttributes"`
 	SamlHashAlgorithm            string          `xorm:"varchar(20)" json:"samlHashAlgorithm"`
 	SamlC14nPrefix               string          `xorm:"varchar(100)" json:"samlC14nPrefix"`
