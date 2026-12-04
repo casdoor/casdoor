@@ -210,12 +210,18 @@ func InitCleanupRecords() {
 		if err := CleanupRecords(); err != nil {
 			fmt.Printf("Error cleaning up records at startup: %v\n", err)
 		}
+		if err := CleanupUnusedDynamicClients(); err != nil {
+			fmt.Printf("Error cleaning up unused dynamic clients at startup: %v\n", err)
+		}
 	}()
 
 	cronJob := cron.New()
 	_, err := cronJob.AddFunc(schedule, func() {
 		if err := CleanupRecords(); err != nil {
 			fmt.Printf("Error cleaning up records: %v\n", err)
+		}
+		if err := CleanupUnusedDynamicClients(); err != nil {
+			fmt.Printf("Error cleaning up unused dynamic clients: %v\n", err)
 		}
 	})
 	if err != nil {

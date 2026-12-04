@@ -77,6 +77,33 @@ func MarkWeakPasswordOnSignin(user *object.User, password string) {
 
 const stuffingWindow = 10 * time.Minute
 
+// minStuffingFailureThreshold keeps a few people who mistype their passwords behind the NAT of one office or school
+// from blocking everyone else there, a lower threshold set by an organization is raised to it
+const minStuffingFailureThreshold = 5
+
+// GetStuffingFailureThreshold is how many accounts may fail to sign in from one IP within 10 minutes before it is
+// blocked, 0 is never
+func GetStuffingFailureThreshold(policy *object.SecurityPolicy) int {
+	if policy == nil || policy.StuffingFailureThreshold <= 0 {
+		return 0
+	}
+	if policy.StuffingFailureThreshold < minStuffingFailureThreshold {
+		return minStuffingFailureThreshold
+	}
+	return policy.StuffingFailureThreshold
+}
+
+// getStuffingAccount names the account a failed sign-in was for, so that a user who tries the username, the email and
+// the phone of the same account counts once
+func getStuffingAccount(organization string, username string) string {
+	username = strings.TrimSpace(username)
+	user, err := object.GetUserByFields(organization, username)
+	if err == nil && user != nil {
+		return strings.ToLower(user.Name)
+	}
+	return strings.ToLower(username)
+}
+
 type stuffingRecord struct {
 	failures     map[string]time.Time
 	blockedUntil time.Time
@@ -90,7 +117,7 @@ var (
 // CheckCredentialStuffing refuses the sign-ins from an IP that has been blocked for trying many accounts
 func CheckCredentialStuffing(organization string, clientIp string, lang string) error {
 	policy := GetCachedSecurityPolicy(organization)
-	if policy == nil || policy.StuffingFailureThreshold <= 0 || clientIp == "" {
+	if GetStuffingFailureThreshold(policy) == 0 || clientIp == "" {
 		return nil
 	}
 
@@ -125,9 +152,11 @@ func GetCredentialStuffingBlockedIps(organization string) []string {
 // when they reach the organization's StuffingFailureThreshold within 10 minutes
 func RecordCredentialStuffingFailure(organization string, clientIp string, username string) {
 	policy := GetCachedSecurityPolicy(organization)
-	if policy == nil || policy.StuffingFailureThreshold <= 0 || clientIp == "" || username == "" {
+	threshold := GetStuffingFailureThreshold(policy)
+	if threshold == 0 || clientIp == "" || strings.TrimSpace(username) == "" {
 		return
 	}
+	account := getStuffingAccount(organization, username)
 
 	stuffingLock.Lock()
 	defer stuffingLock.Unlock()
@@ -150,8 +179,8 @@ func RecordCredentialStuffingFailure(organization string, clientIp string, usern
 		record = &stuffingRecord{failures: map[string]time.Time{}}
 		stuffingRecords[key] = record
 	}
-	record.failures[strings.ToLower(username)] = now
-	if len(record.failures) < policy.StuffingFailureThreshold || now.Before(record.blockedUntil) {
+	record.failures[account] = now
+	if len(record.failures) < threshold || now.Before(record.blockedUntil) {
 		return
 	}
 
@@ -172,4 +201,19 @@ func RecordCredentialStuffingFailure(organization string, clientIp string, usern
 		SendSecurityAlert(org, fmt.Sprintf("[%s] Credential stuffing blocked from %s", organization, clientIp),
 			fmt.Sprintf("%d different accounts failed to sign in from %s within 10 minutes. The IP address is blocked from signing in for %d minutes.", count, clientIp, blockMinutes))
 	}()
+}
+
+// ClearCredentialStuffingFailure forgets the failures of an account that then signs in from the IP: its user only
+// mistyped the password, an attacker who tries leaked passwords rarely gets in
+func ClearCredentialStuffingFailure(organization string, clientIp string, username string) {
+	if clientIp == "" || username == "" {
+		return
+	}
+
+	stuffingLock.Lock()
+	defer stuffingLock.Unlock()
+	record := stuffingRecords[organization+"/"+clientIp]
+	if record != nil {
+		delete(record.failures, strings.ToLower(username))
+	}
 }

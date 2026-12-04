@@ -131,6 +131,14 @@ func RegisterDynamicClient(req *DynamicClientRegistrationRequest, organization s
 		req.ApplicationType = "web"
 	}
 
+	reusedApplication, err := getReusableDynamicClient(req, org)
+	if err != nil {
+		return nil, nil, err
+	}
+	if reusedApplication != nil {
+		return getReusedDynamicClientResponse(reusedApplication, req), nil, nil
+	}
+
 	registrationAccessToken := util.GenerateClientSecret()
 	application := newDynamicClientApplication(req, org, "dcr")
 	application.RegistrationAccessToken = registrationAccessToken
@@ -178,6 +186,122 @@ func RegisterDynamicClient(req *DynamicClientRegistrationRequest, organization s
 	}
 
 	return response, nil, nil
+}
+
+// getReusableDynamicClient finds the application that the same public client registered before. A client such as
+// Claude Code registers again whenever it has lost its registration or listens on a new loopback port, and each
+// registration would otherwise leave an application behind. Only public clients are reused: they have no secret, so
+// the registrant gets nothing it couldn't register itself. A confidential client always gets a new application,
+// because reusing one would hand its secret to anyone who knows its name and redirect URIs.
+func getReusableDynamicClient(req *DynamicClientRegistrationRequest, org *Organization) (*Application, error) {
+	if req.TokenEndpointAuthMethod != "none" || strings.HasPrefix(req.ClientName, "DCR Client ") {
+		return nil, nil
+	}
+
+	applications := []*Application{}
+	err := ormer.Engine.Where("owner = ? and organization = ? and display_name = ? and token_endpoint_auth_method = ?", "admin", org.Name, req.ClientName, "none").Desc("created_time").Find(&applications)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, application := range applications {
+		if util.InSlice(application.Tags, "dcr") && isSameStringSet(getDcrRedirectUriKeys(application.RedirectUris), getDcrRedirectUriKeys(req.RedirectUris)) && isSameStringSet(application.GrantTypes, req.GrantTypes) {
+			return application, nil
+		}
+	}
+	return nil, nil
+}
+
+// getDcrRedirectUriKeys leaves out the port of a loopback redirect URI, which any port matches (RFC 8252)
+func getDcrRedirectUriKeys(redirectUris []string) []string {
+	res := []string{}
+	for _, redirectUri := range redirectUris {
+		uri, err := url.Parse(redirectUri)
+		if err == nil && uri.Scheme == "http" && isSameLoopbackHost(uri, uri) {
+			uri.Host = uri.Hostname()
+			redirectUri = uri.String()
+		}
+		res = append(res, redirectUri)
+	}
+	return res
+}
+
+func isSameStringSet(a []string, b []string) bool {
+	setA := map[string]bool{}
+	for _, item := range a {
+		setA[item] = true
+	}
+	setB := map[string]bool{}
+	for _, item := range b {
+		setB[item] = true
+	}
+	if len(setA) != len(setB) {
+		return false
+	}
+	for item := range setA {
+		if !setB[item] {
+			return false
+		}
+	}
+	return true
+}
+
+// getReusedDynamicClientResponse answers a registration with an application registered before. It has no
+// registration access token, which would let the registrant change the redirect URIs of a client others use.
+func getReusedDynamicClientResponse(application *Application, req *DynamicClientRegistrationRequest) *DynamicClientRegistrationResponse {
+	return &DynamicClientRegistrationResponse{
+		ClientId:                application.ClientId,
+		ClientIdIssuedAt:        util.String2Time(application.CreatedTime).Unix(),
+		ClientSecretExpiresAt:   0,
+		ClientName:              application.DisplayName,
+		RedirectUris:            req.RedirectUris,
+		GrantTypes:              application.GrantTypes,
+		ResponseTypes:           req.ResponseTypes,
+		TokenEndpointAuthMethod: "none",
+		ApplicationType:         req.ApplicationType,
+		Contacts:                req.Contacts,
+		LogoUri:                 application.Logo,
+		ClientUri:               application.HomepageUrl,
+		PolicyUri:               application.PrivacyPolicy,
+		TosUri:                  application.TermsOfUse,
+		Scope:                   req.Scope,
+	}
+}
+
+// unusedDynamicClientDays is how long an application that a client registered by itself is kept without any token.
+// Expired tokens are deleted 30 days after they expire, so such an application was either never signed in to, or not
+// for months. A client whose registration is gone registers again.
+const unusedDynamicClientDays = 90
+
+// CleanupUnusedDynamicClients deletes the applications that clients registered by themselves and nobody uses
+func CleanupUnusedDynamicClients() error {
+	cutoffTime := time.Now().AddDate(0, 0, -unusedDynamicClientDays).Format(time.RFC3339)
+	applications := []*Application{}
+	err := ormer.Engine.Cols("owner", "name", "organization", "created_time", "tags").Where("owner = ? and created_time < ? and tags like ?", "admin", cutoffTime, "%\"dcr\"%").Find(&applications)
+	if err != nil {
+		return err
+	}
+
+	for _, application := range applications {
+		if !util.InSlice(application.Tags, "dcr") {
+			continue
+		}
+
+		count, err := ormer.Engine.Where("application = ?", application.Name).Count(&Token{})
+		if err != nil {
+			return err
+		}
+		if count != 0 {
+			continue
+		}
+
+		_, err = deleteApplication(application)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("Deleted the unused dynamically registered application: %s | Organization: %s | Created: %s\n", application.Name, application.Organization, application.CreatedTime)
+	}
+	return nil
 }
 
 // newDynamicClientApplication builds an application for a client that registers itself, tagged with the way it registered

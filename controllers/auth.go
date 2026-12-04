@@ -1173,8 +1173,11 @@ func (c *ApiController) Login() {
 				if err != nil {
 					ee.RecordCredentialStuffingFailure(authForm.Organization, clientIp, lookupUsername)
 					ee.RecordSigninFailure(authForm.Organization, clientIp, lookupUsername)
-				} else if !isSigninViaLdap && user.Ldap == "" {
-					ee.MarkWeakPasswordOnSignin(user, password)
+				} else {
+					ee.ClearCredentialStuffingFailure(authForm.Organization, clientIp, user.Name)
+					if !isSigninViaLdap && user.Ldap == "" {
+						ee.MarkWeakPasswordOnSignin(user, password)
+					}
 				}
 			}
 		}

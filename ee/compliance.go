@@ -317,12 +317,13 @@ func GetComplianceReport(organizationName string, lang string) (*ComplianceRepor
 		consent, pick("记录用户每次授权和撤销授权的时间、应用、范围和 IP", "Logs the time, application, scopes and IP of each consent and revocation"))
 
 	stuffing := ComplianceStatusWarn
-	if security.StuffingFailureThreshold > 0 {
+	stuffingThreshold := GetStuffingFailureThreshold(security)
+	if stuffingThreshold > 0 {
 		stuffing = ComplianceStatusPass
 	}
 	add(intrusion, text("撞库防护", "Credential stuffing protection"),
 		text("8.1.4.5 入侵防范：能够检测到对重要节点进行入侵的行为", "8.1.4.5: attacks on important nodes are detected"),
-		stuffing, fmt.Sprintf(pick("同一 IP 登录失败 %d 个账号后封禁（0 表示不封禁）", "An IP is blocked after failing on %d accounts (0 is never)"), security.StuffingFailureThreshold))
+		stuffing, fmt.Sprintf(pick("同一 IP 登录失败 %d 个账号后封禁（0 表示不封禁）", "An IP is blocked after failing on %d accounts (0 is never)"), stuffingThreshold))
 
 	return report, nil
 }
