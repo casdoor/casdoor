@@ -2165,6 +2165,8 @@
     "Team ID - Tooltip": "ID de equipo",
     "Template code": "Código de plantilla",
     "Template code - Tooltip": "Código de plantilla",
+    "Template parameters": "Parámetros de plantilla",
+    "Template parameters - Tooltip": "Parámetros de la plantilla de Tencent Cloud SMS en orden ({1}, {2}, ...), separados por comas. Admitidos: code (código de verificación) y minutes (validez del código en minutos), p. ej. code,minutes. Déjelo vacío si la plantilla solo tiene el código",
     "Tenant ID": "ID de tenant",
     "Tenant ID - Tooltip": "ID de tenant",
     "Test Email": "Correo de prueba",

@@ -2165,6 +2165,8 @@
     "Team ID - Tooltip": "Takım Kimliği - Araç ipucu",
     "Template code": "Şablon kodu",
     "Template code - Tooltip": "Şablon kodu",
+    "Template parameters": "Şablon parametreleri",
+    "Template parameters - Tooltip": "Tencent Cloud SMS şablonunun parametreleri sırasıyla ({1}, {2}, ...), virgülle ayrılmış. Desteklenenler: code (doğrulama kodu) ve minutes (kodun dakika cinsinden geçerlilik süresi), örn. code,minutes. Şablonda yalnızca kod varsa boş bırakın",
     "Tenant ID": "Kiracı kimliği",
     "Tenant ID - Tooltip": "Tenant ID",
     "Test Email": "Test E-postası",

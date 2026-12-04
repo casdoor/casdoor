@@ -2165,6 +2165,8 @@
     "Team ID - Tooltip": "ID nhóm - Gợi ý",
     "Template code": "Mã mẫu của template",
     "Template code - Tooltip": "Mã mẫu của template",
+    "Template parameters": "Tham số mẫu",
+    "Template parameters - Tooltip": "Các tham số của mẫu Tencent Cloud SMS theo thứ tự ({1}, {2}, ...), phân tách bằng dấu phẩy. Hỗ trợ: code (mã xác minh) và minutes (thời hạn của mã, tính bằng phút), ví dụ code,minutes. Để trống nếu mẫu chỉ có mã",
     "Tenant ID": "ID Tenant",
     "Tenant ID - Tooltip": "ID Tenant",
     "Test Email": "Thư Email kiểm tra",

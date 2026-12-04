@@ -2165,6 +2165,8 @@
     "Team ID - Tooltip": "Dica: ID da equipe",
     "Template code": "Código do modelo",
     "Template code - Tooltip": "Código do modelo",
+    "Template parameters": "Parâmetros do modelo",
+    "Template parameters - Tooltip": "Parâmetros do modelo de SMS da Tencent Cloud em ordem ({1}, {2}, ...), separados por vírgulas. Suportados: code (código de verificação) e minutes (validade do código em minutos), por ex. code,minutes. Deixe vazio se o modelo tiver apenas o código",
     "Tenant ID": "ID Tenant",
     "Tenant ID - Tooltip": "ID Tenant",
     "Test Email": "Testar E-mail",

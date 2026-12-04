@@ -2170,6 +2170,8 @@
     "Team ID - Tooltip": "团队的唯一标识符",
     "Template code": "模板代码",
     "Template code - Tooltip": "标识特定模板的唯一编码",
+    "Template parameters": "模板参数",
+    "Template parameters - Tooltip": "腾讯云短信模板的参数，按模板里{1}、{2}的顺序用逗号分隔。支持code（验证码）和minutes（验证码有效期，单位分钟），例如code,minutes。模板只有验证码一个参数时留空",
     "Tenant ID": "租户ID",
     "Tenant ID - Tooltip": "租户的唯一标识符",
     "Test Email": "测试Email配置",

@@ -1248,6 +1248,11 @@ export default function ProviderEditPage() {
           <Input value={provider.templateCode ?? ""} onChange={(e) => updateProviderField("templateCode", e.target.value)} />
         </FormRow>
       ) : null}
+      {provider.type === "Tencent Cloud SMS" ? (
+        <FormRow labelKey="provider:Template parameters" tooltip={i18next.t("provider:Template parameters - Tooltip")}>
+          <Input value={provider.templateParams ?? ""} placeholder="code" onChange={(e) => updateProviderField("templateParams", e.target.value)} />
+        </FormRow>
+      ) : null}
       {provider.type === "Custom HTTP SMS" ? (
         <React.Fragment>
           <FormRow label={i18next.t("provider:Endpoint")} tooltip={i18next.t("provider:Region endpoint for Internet")}>

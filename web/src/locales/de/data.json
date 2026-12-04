@@ -2165,6 +2165,8 @@
     "Team ID - Tooltip": "Eindeutige Kennung für das Team, verwendet zur Unterscheidung verschiedener Teams und Verwaltung von Ressourcen auf Teamebene",
     "Template code": "Template-Code",
     "Template code - Tooltip": "Eindeutiger Code zur Identifizierung einer bestimmten Vorlage, verwendet für schnellen Aufruf oder Verknüpfung mit entsprechendem Vorlageninhalt",
+    "Template parameters": "Vorlagenparameter",
+    "Template parameters - Tooltip": "Parameter der Tencent Cloud SMS-Vorlage in Reihenfolge ({1}, {2}, ...), durch Kommas getrennt. Unterstützt: code (Bestätigungscode) und minutes (Gültigkeit des Codes in Minuten), z. B. code,minutes. Leer lassen, wenn die Vorlage nur den Code enthält",
     "Tenant ID": "Tenant-ID",
     "Tenant ID - Tooltip": "Eindeutige Kennung für den Tenant, verwendet zur Isolierung von Daten und Berechtigungen für verschiedene Tenants",
     "Test Email": "Test E-Mail",

@@ -2165,6 +2165,8 @@
     "Team ID - Tooltip": "Ідентифікатор команди - підказка",
     "Template code": "Код шаблону",
     "Template code - Tooltip": "Код шаблону",
+    "Template parameters": "Параметри шаблону",
+    "Template parameters - Tooltip": "Параметри шаблону Tencent Cloud SMS по порядку ({1}, {2}, ...), через кому. Підтримуються: code (код підтвердження) і minutes (термін дії коду в хвилинах), наприклад code,minutes. Залиште порожнім, якщо шаблон містить лише код",
     "Tenant ID": "ID Tenant",
     "Tenant ID - Tooltip": "ID Tenant",
     "Test Email": "Перевірити електронну пошту",

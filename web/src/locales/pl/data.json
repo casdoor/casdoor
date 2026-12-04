@@ -2165,6 +2165,8 @@
     "Team ID - Tooltip": "ID zespołu - Podpowiedź",
     "Template code": "Kod szablonu",
     "Template code - Tooltip": "Kod szablonu",
+    "Template parameters": "Parametry szablonu",
+    "Template parameters - Tooltip": "Parametry szablonu SMS Tencent Cloud w kolejności ({1}, {2}, ...), oddzielone przecinkami. Obsługiwane: code (kod weryfikacyjny) i minutes (ważność kodu w minutach), np. code,minutes. Pozostaw puste, jeśli szablon zawiera tylko kod",
     "Tenant ID": "ID Tenant",
     "Tenant ID - Tooltip": "ID Tenant",
     "Test Email": "Testowy e-mail",

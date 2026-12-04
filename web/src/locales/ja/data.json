@@ -2165,6 +2165,8 @@
     "Team ID - Tooltip": "チームID",
     "Template code": "テンプレートコード",
     "Template code - Tooltip": "テンプレートコード",
+    "Template parameters": "テンプレートパラメータ",
+    "Template parameters - Tooltip": "Tencent Cloud SMSテンプレートのパラメータを順番（{1}、{2}、...）にカンマ区切りで指定します。code（認証コード）とminutes（コードの有効期間、分）に対応。例：code,minutes。テンプレートがコードのみの場合は空欄にします",
     "Tenant ID": "テナントID",
     "Tenant ID - Tooltip": "テナントID",
     "Test Email": "テストメール",
