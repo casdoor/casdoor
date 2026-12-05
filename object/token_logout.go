@@ -77,13 +77,13 @@ func generateLogoutToken(application *Application, user *User, signinToken *Toke
 	}
 
 	var key interface{}
-	token := jwt.NewWithClaims(GetJwtSigningMethod(signingApplication), claims)
-	key, err = getJwtSigningKey(token.Method, cert)
+	token := jwt.NewWithClaims(getAppTokenSigningMethod(application, signingApplication), claims)
+	key, err = getAppTokenSigningKey(token.Method, application, cert)
 	if err != nil {
 		return "", err
 	}
 
-	token.Header["kid"] = cert.GetKeyId()
+	setAppTokenKeyId(token, cert)
 	return signJwtToken(token, key)
 }
 

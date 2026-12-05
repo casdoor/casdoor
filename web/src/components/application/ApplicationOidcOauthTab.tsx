@@ -129,7 +129,7 @@ const GRANT_TYPES = [
   {value: "urn:casdoor:params:oauth:grant-type:mobile-one-click", label: "Mobile One-Click"},
 ];
 const TOKEN_FORMATS = ["JWT", "JWT-Empty", "JWT-Custom", "JWT-Standard"];
-const TOKEN_SIGNING_METHODS = ["RS256", "RS512", "ES256", "ES512", "ES384", "SM2"];
+const TOKEN_SIGNING_METHODS = ["RS256", "RS512", "ES256", "ES512", "ES384", "HS256", "HS384", "HS512", "SM2"];
 const TOKEN_GROUP_FORMATS = [
   {id: "ID", name: "ID (org/group)"},
   {id: "Path", name: "Path (org/parent/group)"},

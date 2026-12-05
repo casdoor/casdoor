@@ -143,5 +143,22 @@ func ParseStandardJwtTokenByApplication(token string, application *Application) 
 		return nil, err
 	}
 
-	return ParseStandardJwtToken(token, cert)
+	return parseStandardJwtTokenOfApplication(token, application, cert)
+}
+
+// parseStandardJwtTokenOfApplication verifies a token an application uses itself, with its client secret when it is signed with HMAC
+func parseStandardJwtTokenOfApplication(token string, application *Application, cert *Cert) (*ClaimsStandard, error) {
+	if !isHmacJwtToken(token) {
+		return ParseStandardJwtToken(token, cert)
+	}
+
+	t, err := parseHmacJwtToken(token, application, &ClaimsStandard{})
+	if err != nil {
+		return nil, err
+	}
+	claims := t.Claims.(*ClaimsStandard)
+	if claims.UserStandard == nil {
+		claims.UserStandard = &UserStandard{}
+	}
+	return claims, nil
 }

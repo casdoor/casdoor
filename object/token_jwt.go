@@ -720,9 +720,9 @@ type jwtTokenOptions struct {
 func getOidcHash(value string, method jwt.SigningMethod) string {
 	var h hash.Hash
 	switch method.Alg() {
-	case "RS384", "ES384", "PS384":
+	case "RS384", "ES384", "PS384", "HS384":
 		h = sha512.New384()
-	case "RS512", "ES512", "PS512":
+	case "RS512", "ES512", "PS512", "HS512":
 		h = sha512.New()
 	case gm.Alg:
 		h = sm3.New()
@@ -828,7 +828,7 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 	}
 
 	signingApplication := getSigningApplication(application, user.Owner)
-	jwtMethod := GetJwtSigningMethod(signingApplication)
+	jwtMethod := getAppTokenSigningMethod(application, signingApplication)
 
 	// the JWT token length in "JWT-Empty" mode will be very short, as User object only has two properties: owner and name
 	if application.TokenFormat == "JWT" {
@@ -887,12 +887,12 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 		key                interface{}
 	)
 
-	key, err = getJwtSigningKey(jwtMethod, cert)
+	key, err = getAppTokenSigningKey(jwtMethod, application, cert)
 	if err != nil {
 		return "", "", "", "", err
 	}
 
-	token.Header["kid"] = cert.GetKeyId()
+	setAppTokenKeyId(token, cert)
 	tokenString, err = signJwtToken(token, key)
 	if err != nil {
 		return "", "", "", "", err
@@ -909,7 +909,7 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 		idClaims.AtHash = getOidcHash(tokenString, jwtMethod)
 	}
 	idToken := newIdToken()
-	idToken.Header["kid"] = cert.GetKeyId()
+	setAppTokenKeyId(idToken, cert)
 	idTokenString, err = signJwtToken(idToken, key)
 
 	return tokenString, refreshTokenString, idTokenString, name, err
@@ -982,7 +982,24 @@ func ParseJwtTokenByApplication(token string, application *Application) (*Claims
 		return nil, err
 	}
 
-	return ParseJwtToken(token, cert)
+	return parseJwtTokenOfApplication(token, application, cert)
+}
+
+// parseJwtTokenOfApplication verifies a token an application uses itself, with its client secret when it is signed with HMAC
+func parseJwtTokenOfApplication(token string, application *Application, cert *Cert) (*Claims, error) {
+	if !isHmacJwtToken(token) {
+		return ParseJwtToken(token, cert)
+	}
+
+	t, err := parseHmacJwtToken(token, application, &Claims{})
+	if err != nil {
+		return nil, err
+	}
+	claims := t.Claims.(*Claims)
+	if claims.User == nil {
+		claims.User = &User{}
+	}
+	return claims, nil
 }
 
 // ParseJwtSigningKey parses the private key of a cert for the signing method of a token

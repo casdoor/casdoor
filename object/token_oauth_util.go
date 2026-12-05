@@ -653,7 +653,7 @@ func RefreshToken(application *Application, grantType string, refreshToken strin
 	var oldTokenScope string
 	var oldTokenSubject string
 	if application.TokenFormat == "JWT-Standard" {
-		oldToken, err := ParseStandardJwtToken(refreshToken, cert)
+		oldToken, err := parseStandardJwtTokenOfApplication(refreshToken, application, cert)
 		if err != nil {
 			return &TokenError{
 				Error:            InvalidGrant,
@@ -663,7 +663,7 @@ func RefreshToken(application *Application, grantType string, refreshToken strin
 		oldTokenScope = oldToken.Scope
 		oldTokenSubject = oldToken.Subject
 	} else {
-		oldToken, err := ParseJwtToken(refreshToken, cert)
+		oldToken, err := parseJwtTokenOfApplication(refreshToken, application, cert)
 		if err != nil {
 			return &TokenError{
 				Error:            InvalidGrant,
