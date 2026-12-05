@@ -20,8 +20,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
+	"github.com/casdoor/casdoor/util"
 	"golang.org/x/oauth2"
 )
 
@@ -122,11 +124,12 @@ type WecomInternalUserResp struct {
 type WecomInternalUserDetail struct {
 	Errcode int    `json:"errcode"`
 	Errmsg  string `json:"errmsg"`
-	Name    string `json:"name"`
-	Email   string `json:"email"`
-	Avatar  string `json:"avatar"`
 	UserId  string `json:"userid"`
+	Gender  string `json:"gender"`
+	Avatar  string `json:"avatar"`
 	Mobile  string `json:"mobile"`
+	Email   string `json:"email"`
+	Address string `json:"address"`
 }
 
 type WecomInternalUserInfo struct {
@@ -172,7 +175,7 @@ func (idp *WeComInternalIdProvider) GetUserInfo(token *oauth2.Token) (*UserInfo,
 		requestBody := map[string]string{"user_ticket": userResp.UserTicket}
 		bs, _ := json.Marshal(requestBody)
 		resp, err = idp.Client.Post(
-			fmt.Sprintf("https://qyapi.weixin.qq.com/cgi-bin/user/getuserdetail?access_token=%s", accessToken),
+			fmt.Sprintf("https://qyapi.weixin.qq.com/cgi-bin/auth/getuserdetail?access_token=%s", accessToken),
 			"application/json;charset=UTF-8",
 			bytes.NewReader(bs))
 		if err != nil {
@@ -190,10 +193,21 @@ func (idp *WeComInternalIdProvider) GetUserInfo(token *oauth2.Token) (*UserInfo,
 		if detailResp.Errcode != 0 {
 			return nil, fmt.Errorf("getuserdetail.Errcode = %d, getuserdetail.Errmsg = %s", detailResp.Errcode, detailResp.Errmsg)
 		}
-		userInfo.Username = detailResp.Name
-		userInfo.DisplayName = detailResp.Name
-		userInfo.Email = detailResp.Email
-		userInfo.AvatarUrl = detailResp.Avatar
+		userInfo.Username = userResp.UserName
+		userInfo.DisplayName = userResp.UserName
+		userInfo.Email = strings.TrimSpace(detailResp.Email)
+		userInfo.AvatarUrl = strings.TrimSpace(detailResp.Avatar)
+		if phone, countryCode, ok := util.GetNormalizedPhone(strings.TrimSpace(detailResp.Mobile), "CN"); ok {
+			userInfo.Phone = phone
+			userInfo.CountryCode = countryCode
+		}
+		switch detailResp.Gender {
+		case "1":
+			userInfo.Gender = "Male"
+		case "2":
+			userInfo.Gender = "Female"
+		}
+		userInfo.Address = strings.TrimSpace(detailResp.Address)
 	} else {
 		// Fall back to user/get for basic info if no user_ticket
 		resp, err = idp.Client.Get(fmt.Sprintf("https://qyapi.weixin.qq.com/cgi-bin/user/get?access_token=%s&userid=%s", accessToken, userResp.UserId))
@@ -223,7 +237,7 @@ func (idp *WeComInternalIdProvider) GetUserInfo(token *oauth2.Token) (*UserInfo,
 		userInfo.Id = userInfo.Username
 	}
 
-	if idp.UseIdAsName {
+	if idp.UseIdAsName || userInfo.Username == "" {
 		userInfo.Username = userInfo.Id
 	}
 

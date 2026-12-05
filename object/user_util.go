@@ -433,6 +433,28 @@ func SetUserOAuthProperties(organization *Organization, user *User, providerType
 			user.Email = userInfo.Email
 		}
 	}
+	if userInfo.Phone != "" && user.Phone == "" {
+		countryCode := userInfo.CountryCode
+		if countryCode == "" {
+			countryCode = user.CountryCode
+		}
+		if countryCode != "" {
+			existingUser, err := GetUserByPhoneAndCountryCode(user.Owner, userInfo.Phone, countryCode)
+			if err != nil {
+				return false, err
+			}
+			if existingUser == nil || existingUser.GetId() == user.GetId() {
+				user.Phone = userInfo.Phone
+				user.CountryCode = countryCode
+			}
+		}
+	}
+	if userInfo.Gender != "" && user.Gender == "" {
+		user.Gender = userInfo.Gender
+	}
+	if userInfo.Address != "" && strings.TrimSpace(strings.Join(user.Address, "")) == "" {
+		user.Address = []string{userInfo.Address}
+	}
 
 	if userInfo.UnionId != "" {
 		propertyName := fmt.Sprintf("oauth_%s_unionId", providerType)

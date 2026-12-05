@@ -35,6 +35,8 @@ type UserInfo struct {
 	PhoneVerified bool
 	CountryCode   string
 	AvatarUrl     string
+	Gender        string
+	Address       string
 	Extra         map[string]string
 }
 
