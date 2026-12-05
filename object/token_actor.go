@@ -28,8 +28,8 @@ func getActorClaim(application *Application) (*ActClaim, *TokenError, error) {
 	}
 	actor := &ActClaim{Sub: GetAppUserId(application), ClientId: application.ClientId}
 	if agent != nil {
-		if agent.IsForbidden {
-			return nil, &TokenError{Error: InvalidGrant, ErrorDescription: fmt.Sprintf("the agent: %s is disabled", agent.GetId())}, nil
+		if reason := agent.GetInactiveReason(); reason != "" {
+			return nil, &TokenError{Error: InvalidGrant, ErrorDescription: reason}, nil
 		}
 		actor.Agent = agent.GetId()
 	}

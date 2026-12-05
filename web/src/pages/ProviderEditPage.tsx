@@ -968,6 +968,14 @@ export default function ProviderEditPage() {
       <FormRow labelKey="provider:Enable proxy">
         <Switch checked={!!provider.enableProxy} onCheckedChange={(v) => updateProviderField("enableProxy", v)} />
       </FormRow>
+      <FormRow labelKey="provider:Keep tokens for agents">
+        <Switch checked={!!provider.enableVault} onCheckedChange={(v) => updateProviderField("enableVault", v)} />
+      </FormRow>
+      {provider.enableVault ? (
+        <FormRow labelKey="provider:Scopes for agents">
+          <Input value={provider.vaultScopes ?? ""} onChange={(e) => updateProviderField("vaultScopes", e.target.value)} />
+        </FormRow>
+      ) : null}
       {provider.type === "WeChat" ? (
         <React.Fragment>
           <FormRow labelKey="provider:Use WeChat Media Platform in PC">

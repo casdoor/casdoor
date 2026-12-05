@@ -243,6 +243,7 @@ func (c *ApiController) GetOAuthToken() {
 	actorToken := c.Ctx.Input.Query("actor_token")
 	actorTokenType := c.Ctx.Input.Query("actor_token_type")
 	requestedTokenType := c.Ctx.Input.Query("requested_token_type")
+	connection := c.Ctx.Input.Query("connection")
 	audience := c.Ctx.Input.Query("audience")
 	resource := c.Ctx.Input.Query("resource")
 
@@ -320,6 +321,9 @@ func (c *ApiController) GetOAuthToken() {
 			}
 			if requestedTokenType == "" {
 				requestedTokenType = tokenRequest.RequestedTokenType
+			}
+			if connection == "" {
+				connection = tokenRequest.Connection
 			}
 			if audience == "" {
 				audience = tokenRequest.Audience
@@ -459,7 +463,7 @@ func (c *ApiController) GetOAuthToken() {
 		return
 	}
 
-	token, err := object.GetOAuthToken(grantType, clientId, clientSecret, code, verifier, scope, nonce, username, password, countryCode, host, refreshToken, tag, avatar, phoneCode, phoneRequired, c.GetAcceptLanguage(), subjectToken, subjectTokenType, actorToken, actorTokenType, requestedTokenType, assertion, clientAssertion, clientAssertionType, audience, resource, dpopProof, util.GetClientIpFromRequest(c.Ctx.Request))
+	token, err := object.GetOAuthToken(grantType, clientId, clientSecret, code, verifier, scope, nonce, username, password, countryCode, host, refreshToken, tag, avatar, phoneCode, phoneRequired, c.GetAcceptLanguage(), subjectToken, subjectTokenType, actorToken, actorTokenType, requestedTokenType, assertion, clientAssertion, clientAssertionType, audience, resource, dpopProof, util.GetClientIpFromRequest(c.Ctx.Request), connection)
 	if err != nil {
 		if pendingDeviceCode != "" {
 			object.DeviceAuthMap.Store(pendingDeviceCode, pendingDeviceAuthCache)
@@ -787,6 +791,15 @@ func (c *ApiController) IntrospectToken() {
 			respondWithInactiveToken()
 			return
 		}
+		isActorActive, err := token.IsActorActive()
+		if err != nil {
+			c.ResponseTokenError(object.InvalidRequest, err.Error())
+			return
+		}
+		if !isActorActive {
+			respondWithInactiveToken()
+			return
+		}
 
 		application, err = object.GetApplication(fmt.Sprintf("%s/%s", token.Owner, token.Application))
 		if err != nil {
@@ -800,6 +813,11 @@ func (c *ApiController) IntrospectToken() {
 
 		introspectionResponse.TokenType = token.TokenType
 		introspectionResponse.ClientId = application.ClientId
+
+		introspectionResponse.Act = token.GetActor()
+		if token.AuthorizationDetails != "" {
+			introspectionResponse.AuthorizationDetails = json.RawMessage(token.AuthorizationDetails)
+		}
 
 		// Expose DPoP key binding in the introspection response (RFC 9449 §8).
 		if token.DPoPJkt != "" {

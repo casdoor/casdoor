@@ -67,6 +67,8 @@ type Claims struct {
 	Act      *ActClaim `json:"act,omitempty"`
 	// the RFC 9449 "cnf" claim of an access token bound to a DPoP key
 	Cnf *DPoPConfirmation `json:"cnf,omitempty"`
+	// the RFC 9396 authorization details that the user approved
+	AuthorizationDetails json.RawMessage `json:"authorization_details,omitempty"`
 
 	SigninMethod string `json:"signinMethod,omitempty"`
 	OidcIdTokenClaims
@@ -77,7 +79,7 @@ type Claims struct {
 // still makes the token invalid
 var casdoorClaimNames = map[string]bool{
 	"iss": true, "sub": true, "aud": true, "exp": true, "nbf": true, "iat": true, "jti": true,
-	"tokenType": true, "nonce": true, "tag": true, "scope": true, "azp": true, "provider": true, "act": true, "cnf": true,
+	"tokenType": true, "nonce": true, "tag": true, "scope": true, "azp": true, "provider": true, "act": true, "cnf": true, "authorization_details": true,
 	"signinMethod": true, "auth_time": true, "at_hash": true, "c_hash": true, "sid": true,
 }
 
@@ -245,6 +247,8 @@ type ClaimsShort struct {
 	Act       *ActClaim         `json:"act,omitempty"`
 	Cnf       *DPoPConfirmation `json:"cnf,omitempty"`
 
+	AuthorizationDetails json.RawMessage `json:"authorization_details,omitempty"`
+
 	SigninMethod string `json:"signinMethod,omitempty"`
 	OidcIdTokenClaims
 	jwt.RegisteredClaims
@@ -269,6 +273,8 @@ type ClaimsWithoutThirdIdp struct {
 	Provider  string            `json:"provider,omitempty"`
 	Act       *ActClaim         `json:"act,omitempty"`
 	Cnf       *DPoPConfirmation `json:"cnf,omitempty"`
+
+	AuthorizationDetails json.RawMessage `json:"authorization_details,omitempty"`
 
 	SigninMethod string `json:"signinMethod,omitempty"`
 	OidcIdTokenClaims
@@ -427,6 +433,8 @@ func getShortClaims(claims Claims) ClaimsShort {
 		Act:               claims.Act,
 		Cnf:               claims.Cnf,
 		OidcIdTokenClaims: claims.OidcIdTokenClaims,
+
+		AuthorizationDetails: claims.AuthorizationDetails,
 	}
 	return res
 }
@@ -445,6 +453,8 @@ func getClaimsWithoutThirdIdp(claims Claims) ClaimsWithoutThirdIdp {
 		Act:                 claims.Act,
 		Cnf:                 claims.Cnf,
 		OidcIdTokenClaims:   claims.OidcIdTokenClaims,
+
+		AuthorizationDetails: claims.AuthorizationDetails,
 	}
 	return res
 }
@@ -541,6 +551,9 @@ func getClaimsCustom(claims Claims, tokenField []string, tokenAttributes []*JwtI
 	}
 	if claims.Cnf != nil {
 		res["cnf"] = claims.Cnf
+	}
+	if len(claims.AuthorizationDetails) != 0 {
+		res["authorization_details"] = claims.AuthorizationDetails
 	}
 
 	// Always include nonce and scope as they are built-in OAuth/OIDC fields (even if empty)
@@ -713,6 +726,8 @@ type jwtTokenOptions struct {
 	Actor *ActClaim
 	// DPoPJkt is the thumbprint of the DPoP key the access token is bound to, its RFC 9449 "cnf" claim
 	DPoPJkt string
+	// AuthorizationDetails is the RFC 9396 claim of the access token, what the user approved
+	AuthorizationDetails json.RawMessage
 }
 
 // getOidcHash returns the left-most half of the hash of value, base64url encoded, using the hash
@@ -805,6 +820,7 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 
 	// RFC 8693: only the access token and the refresh token say who acts for the user, the ID token is about the user
 	claims.Act = options.Actor
+	claims.AuthorizationDetails = options.AuthorizationDetails
 
 	// RFC 6749 section 6: the refresh token keeps the scope of the grant
 	refreshClaims := claims

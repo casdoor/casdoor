@@ -1,6 +1,9 @@
+import dayjs from "dayjs";
 import i18next from "i18next";
 import {useParams} from "react-router-dom";
 import {SimpleEditPage, type EditField} from "@/components/crud/SimpleEditPage";
+import {Badge} from "@/components/ui/badge";
+import {Input} from "@/components/ui/input";
 import {useAccount} from "@/hooks/use-account";
 import {useApplicationOptions, useOrganizationOptions, useUserOptions} from "@/hooks/use-options";
 import * as AgentBackend from "@/backend/AgentBackend";
@@ -40,6 +43,26 @@ export default function AgentEditPage() {
     },
     {type: "select", name: "manager", labelKey: "group:Manager", options: () => users},
     {type: "switch", name: "isForbidden", labelKey: "user:Is forbidden"},
+    {
+      type: "custom",
+      name: "expireTime",
+      labelKey: "general:Expire time",
+      render: ({record}, update) => (
+        <Input
+          type="datetime-local"
+          className="w-[240px]"
+          value={record.expireTime ? dayjs(record.expireTime).format("YYYY-MM-DDTHH:mm") : ""}
+          onChange={(e) => update("expireTime", e.target.value ? dayjs(e.target.value).format() : "")}
+        />
+      ),
+    },
+    {
+      type: "custom",
+      name: "status",
+      labelKey: "general:Status",
+      when: ({mode}) => mode !== "add",
+      render: ({record}) => <Badge variant={record.status === "Active" ? "success" : "destructive"}>{record.status}</Badge>,
+    },
   ];
 
   return (

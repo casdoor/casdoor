@@ -328,8 +328,8 @@ func getMcpToolPermissions(server *object.Server, tool string) ([]*object.Permis
 // the user needs an "MCP tool" permission for it, and so does the agent acting for the user: what the agent can do is
 // at most what the user can do and what the agent is allowed to do.
 func CheckMcpToolPermission(server *object.Server, caller *McpCaller, tool string, arguments map[string]interface{}) (string, error) {
-	if caller.Agent != nil && caller.Agent.IsForbidden {
-		return fmt.Sprintf("the agent: %s is disabled", caller.Agent.GetId()), nil
+	if reason := caller.Agent.GetInactiveReason(); reason != "" {
+		return reason, nil
 	}
 	if !server.EnableToolPermissions {
 		return "", nil

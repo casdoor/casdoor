@@ -850,6 +850,9 @@ export const GetTranslatedUserItems = () => {
     {name: "Permissions", label: i18next.t("general:Permissions")},
     {name: "3rd-party logins", label: i18next.t("user:3rd-party logins")},
     {name: "Sessions", label: i18next.t("general:Sessions")},
+    {name: "AI apps", label: i18next.t("agent:AI apps")},
+    {name: "Connected accounts", label: i18next.t("agent:Connected accounts")},
+    {name: "Approvals", label: i18next.t("agent:Approvals")},
     {name: "Properties", label: i18next.t("user:Properties")},
     {name: "Is online", label: i18next.t("user:Is online")},
     {name: "Is admin", label: i18next.t("user:Is admin")},
@@ -2533,6 +2536,7 @@ export function getApiPaths() {
   res.push("new-user"); // Custom event for new user creation
   res.push("new-user-ldap"); // Custom event for new user creation via LDAP sync
   res.push("new-user-syncer"); // Custom event for new user creation via syncer
+  res.push("ciba-request"); // Custom event for an application or agent asking the user to approve, with ${link} and ${message}
 
   // CRUD operations for objects
   objects.forEach(obj => {

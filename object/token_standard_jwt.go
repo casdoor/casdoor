@@ -15,6 +15,7 @@
 package object
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -36,6 +37,8 @@ type ClaimsStandard struct {
 	Provider            string            `json:"provider,omitempty"`
 	Act                 *ActClaim         `json:"act,omitempty"`
 	Cnf                 *DPoPConfirmation `json:"cnf,omitempty"`
+
+	AuthorizationDetails json.RawMessage `json:"authorization_details,omitempty"`
 
 	OidcIdTokenClaims
 	jwt.RegisteredClaims
@@ -73,6 +76,8 @@ func getStandardClaims(claims Claims) ClaimsStandard {
 		Act:               claims.Act,
 		Cnf:               claims.Cnf,
 		OidcIdTokenClaims: claims.OidcIdTokenClaims,
+
+		AuthorizationDetails: claims.AuthorizationDetails,
 	}
 
 	res.Phone = ""

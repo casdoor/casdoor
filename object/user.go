@@ -1066,6 +1066,12 @@ func UpdateUser(id string, user *User, columns []string, isAdmin bool) (bool, er
 		if isProvisionedUserUpdate(columns) {
 			provisionUser(oldUser)
 		}
+		if len(columns) == 0 || util.InSlice(columns, "is_forbidden") || util.InSlice(columns, "is_deleted") {
+			onUserAccessChanged(oldUser, user)
+		}
+		if util.InSlice(columns, "last_change_password_time") {
+			onUserPasswordChanged(user)
+		}
 	}
 
 	if affected != 0 && isUserAccessRevoked(oldUser, user, columns) {
@@ -1476,6 +1482,12 @@ func DeleteUser(user *User) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+
+	err = DeleteVaultCredentialsByUser(user.Owner, user.Name)
+	if err != nil {
+		return false, err
+	}
+	SendSsfEvent(user.Owner, SsfEventAccountPurged, user, "", nil)
 
 	_, err = userEnforcer.DeleteGroupsForUser(user.GetId())
 	if err != nil {

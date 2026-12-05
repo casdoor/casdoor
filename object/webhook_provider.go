@@ -15,6 +15,7 @@
 package object
 
 import (
+	"encoding/json"
 	"fmt"
 	"html"
 	"strings"
@@ -108,6 +109,14 @@ func renderWebhookTemplate(text string, record *Record, user *User, escape bool)
 		"${event}", record.Action,
 		"${ip}", record.ClientIp,
 		"${time}", record.CreatedTime,
+	}
+	// events such as "ciba-request" carry what to tell the user and the link to act on
+	if strings.Contains(text, "${link}") || strings.Contains(text, "${message}") {
+		object := map[string]interface{}{}
+		_ = json.Unmarshal([]byte(record.Object), &object)
+		link, _ := object["link"].(string)
+		message, _ := object["message"].(string)
+		values = append(values, "${link}", link, "${message}", message)
 	}
 	if escape {
 		for i := 1; i < len(values); i += 2 {

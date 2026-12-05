@@ -55,6 +55,26 @@ export function newAgent(account: Account) {
   };
 }
 
+export function newSsfStream(account: Account) {
+  const randomName = Setting.getRandomName();
+  const owner = Setting.getRequestOrganization(account);
+  return {
+    owner,
+    name: `ssf_stream_${randomName}`,
+    createdTime: now(),
+    displayName: `New SSF Stream - ${randomName}`,
+    description: "",
+    application: "",
+    issuer: "",
+    audience: "",
+    endpointUrl: "",
+    authorizationHeader: "",
+    eventsRequested: [],
+    status: "enabled",
+    reason: "",
+  };
+}
+
 export function newApplication(account: Account) {
   const randomName = Setting.getRandomName();
   const organizationName = Setting.getRequestOrganization(account);

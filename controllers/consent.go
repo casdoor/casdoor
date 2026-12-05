@@ -110,6 +110,14 @@ func (c *ApiController) RevokeConsent() {
 		c.ResponseError(err.Error())
 		return
 	}
+	application, err := object.GetApplication(util.GetId("admin", applicationName))
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+	if application != nil {
+		object.NotifyAgentConnectionRevoked(userObj, application)
+	}
 	err = ee.AddConsentLog(userObj, consent.Application, "revoke", consent.GrantedScopes, nil, util.GetClientIpFromRequest(c.Ctx.Request), c.Ctx.Request.UserAgent())
 	if err != nil {
 		c.ResponseError(err.Error())

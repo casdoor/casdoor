@@ -75,6 +75,18 @@ export default function CibaConfirmPage() {
       .finally(() => setAnswering(false));
   };
 
+  let details: Record<string, unknown>[] = [];
+  if (request?.authorizationDetails) {
+    try {
+      const parsed = JSON.parse(request.authorizationDetails);
+      details = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      details = [];
+    }
+  }
+  // an agent asks the user to approve an action, not to sign in
+  const isAction = !!request?.agent || details.length > 0;
+
   const renderBody = () => {
     if (request === undefined) {
       return <p className="text-center text-sm text-muted-foreground">{i18next.t("general:Loading")}</p>;
@@ -86,13 +98,15 @@ export default function CibaConfirmPage() {
         </Alert>
       );
     }
-    if (request.status === "Approved" || request.status === "Denied") {
-      const approved = request.status === "Approved";
+    if (request.status === "Approved" || request.status === "Claimed" || request.status === "Denied") {
+      const approved = request.status !== "Denied";
       return (
         <div className="flex flex-col items-center gap-3 py-4 text-center">
           {approved ? <CheckCircle2 className="h-10 w-10 text-success" /> : <XCircle className="h-10 w-10 text-destructive" />}
           <p className="text-sm">
-            {approved ? i18next.t("application:The sign-in request is approved") : i18next.t("application:The sign-in request is denied")}
+            {isAction
+              ? (approved ? i18next.t("application:The action is approved") : i18next.t("application:The action is denied"))
+              : (approved ? i18next.t("application:The sign-in request is approved") : i18next.t("application:The sign-in request is denied"))}
           </p>
         </div>
       );
@@ -101,6 +115,7 @@ export default function CibaConfirmPage() {
     const rows: [string, string][] = [
       [i18next.t("general:User"), request.userId],
       [i18next.t("general:Application"), request.appDisplayName || request.application],
+      [i18next.t("server:Agent"), request.agentDisplayName || request.agent],
       [i18next.t("payment:Message"), request.bindingMessage],
       [i18next.t("provider:Scope"), request.scope],
       [i18next.t("general:Created time"), new Date(request.createdTime).toLocaleString()],
@@ -116,6 +131,23 @@ export default function CibaConfirmPage() {
             </div>
           ))}
         </dl>
+        {details.length > 0 ? (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">{i18next.t("application:The action to approve")}</p>
+            {details.map((detail, index) => (
+              <dl key={index} className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-md border bg-muted/40 p-3 text-sm">
+                <dt className="min-w-24 text-muted-foreground">{i18next.t("general:Type")}</dt>
+                <dd className="break-all font-mono">{String(detail.type ?? "")}</dd>
+                {Object.entries(detail).filter(([key]) => key !== "type").map(([key, value]) => (
+                  <React.Fragment key={key}>
+                    <dt className="min-w-24 text-muted-foreground">{key}</dt>
+                    <dd className="break-all">{typeof value === "object" ? JSON.stringify(value) : String(value)}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            ))}
+          </div>
+        ) : null}
         {request.status === "Expired" ? (
           <Alert variant="destructive">
             <AlertDescription>{i18next.t("mfa:The sign-in request has expired")}</AlertDescription>
@@ -142,8 +174,14 @@ export default function CibaConfirmPage() {
   return (
     <AuthLayout>
       <div className="space-y-4">
-        <h2 className="text-center text-xl font-semibold tracking-tight">{i18next.t("application:Confirm the sign-in request")}</h2>
-        <p className="text-center text-sm text-muted-foreground">{i18next.t("application:Approve it only if you asked for it, e.g. at a counter or on a call, and the message matches what you see there")}</p>
+        <h2 className="text-center text-xl font-semibold tracking-tight">
+          {isAction ? i18next.t("application:Approve the action") : i18next.t("application:Confirm the sign-in request")}
+        </h2>
+        <p className="text-center text-sm text-muted-foreground">
+          {isAction
+            ? i18next.t("application:The agent acts for you only after you approve. Approve it only if you asked the agent for this")
+            : i18next.t("application:Approve it only if you asked for it, e.g. at a counter or on a call, and the message matches what you see there")}
+        </p>
         {renderBody()}
       </div>
     </AuthLayout>

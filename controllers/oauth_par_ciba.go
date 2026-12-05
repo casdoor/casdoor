@@ -94,6 +94,7 @@ func (c *ApiController) PushAuthorizationRequest() {
 // @Param   id_token_hint     formData    string  false        "an ID token previously issued to the client for the user"
 // @Param   binding_message     formData    string  false        "a short message shown to the user on both devices"
 // @Param   requested_expiry     formData    int  false        "seconds the request stays valid, at most 1800"
+// @Param   authorization_details     formData    string  false        "the action to approve (RFC 9396), a JSON array of objects whose type the application allows"
 // @Success 200 {object} object.CibaResponse The Response object
 // @Success 400 {object} object.TokenError The Response object
 // @Success 401 {object} object.TokenError The Response object
@@ -118,6 +119,7 @@ func (c *ApiController) BackchannelAuthenticate() {
 		c.Ctx.Input.Query("login_hint_token"),
 		c.Ctx.Input.Query("binding_message"),
 		c.Ctx.Input.Query("requested_expiry"),
+		c.Ctx.Input.Query("authorization_details"),
 		util.GetClientIpFromRequest(c.Ctx.Request),
 		c.Ctx.Request.Host)
 	if err != nil {
@@ -140,10 +142,11 @@ func (c *ApiController) BackchannelAuthenticate() {
 // @Success 200 {object} object.CibaRequest The Response object
 // @router /login/oauth/ciba-request [get]
 func (c *ApiController) GetCibaRequest() {
-	userId, ok := c.RequireSignedIn()
+	user, ok := c.requireBrowserUser()
 	if !ok {
 		return
 	}
+	userId := user.GetId()
 
 	request, err := object.GetCibaRequest(c.Ctx.Input.Query("requestId"), userId)
 	if err != nil {
@@ -163,10 +166,11 @@ func (c *ApiController) GetCibaRequest() {
 // @Success 200 {object} controllers.Response The Response object
 // @router /login/oauth/ciba-answer [post]
 func (c *ApiController) AnswerCibaRequest() {
-	userId, ok := c.RequireSignedIn()
+	user, ok := c.requireBrowserUser()
 	if !ok {
 		return
 	}
+	userId := user.GetId()
 
 	status, err := object.AnswerCibaRequest(c.Ctx.Input.Query("requestId"), userId, c.Ctx.Input.Query("approve") == "true")
 	if err != nil {

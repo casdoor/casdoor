@@ -24,6 +24,8 @@ const RESOURCE_LABELS: Record<string, string> = {
   "certs": "general:Certs",
   "keys": "general:Keys",
   "agents": "general:Agents",
+  "agent-connections": "general:AI Connections",
+  "ssf-streams": "general:SSF Streams",
   "servers": "general:MCP Servers",
   "server-store": "general:MCP Store",
   "entries": "general:Entries",

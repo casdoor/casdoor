@@ -1254,7 +1254,10 @@ func (c *ApiController) Login() {
 		}
 
 		providerItem := application.GetProviderItem(provider.Name)
-		if !providerItem.IsProviderVisible() {
+		// a user connects an account for an agent with the provider that the agent's application may use, which is not
+		// necessarily one of its sign-in providers
+		isVaultConnect := authForm.Method == "link" && provider.EnableVault && util.InSlice(application.VaultProviders, provider.Name)
+		if !isVaultConnect && !providerItem.IsProviderVisible() {
 			c.ResponseError(fmt.Sprintf(c.T("auth:The provider: %s is not enabled for the application"), provider.Name))
 			return
 		}
@@ -1384,6 +1387,12 @@ func (c *ApiController) Login() {
 				// Sign in via OAuth (want to sign up but already have account)
 				// sync info from 3rd-party if possible
 				_, err = object.SetUserOAuthProperties(organization, user, provider.Type, userInfo, token, provider.UserMapping)
+				if err != nil {
+					c.ResponseError(err.Error())
+					return
+				}
+
+				err = object.SaveVaultCredential(user, provider, token)
 				if err != nil {
 					c.ResponseError(err.Error())
 					return
@@ -1580,6 +1589,12 @@ func (c *ApiController) Login() {
 					return
 				}
 
+				err = object.SaveVaultCredential(user, provider, token)
+				if err != nil {
+					c.ResponseError(err.Error())
+					return
+				}
+
 				_, err = linkUserByProvider(user, provider, userInfo.Id)
 				if err != nil {
 					c.ResponseError(err.Error())
@@ -1624,6 +1639,17 @@ func (c *ApiController) Login() {
 				return
 			}
 
+			// the account is linked already: connecting it again for agents only keeps its new tokens
+			if oldUser != nil && user != nil && oldUser.GetId() == user.GetId() {
+				err = object.SaveVaultCredential(user, provider, token)
+				if err != nil {
+					c.ResponseError(err.Error())
+					return
+				}
+				c.ResponseOk(true)
+				return
+			}
+
 			if oldUser != nil {
 				// the provider sign-in proved the other account too, so offer to merge it into this one
 				if user != nil && oldUser.Name != user.Name && object.GetUserMergeError(oldUser, user, c.GetAcceptLanguage()) == "" {
@@ -1638,6 +1664,12 @@ func (c *ApiController) Login() {
 
 			// sync info from 3rd-party if possible
 			_, err = object.SetUserOAuthProperties(organization, user, provider.Type, userInfo, token, provider.UserMapping)
+			if err != nil {
+				c.ResponseError(err.Error())
+				return
+			}
+
+			err = object.SaveVaultCredential(user, provider, token)
 			if err != nil {
 				c.ResponseError(err.Error())
 				return

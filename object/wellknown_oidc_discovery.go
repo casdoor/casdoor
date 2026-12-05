@@ -64,6 +64,7 @@ type OidcDiscovery struct {
 	BackchannelAuthenticationEndpoint          string   `json:"backchannel_authentication_endpoint"`              // OpenID Connect CIBA Core 1.0
 	BackchannelTokenDeliveryModesSupported     []string `json:"backchannel_token_delivery_modes_supported"`       // OpenID Connect CIBA Core 1.0
 	BackchannelUserCodeParameterSupported      bool     `json:"backchannel_user_code_parameter_supported"`        // OpenID Connect CIBA Core 1.0
+	AuthorizationDetailsTypesSupported         []string `json:"authorization_details_types_supported,omitempty"`  // RFC 9396
 }
 
 var (
@@ -199,6 +200,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 	dcrOrg := "built-in"
 	cimdOrg := ""
 	requirePar := false
+	var authorizationDetailsTypes []string
 
 	// Merge application-specific custom scopes if application is provided
 	if applicationName != "" {
@@ -224,6 +226,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 			}
 
 			requirePar = application.RequirePushedAuthorizationRequests
+			authorizationDetailsTypes = application.AuthorizationDetailsTypes
 		}
 	}
 
@@ -271,6 +274,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 		AuthorizationResponseIssParameterSupported: true,
 		ClientIdMetadataDocumentSupported:          IsClientIdMetadataDocumentSupported(cimdOrg),
 		AuthorizationGrantProfilesSupported:        []string{"urn:ietf:params:oauth:grant-profile:id-jag"},
+		AuthorizationDetailsTypesSupported:         authorizationDetailsTypes,
 	}
 
 	if !edition.Has(edition.Commercial) {

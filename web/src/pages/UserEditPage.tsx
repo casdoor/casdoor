@@ -37,6 +37,7 @@ import {CartTable} from "@/components/user/CartTable";
 import {CasdoorAppQrCode, CasdoorAppUrl, CasdoorAuthenticatorLink} from "@/components/user/CasdoorAppConnector";
 import {ConsentTable} from "@/components/user/ConsentTable";
 import {MySessionTable} from "@/components/user/MySessionTable";
+import {MyAgentConnections, MyCibaRequests, MyVaultCredentials} from "@/components/agent/MyAgentAccess";
 import {FaceIdTable} from "@/components/user/FaceIdTable";
 import {CropperDivModal, UserImageField} from "@/components/user/CropperDivModal";
 import {ThirdPartyLogins} from "@/components/user/OAuthWidget";
@@ -1259,6 +1260,22 @@ export default function UserEditPage({self}: {self?: boolean} = {}) {
     "Sessions": isSelf && mode !== "add" ? (
       <AccountItemRow name="Sessions" labelKey="general:Sessions" block>
         <MySessionTable />
+      </AccountItemRow>
+    ) : null,
+    // what acts for the user is the user's to see and stop, administrators use the AI Connections page
+    "AI apps": isSelf && mode !== "add" ? (
+      <AccountItemRow name="AI apps" labelKey="agent:AI apps" block>
+        <MyAgentConnections />
+      </AccountItemRow>
+    ) : null,
+    "Connected accounts": isSelf && mode !== "add" ? (
+      <AccountItemRow name="Connected accounts" labelKey="agent:Connected accounts" block>
+        <MyVaultCredentials />
+      </AccountItemRow>
+    ) : null,
+    "Approvals": isSelf && mode !== "add" ? (
+      <AccountItemRow name="Approvals" labelKey="agent:Approvals" block>
+        <MyCibaRequests />
       </AccountItemRow>
     ) : null,
   };

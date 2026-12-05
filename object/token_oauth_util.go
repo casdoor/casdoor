@@ -17,6 +17,7 @@ package object
 import (
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -42,6 +43,7 @@ const (
 	InvalidTarget        = "invalid_target"
 	AccessDenied         = "access_denied"
 	EndpointError        = "endpoint_error"
+	ConsentRequired      = "consent_required"
 	DeviceAuthExpiresIn  = 120
 	DeviceAuthInterval   = 5
 
@@ -149,6 +151,8 @@ type TokenWrapper struct {
 	TokenType    string `json:"token_type"`
 	ExpiresIn    int    `json:"expires_in"`
 	Scope        string `json:"scope"`
+
+	AuthorizationDetails json.RawMessage `json:"authorization_details,omitempty"`
 }
 
 type TokenError struct {
@@ -175,6 +179,9 @@ type IntrospectionResponse struct {
 	Iss       string            `json:"iss,omitempty"`
 	Jti       string            `json:"jti,omitempty"`
 	Cnf       *DPoPConfirmation `json:"cnf,omitempty"` // RFC 9449 DPoP key binding
+
+	Act                  *ActClaim       `json:"act,omitempty"`
+	AuthorizationDetails json.RawMessage `json:"authorization_details,omitempty"`
 }
 
 type DeviceAuthCache struct {

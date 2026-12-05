@@ -2,6 +2,7 @@ import i18next from "i18next";
 import {CrudListPage} from "@/components/crud/CrudListPage";
 import {boolColumn, dateColumn, linkColumn, organizationColumn, textColumn, urlColumn} from "@/components/crud/columns";
 import type {ColumnDef} from "@/components/crud/types";
+import {Badge} from "@/components/ui/badge";
 import {useAccount} from "@/hooks/use-account";
 import {useRequestOrganization} from "@/hooks/use-organization";
 import * as AgentBackend from "@/backend/AgentBackend";
@@ -20,6 +21,13 @@ export default function AgentListPage() {
     textColumn({dataIndex: "application", title: i18next.t("general:Application"), width: 160, searchable: true}),
     textColumn({dataIndex: "manager", title: i18next.t("group:Manager"), width: 160, searchable: true}),
     boolColumn({dataIndex: "isForbidden", title: i18next.t("user:Is forbidden"), invertColor: true}),
+    {
+      dataIndex: "status",
+      title: i18next.t("general:Status"),
+      width: 110,
+      sortable: false,
+      render: (value: string) => <Badge variant={value === "Active" ? "success" : "destructive"}>{value}</Badge>,
+    },
   ];
 
   return (

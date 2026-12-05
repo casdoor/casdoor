@@ -38,6 +38,7 @@ type TokenRequest struct {
 	ActorToken          string `json:"actor_token"`
 	ActorTokenType      string `json:"actor_token_type"`
 	RequestedTokenType  string `json:"requested_token_type"`
+	Connection          string `json:"connection"`
 	Audience            string `json:"audience"`
 	Resource            string `json:"resource"` // RFC 8707 Resource Indicator
 }

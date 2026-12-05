@@ -10,6 +10,7 @@ import {EditableTable} from "@/components/crud/EditableTable";
 import {FormRow} from "@/components/crud/FormRow";
 import type {ApplicationTabProps} from "@/components/application/types";
 import {enumSelectOptions, type EnumMap} from "@/lib/enum-labels";
+import {useProviderList} from "@/hooks/use-options";
 import * as Setting from "@/lib/setting";
 import {EditionNotice} from "@/components/common/EditionNotice";
 import {Button} from "@/components/ui/button";
@@ -492,6 +493,30 @@ export function ApplicationOidcOauthTab({application, updateField}: ApplicationT
           checked={!!application.requirePushedAuthorizationRequests}
           onCheckedChange={(v) => updateField("requirePushedAuthorizationRequests", v)}
         />
+      </FormRow>
+      <AgentAccessFields application={application} updateField={updateField} />
+    </>
+  );
+}
+
+/** what the application may do as an agent: use the accounts that users connected, and ask users to approve actions */
+function AgentAccessFields({application, updateField}: ApplicationTabProps) {
+  const providers = useProviderList(application.organization);
+  const vaultProviderOptions = React.useMemo(
+    () => providers.filter((item: any) => item.enableVault).map((item: any) => ({value: item.name, label: item.displayName || item.name})),
+    [providers],
+  );
+  return (
+    <>
+      <FormRow block labelKey="application:Connected account providers">
+        <MultiSelect
+          value={application.vaultProviders ?? []}
+          onChange={(v) => updateField("vaultProviders", v)}
+          options={vaultProviderOptions}
+        />
+      </FormRow>
+      <FormRow block labelKey="application:Authorization details types">
+        <TagsInput value={application.authorizationDetailsTypes ?? []} onChange={(v) => updateField("authorizationDetailsTypes", v)} />
       </FormRow>
     </>
   );

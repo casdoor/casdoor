@@ -175,6 +175,11 @@ type Application struct {
 	ExternalGroups               []string        `xorm:"mediumtext" json:"externalGroups"`
 	IpRestriction                string          `json:"ipRestriction"`
 
+	// the providers whose accounts the application (an agent) may use for the user, see VaultCredential
+	VaultProviders []string `xorm:"varchar(1000)" json:"vaultProviders"`
+	// the RFC 9396 authorization_details types the application may ask the user to approve
+	AuthorizationDetailsTypes []string `xorm:"varchar(1000)" json:"authorizationDetailsTypes"`
+
 	ClientId                string                 `xorm:"varchar(100)" json:"clientId"`
 	ClientSecret            string                 `xorm:"varchar(100)" json:"clientSecret"`
 	ClientCert              string                 `xorm:"varchar(100)" json:"clientCert"`

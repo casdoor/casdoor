@@ -106,6 +106,15 @@ func AutoSigninFilter(ctx *context.Context) {
 			responseInvalidToken(ctx, token, "invalid_token", "The user is forbidden to sign in, please contact the administrator")
 			return
 		}
+		isActorActive, err := token.IsActorActive()
+		if err != nil {
+			responseError(ctx, err.Error())
+			return
+		}
+		if !isActorActive {
+			responseInvalidToken(ctx, token, "invalid_token", "The agent acting with the access token is disabled or expired")
+			return
+		}
 
 		// Validate DPoP proof for DPoP-bound tokens (RFC 9449).
 		if token.TokenType == "DPoP" {

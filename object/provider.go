@@ -86,6 +86,9 @@ type Provider struct {
 	ProviderUrl string `xorm:"varchar(200)" json:"providerUrl"`
 	EnableProxy bool   `json:"enableProxy"`
 	EnablePkce  bool   `json:"enablePkce"`
+	// EnableVault keeps the tokens of the users who sign in with or connect the provider, for the agents they allow
+	EnableVault bool   `json:"enableVault"`
+	VaultScopes string `xorm:"varchar(500)" json:"vaultScopes"`
 
 	RequireMessageAuthenticator bool `json:"requireMessageAuthenticator"`
 

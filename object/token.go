@@ -54,6 +54,8 @@ type Token struct {
 	SessionId        string `xorm:"varchar(100) index" json:"sessionId"`    // the Beego session id that minted the token
 	// the RFC 8693 "act" claim of the token as JSON, set when an agent acts for the user
 	Actor string `xorm:"varchar(1000)" json:"actor"`
+	// the RFC 9396 authorization details that the user approved, as JSON
+	AuthorizationDetails string `xorm:"mediumtext" json:"authorizationDetails"`
 }
 
 func (token *Token) GetActor() *ActClaim {
@@ -145,6 +147,23 @@ func GetTokenByAccessToken(accessToken string) (*Token, error) {
 // a forbidden, soft-deleted or removed user is treated as inactive. The tokens of the
 // "client_credentials" grant are not bound to an end user, so they are always active.
 // Refs: https://datatracker.ietf.org/doc/html/rfc7662
+// IsActorActive tells whether the agents acting with the token are still enabled, not expired and still managed
+func (token *Token) IsActorActive() (bool, error) {
+	for actor := token.GetActor(); actor != nil; actor = actor.Act {
+		if actor.Agent == "" {
+			continue
+		}
+		agent, err := GetAgent(actor.Agent)
+		if err != nil {
+			return false, err
+		}
+		if agent == nil || agent.GetInactiveReason() != "" {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
 func (token *Token) IsUserActive() (bool, error) {
 	if token.GrantType == "client_credentials" || token.User == "" {
 		return true, nil

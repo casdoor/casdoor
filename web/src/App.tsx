@@ -81,6 +81,9 @@ const EnforcerEditPage = React.lazy(() => import("@/pages/EnforcerEditPage"));
 
 const AgentListPage = React.lazy(() => import("@/pages/AgentListPage"));
 const AgentEditPage = React.lazy(() => import("@/pages/AgentEditPage"));
+const AgentConnectionListPage = React.lazy(() => import("@/pages/AgentConnectionListPage"));
+const SsfStreamListPage = React.lazy(() => import("@/pages/SsfStreamListPage"));
+const SsfStreamEditPage = React.lazy(() => import("@/pages/SsfStreamEditPage"));
 const ServerListPage = React.lazy(() => import("@/pages/ServerListPage"));
 const McpApprovalListPage = React.lazy(() => import("@/ee/pages/McpApprovalListPage"));
 const McpChangeListPage = React.lazy(() => import("@/ee/pages/McpChangeListPage"));
@@ -160,6 +163,7 @@ const CasLogout = React.lazy(() => import("@/pages/auth/CasLogout"));
 const CaptchaPage = React.lazy(() => import("@/pages/auth/CaptchaPage"));
 const PushConfirmPage = React.lazy(() => import("@/ee/pages/auth/PushConfirmPage"));
 const CibaConfirmPage = React.lazy(() => import("@/pages/auth/CibaConfirmPage"));
+const VaultConnectPage = React.lazy(() => import("@/pages/auth/VaultConnectPage"));
 const OidcDiscoveryPage = React.lazy(() => import("@/pages/auth/OidcDiscoveryPage"));
 
 Setting.initServerUrl();
@@ -265,6 +269,7 @@ export default function App() {
         <Route path="/captcha" element={<CaptchaPage />} />
         <Route path="/mfa/push-confirm/:id" element={<PushConfirmPage />} />
         <Route path="/ciba/:owner/:id" element={<CibaConfirmPage />} />
+        <Route path="/vault-connect/:owner/:applicationName/:providerName" element={<VaultConnectPage />} />
         <Route path="/.well-known/openid-configuration" element={<OidcDiscoveryPage />} />
         <Route path="/consent/:applicationName" element={<ConsentPage />} />
         <Route path="/prompt" element={<PromptPage />} />
@@ -341,6 +346,9 @@ export default function App() {
 
           <Route path="/agents" element={<AgentListPage />} />
           <Route path="/agents/:organizationName/:agentName" element={<AgentEditPage />} />
+          <Route path="/agent-connections" element={<AgentConnectionListPage />} />
+          <Route path="/ssf-streams" element={<SsfStreamListPage />} />
+          <Route path="/ssf-streams/:organizationName/:streamName" element={<SsfStreamEditPage />} />
           <Route path="/servers" element={<ServerListPage />} />
           <Route path="/mcp-approvals" element={<McpApprovalListPage />} />
           <Route path="/mcp-approvals/:organizationName/:approvalName" element={<McpApprovalListPage />} />
