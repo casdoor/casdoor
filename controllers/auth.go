@@ -906,6 +906,7 @@ func (c *ApiController) Login() {
 		c.ResponseError(err.Error())
 		return
 	}
+	authForm.Username = strings.TrimSpace(authForm.Username)
 	defer c.recordLoginMetric(&authForm)
 	c.Ctx.Input.SetData("signinApplication", authForm.Application)
 
