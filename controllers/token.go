@@ -246,6 +246,9 @@ func (c *ApiController) GetOAuthToken() {
 	connection := c.Ctx.Input.Query("connection")
 	audience := c.Ctx.Input.Query("audience")
 	resource := c.Ctx.Input.Query("resource")
+	authorizationDetails := c.Ctx.Input.Query("authorization_details")
+	expiresIn := c.Ctx.Input.Query("expires_in")
+	maxUses := c.Ctx.Input.Query("max_uses")
 
 	if clientId == "" && clientSecret == "" {
 		clientId, clientSecret, _ = c.getClientBasicAuth()
@@ -333,6 +336,15 @@ func (c *ApiController) GetOAuthToken() {
 			}
 			if assertion == "" {
 				assertion = tokenRequest.Assertion
+			}
+			if authorizationDetails == "" && len(tokenRequest.AuthorizationDetails) > 0 {
+				authorizationDetails = getJsonStringOrRaw(tokenRequest.AuthorizationDetails)
+			}
+			if expiresIn == "" && tokenRequest.ExpiresIn != nil {
+				expiresIn = fmt.Sprint(tokenRequest.ExpiresIn)
+			}
+			if maxUses == "" && tokenRequest.MaxUses != nil {
+				maxUses = fmt.Sprint(tokenRequest.MaxUses)
 			}
 		}
 	}
@@ -463,7 +475,19 @@ func (c *ApiController) GetOAuthToken() {
 		return
 	}
 
-	token, err := object.GetOAuthToken(grantType, clientId, clientSecret, code, verifier, scope, nonce, username, password, countryCode, host, refreshToken, tag, avatar, phoneCode, phoneRequired, c.GetAcceptLanguage(), subjectToken, subjectTokenType, actorToken, actorTokenType, requestedTokenType, assertion, clientAssertion, clientAssertionType, audience, resource, dpopProof, util.GetClientIpFromRequest(c.Ctx.Request), connection)
+	var taskOptions *object.TaskTokenOptions
+	if grantType == "urn:ietf:params:oauth:grant-type:token-exchange" {
+		var tokenError *object.TokenError
+		taskOptions, tokenError = object.ParseTaskTokenOptions(authorizationDetails, expiresIn, maxUses)
+		if tokenError != nil {
+			c.Data["json"] = tokenError
+			c.SetTokenErrorHttpStatus()
+			c.ServeJSON()
+			return
+		}
+	}
+
+	token, err := object.GetOAuthToken(grantType, clientId, clientSecret, code, verifier, scope, nonce, username, password, countryCode, host, refreshToken, tag, avatar, phoneCode, phoneRequired, c.GetAcceptLanguage(), subjectToken, subjectTokenType, actorToken, actorTokenType, requestedTokenType, assertion, clientAssertion, clientAssertionType, audience, resource, dpopProof, util.GetClientIpFromRequest(c.Ctx.Request), connection, taskOptions)
 	if err != nil {
 		if pendingDeviceCode != "" {
 			object.DeviceAuthMap.Store(pendingDeviceCode, pendingDeviceAuthCache)
@@ -800,6 +824,16 @@ func (c *ApiController) IntrospectToken() {
 			respondWithInactiveToken()
 			return
 		}
+		// a resource server checking a task token uses it once
+		hasUse, err := token.ConsumeUse()
+		if err != nil {
+			c.ResponseTokenError(object.InvalidRequest, err.Error())
+			return
+		}
+		if !hasUse {
+			respondWithInactiveToken()
+			return
+		}
 
 		application, err = object.GetApplication(fmt.Sprintf("%s/%s", token.Owner, token.Application))
 		if err != nil {
@@ -849,4 +883,13 @@ func (c *ApiController) getClientBasicAuth() (string, string, bool) {
 		return clientId, clientSecret, true
 	}
 	return decodedId, decodedSecret, true
+}
+
+// getJsonStringOrRaw reads a JSON value that is either a string holding JSON or the JSON itself
+func getJsonStringOrRaw(data json.RawMessage) string {
+	var text string
+	if err := json.Unmarshal(data, &text); err == nil {
+		return text
+	}
+	return string(data)
 }

@@ -15,6 +15,7 @@
 package object
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"strings"
@@ -26,7 +27,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-func GetOAuthToken(grantType string, clientId string, clientSecret string, code string, verifier string, scope string, nonce string, username string, password string, countryCode string, host string, refreshToken string, tag string, avatar string, phoneCode string, phoneRequired bool, lang string, subjectToken string, subjectTokenType string, actorToken string, actorTokenType string, requestedTokenType string, assertion string, clientAssertion string, clientAssertionType string, audience string, resource string, dpopProof string, clientIp string, connection string) (interface{}, error) {
+func GetOAuthToken(grantType string, clientId string, clientSecret string, code string, verifier string, scope string, nonce string, username string, password string, countryCode string, host string, refreshToken string, tag string, avatar string, phoneCode string, phoneRequired bool, lang string, subjectToken string, subjectTokenType string, actorToken string, actorTokenType string, requestedTokenType string, assertion string, clientAssertion string, clientAssertionType string, audience string, resource string, dpopProof string, clientIp string, connection string, taskOptions *TaskTokenOptions) (interface{}, error) {
 	var (
 		application *Application
 		err         error
@@ -147,7 +148,7 @@ func GetOAuthToken(grantType string, clientId string, clientSecret string, code 
 		if requestedTokenType == VaultTokenType {
 			return GetVaultExchangeToken(application, clientSecret, subjectToken, subjectTokenType, connection, host)
 		}
-		token, tokenError, err = GetTokenExchangeToken(application, clientSecret, subjectToken, subjectTokenType, actorToken, actorTokenType, audience, resource, scope, host)
+		token, tokenError, err = GetTokenExchangeToken(application, clientSecret, subjectToken, subjectTokenType, actorToken, actorTokenType, audience, resource, scope, host, taskOptions)
 	case "refresh_token":
 		refreshToken2, err := RefreshToken(application, grantType, refreshToken, scope, clientId, clientSecret, resource, host, dpopProof, "/api/login/oauth/access_token")
 		if err != nil {
@@ -184,6 +185,9 @@ func GetOAuthToken(grantType string, clientId string, clientSecret string, code 
 		TokenType:    token.TokenType,
 		ExpiresIn:    token.ExpiresIn,
 		Scope:        token.Scope,
+	}
+	if token.AuthorizationDetails != "" {
+		tokenWrapper.AuthorizationDetails = json.RawMessage(token.AuthorizationDetails)
 	}
 
 	return tokenWrapper, nil
@@ -861,7 +865,7 @@ func GetWechatMiniProgramToken(application *Application, code string, phoneCode 
 
 // GetTokenExchangeToken handles the Token Exchange Grant flow (RFC 8693).
 // Exchanges a subject token for a new token with different audience or scope.
-func GetTokenExchangeToken(application *Application, clientSecret string, subjectToken string, subjectTokenType string, actorToken string, actorTokenType string, audience string, resource string, scope string, host string) (*Token, *TokenError, error) {
+func GetTokenExchangeToken(application *Application, clientSecret string, subjectToken string, subjectTokenType string, actorToken string, actorTokenType string, audience string, resource string, scope string, host string, options *TaskTokenOptions) (*Token, *TokenError, error) {
 	credential, federatedClaims, err := validateFederatedToken(application, subjectToken, host)
 	if err != nil {
 		return nil, &TokenError{
@@ -870,7 +874,7 @@ func GetTokenExchangeToken(application *Application, clientSecret string, subjec
 		}, nil
 	}
 	if credential != nil {
-		return getFederatedTokenExchangeToken(application, credential, federatedClaims, audience, scope, host)
+		return getFederatedTokenExchangeToken(application, credential, federatedClaims, audience, scope, host, options)
 	}
 
 	if !application.IsClientSecretValid(clientSecret) {
@@ -913,7 +917,7 @@ func GetTokenExchangeToken(application *Application, clientSecret string, subjec
 		}, nil
 	}
 
-	user, subjectScope, tokenError, err := getSubjectTokenUser(application, subjectToken, subjectTokenType)
+	user, subjectScope, tokenError, err := getSubjectTokenUser(application, subjectToken, subjectTokenType, false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -923,8 +927,9 @@ func GetTokenExchangeToken(application *Application, clientSecret string, subjec
 
 	// RFC 8693: "audience" is the target service the new token is for, by client ID or by application name
 	targetAudience := ""
+	var targetApplication *Application
 	if audience != "" {
-		targetApplication, err := GetApplicationByClientId(audience)
+		targetApplication, err = GetApplicationByClientId(audience)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -996,13 +1001,46 @@ func GetTokenExchangeToken(application *Application, clientSecret string, subjec
 	if tokenError != nil {
 		return nil, tokenError, nil
 	}
+	if tokenError = checkDelegationDepth(actor, application, targetApplication); tokenError != nil {
+		return nil, tokenError, nil
+	}
+
+	subjectRecord, err := getSubjectTokenRecord(subjectToken, subjectTokenType)
+	if err != nil {
+		return nil, nil, err
+	}
+	requestedDetails := ""
+	if options != nil {
+		requestedDetails = options.AuthorizationDetails
+	}
+	subjectDetails := ""
+	if subjectRecord != nil {
+		subjectDetails = subjectRecord.AuthorizationDetails
+	}
+	authorizationDetails, tokenError := getTaskAuthorizationDetails(application, subjectDetails, requestedDetails)
+	if tokenError != nil {
+		return nil, tokenError, nil
+	}
 
 	err = ExtendUserWithRolesAndPermissions(user)
 	if err != nil {
 		return nil, nil, err
 	}
 
-	accessToken, refreshToken, idToken, tokenName, err := generateJwtTokenWithOptions(application, user, "", "", "", scope, targetAudience, host, jwtTokenOptions{Actor: actor})
+	// the last check, it uses up what is left of a task subject token
+	task, tokenError, err := applyTaskOptions(options, subjectRecord)
+	if err != nil {
+		return nil, nil, err
+	}
+	if tokenError != nil {
+		return nil, tokenError, nil
+	}
+
+	jwtOptions := jwtTokenOptions{Actor: actor, ExpiresIn: task.ExpiresIn}
+	if authorizationDetails != "" {
+		jwtOptions.AuthorizationDetails = json.RawMessage(authorizationDetails)
+	}
+	accessToken, refreshToken, idToken, tokenName, err := generateJwtTokenWithOptions(application, user, "", "", "", scope, targetAudience, host, jwtOptions)
 	if err != nil {
 		return nil, &TokenError{
 			Error:            EndpointError,
@@ -1028,7 +1066,11 @@ func GetTokenExchangeToken(application *Application, clientSecret string, subjec
 		Resource:     targetAudience,
 		GrantType:    "urn:ietf:params:oauth:grant-type:token-exchange",
 		Actor:        GetActorJson(actor),
+
+		AuthorizationDetails: authorizationDetails,
+		MaxUses:              task.MaxUses,
 	}
+	task.applyTo(token)
 
 	_, err = AddToken(token)
 	if err != nil {
@@ -1038,8 +1080,9 @@ func GetTokenExchangeToken(application *Application, clientSecret string, subjec
 	return token, nil, nil
 }
 
-// getSubjectTokenUser returns the user of an active subject token issued by Casdoor to the application, and the token's scope
-func getSubjectTokenUser(application *Application, subjectToken string, subjectTokenType string) (*User, string, *TokenError, error) {
+// getSubjectTokenUser returns the user of an active subject token issued by Casdoor to the application, and the token's
+// scope. consumeUse counts one use of a task token; a token exchange takes over its remaining uses instead.
+func getSubjectTokenUser(application *Application, subjectToken string, subjectTokenType string, consumeUse bool) (*User, string, *TokenError, error) {
 	subjectOwner, subjectName, subjectScope, tokenError, err := parseAndValidateSubjectToken(subjectToken, application.ClientId)
 	if err != nil || tokenError != nil {
 		return nil, "", tokenError, err
@@ -1061,6 +1104,18 @@ func getSubjectTokenUser(application *Application, subjectToken string, subjectT
 			Error:            InvalidGrant,
 			ErrorDescription: "subject_token is revoked or unknown",
 		}, nil
+	}
+	if subjectTokenRecord.IsTokenUsedUp() {
+		return nil, "", &TokenError{Error: InvalidGrant, ErrorDescription: "subject_token has been used up"}, nil
+	}
+	if consumeUse {
+		ok, err := subjectTokenRecord.ConsumeUse()
+		if err != nil {
+			return nil, "", nil, err
+		}
+		if !ok {
+			return nil, "", &TokenError{Error: InvalidGrant, ErrorDescription: "subject_token has been used up"}, nil
+		}
 	}
 
 	user, err := getUser(subjectOwner, subjectName)
@@ -1111,7 +1166,7 @@ func GetAccessTokenByUser(user *User, host string) (string, error) {
 
 // getFederatedTokenExchangeToken exchanges a token of an external issuer trusted by the application.
 // The verified token is the credential, so no client secret is involved.
-func getFederatedTokenExchangeToken(application *Application, credential *FederatedCredential, claims jwt.MapClaims, audience string, scope string, host string) (*Token, *TokenError, error) {
+func getFederatedTokenExchangeToken(application *Application, credential *FederatedCredential, claims jwt.MapClaims, audience string, scope string, host string, options *TaskTokenOptions) (*Token, *TokenError, error) {
 	user, tokenError, err := getFederatedUser(application, credential, claims)
 	if err != nil || tokenError != nil {
 		return nil, tokenError, err
@@ -1179,7 +1234,20 @@ func getFederatedTokenExchangeToken(application *Application, credential *Federa
 		}
 	}
 
-	accessToken, refreshToken, idToken, tokenName, err := generateJwtToken(application, user, "", "", "", scope, targetAudience, host)
+	task := &TaskTokenOptions{}
+	if options != nil {
+		task = options
+	}
+	authorizationDetails, tokenError := parseAuthorizationDetails(task.AuthorizationDetails, application)
+	if tokenError != nil {
+		return nil, tokenError, nil
+	}
+	jwtOptions := jwtTokenOptions{ExpiresIn: task.ExpiresIn}
+	if authorizationDetails != "" {
+		jwtOptions.AuthorizationDetails = json.RawMessage(authorizationDetails)
+	}
+
+	accessToken, refreshToken, idToken, tokenName, err := generateJwtTokenWithOptions(application, user, "", "", "", scope, targetAudience, host, jwtOptions)
 	if err != nil {
 		return nil, &TokenError{
 			Error:            EndpointError,
@@ -1208,7 +1276,11 @@ func getFederatedTokenExchangeToken(application *Application, credential *Federa
 		CodeIsUsed:   true,
 		Resource:     targetAudience,
 		GrantType:    "urn:ietf:params:oauth:grant-type:token-exchange",
+
+		AuthorizationDetails: authorizationDetails,
+		MaxUses:              task.MaxUses,
 	}
+	task.applyTo(token)
 
 	_, err = AddToken(token)
 	if err != nil {

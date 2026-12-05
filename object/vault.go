@@ -357,7 +357,7 @@ func GetVaultExchangeToken(application *Application, clientSecret string, subjec
 		return &TokenError{Error: InvalidRequest, ErrorDescription: fmt.Sprintf("unsupported subject_token_type: %s, use an access token of the user", subjectTokenType)}, nil
 	}
 
-	user, _, tokenError, err := getSubjectTokenUser(application, subjectToken, subjectTokenType)
+	user, _, tokenError, err := getSubjectTokenUser(application, subjectToken, subjectTokenType, true)
 	if err != nil || tokenError != nil {
 		return tokenError, err
 	}

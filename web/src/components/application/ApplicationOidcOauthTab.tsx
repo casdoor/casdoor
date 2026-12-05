@@ -15,6 +15,7 @@ import * as Setting from "@/lib/setting";
 import {EditionNotice} from "@/components/common/EditionNotice";
 import {Button} from "@/components/ui/button";
 import {ConfirmButton} from "@/components/common/ConfirmButton";
+import {FederatedCredentialsField} from "@/components/application/ApplicationFederatedCredentials";
 
 /** 20 random bytes in hex, the format util.GenerateClientSecret gives new applications */
 function generateClientSecret(): string {
@@ -245,83 +246,7 @@ export function ApplicationOidcOauthTab({application, updateField}: ApplicationT
           ]}
         />
       </FormRow>
-      <FormRow labelKey="application:Federated credentials" block>
-        <EditableTable
-          rows={application.federatedCredentials ?? []}
-          onChange={(rows) => updateField("federatedCredentials", rows)}
-          newRow={() => ({issuer: "", jwksUri: "", subject: "", audience: "", user: "", autoSignup: false})}
-          columns={[
-            {
-              key: "issuer",
-              title: i18next.t("application:Issuer"),
-              width: "24%",
-              render: (row: any, _i, patch) => (
-                <Input
-                  value={row.issuer ?? ""}
-                  placeholder="https://token.actions.githubusercontent.com"
-                  onChange={(e) => patch({issuer: e.target.value})}
-                />
-              ),
-            },
-            {
-              key: "jwksUri",
-              title: i18next.t("application:JWKS URL"),
-              width: "22%",
-              render: (row: any, _i, patch) => (
-                <Input
-                  value={row.jwksUri ?? ""}
-                  placeholder={i18next.t("application:Discovered from the issuer if empty")}
-                  onChange={(e) => patch({jwksUri: e.target.value})}
-                />
-              ),
-            },
-            {
-              key: "subject",
-              title: i18next.t("provider:Subject"),
-              width: "22%",
-              render: (row: any, _i, patch) => (
-                <Input
-                  value={row.subject ?? ""}
-                  placeholder="repo:my-org/my-repo:*"
-                  aria-invalid={!(row.subject ?? "").trim()}
-                  onChange={(e) => patch({subject: e.target.value})}
-                />
-              ),
-            },
-            {
-              key: "audience",
-              title: i18next.t("application:Audience"),
-              width: "16%",
-              render: (row: any, _i, patch) => (
-                <Input value={row.audience ?? ""} onChange={(e) => patch({audience: e.target.value})} />
-              ),
-            },
-            {
-              key: "user",
-              title: i18next.t("general:User"),
-              render: (row: any, _i, patch) => (
-                <Input
-                  value={row.user ?? ""}
-                  placeholder={i18next.t("application:The application itself if empty")}
-                  onChange={(e) => patch({user: e.target.value})}
-                />
-              ),
-            },
-            {
-              key: "autoSignup",
-              title: i18next.t("application:Enable signup"),
-              width: 100,
-              render: (row: any, _i, patch) => (
-                <Switch
-                  checked={!!row.autoSignup}
-                  disabled={!(row.user ?? "").trim()}
-                  onCheckedChange={(checked) => patch({autoSignup: checked})}
-                />
-              ),
-            },
-          ]}
-        />
-      </FormRow>
+      <FederatedCredentialsField application={application} updateField={updateField} />
       <FormRow labelKey="general:Custom scopes" block>
         <EditableTable
           rows={application.customScopes ?? []}
@@ -517,6 +442,15 @@ function AgentAccessFields({application, updateField}: ApplicationTabProps) {
       </FormRow>
       <FormRow block labelKey="application:Authorization details types">
         <TagsInput value={application.authorizationDetailsTypes ?? []} onChange={(v) => updateField("authorizationDetailsTypes", v)} />
+      </FormRow>
+      <FormRow labelKey="application:Max delegation depth">
+        <Input
+          type="number"
+          min={0}
+          className="w-32"
+          value={application.maxDelegationDepth ?? 0}
+          onChange={(e) => updateField("maxDelegationDepth", Math.max(0, parseInt(e.target.value, 10) || 0))}
+        />
       </FormRow>
     </>
   );

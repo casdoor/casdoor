@@ -76,7 +76,7 @@ func GetIdJagToken(application *Application, clientSecret string, subjectToken s
 		}, nil
 	}
 
-	user, _, tokenError, err := getSubjectTokenUser(application, subjectToken, subjectTokenType)
+	user, _, tokenError, err := getSubjectTokenUser(application, subjectToken, subjectTokenType, true)
 	if err != nil || tokenError != nil {
 		return nil, tokenError, err
 	}

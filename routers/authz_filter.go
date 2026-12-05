@@ -142,6 +142,7 @@ var provisioningObject = []string{
 	"/api/retry-provisioning",
 	"/api/get-provisioned-accounts",
 	"/api/get-provisioning-tasks",
+	"/api/test-federated-token",
 }
 
 func getProvisioningObject(ctx *context.Context) (string, string, error) {

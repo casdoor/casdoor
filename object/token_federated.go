@@ -41,6 +41,9 @@ type FederatedCredential struct {
 	Audience   string `json:"audience"`
 	User       string `json:"user"`
 	AutoSignup bool   `json:"autoSignup"`
+	// Conditions are more claims the token must have, "claim=pattern" with * matching any text, e.g.
+	// "repository_owner=my-org" for GitHub Actions or "kubernetes.io.namespace=prod" for Kubernetes
+	Conditions []string `json:"conditions"`
 }
 
 const (
@@ -94,8 +97,22 @@ func fetchFederatedJson(url string, v interface{}, internetOnly bool) error {
 	return json.Unmarshal(body, v)
 }
 
+// isInlineJwks tells whether the JWKS is given as JSON instead of a URL, for an issuer whose keys can't be fetched,
+// e.g. the service account issuer of a private Kubernetes cluster
+func isInlineJwks(jwksUri string) bool {
+	return strings.HasPrefix(strings.TrimSpace(jwksUri), "{")
+}
+
 func fetchFederatedKeySet(credential *FederatedCredential, internetOnly bool) (*jose.JSONWebKeySet, error) {
 	jwksUri := credential.JwksUri
+	if isInlineJwks(jwksUri) {
+		keySet := &jose.JSONWebKeySet{}
+		err := json.Unmarshal([]byte(strings.TrimSpace(jwksUri)), keySet)
+		if err != nil {
+			return nil, fmt.Errorf("the JWKS of issuer: %s is not valid JSON: %s", credential.Issuer, err.Error())
+		}
+		return keySet, nil
+	}
 	if jwksUri == "" {
 		discovery := struct {
 			Issuer  string `json:"issuer"`
@@ -183,6 +200,69 @@ func isFederatedSubjectMatched(pattern string, subject string) bool {
 	return err == nil && matched
 }
 
+// getFederatedClaimValues reads a claim by its name, or by a dotted path into nested objects, e.g.
+// "kubernetes.io.namespace" reads {"kubernetes.io": {"namespace": ...}}, as strings
+func getFederatedClaimValues(claims map[string]interface{}, name string) []string {
+	value, ok := claims[name]
+	if !ok {
+		parts := strings.Split(name, ".")
+		for i := len(parts) - 1; i > 0; i-- {
+			nested, ok := claims[strings.Join(parts[:i], ".")].(map[string]interface{})
+			if !ok {
+				continue
+			}
+			if values := getFederatedClaimValues(nested, strings.Join(parts[i:], ".")); len(values) > 0 {
+				return values
+			}
+		}
+		return nil
+	}
+
+	switch v := value.(type) {
+	case nil:
+		return nil
+	case []interface{}:
+		res := []string{}
+		for _, item := range v {
+			res = append(res, fmt.Sprintf("%v", item))
+		}
+		return res
+	case string:
+		return []string{v}
+	case bool, float64, int, int64:
+		return []string{fmt.Sprintf("%v", v)}
+	default:
+		data, _ := json.Marshal(v)
+		return []string{string(data)}
+	}
+}
+
+// getFederatedConditionError says which condition of the credential the claims don't meet, or "" when they meet all
+func getFederatedConditionError(credential *FederatedCredential, claims map[string]interface{}) string {
+	for _, condition := range credential.Conditions {
+		condition = strings.TrimSpace(condition)
+		if condition == "" {
+			continue
+		}
+		name, pattern, ok := strings.Cut(condition, "=")
+		if !ok {
+			return fmt.Sprintf("the condition: %s is not in the form claim=pattern", condition)
+		}
+		name, pattern = strings.TrimSpace(name), strings.TrimSpace(pattern)
+		isMet := false
+		for _, value := range getFederatedClaimValues(claims, name) {
+			if isFederatedSubjectMatched(pattern, value) {
+				isMet = true
+				break
+			}
+		}
+		if !isMet {
+			return fmt.Sprintf("the claim: %s of the token does not match: %s", name, pattern)
+		}
+	}
+	return ""
+}
+
 func isFederatedAudienceMatched(application *Application, credential *FederatedCredential, audiences []string, host string) bool {
 	expected := []string{credential.Audience}
 	if credential.Audience == "" {
@@ -226,18 +306,27 @@ func validateFederatedToken(application *Application, tokenString string, host s
 
 	var credential *FederatedCredential
 	isIssuerTrusted := false
+	conditionError := ""
 	for _, item := range application.FederatedCredentials {
 		if item == nil || item.Issuer != issuer {
 			continue
 		}
 		isIssuerTrusted = true
-		if isFederatedSubjectMatched(item.Subject, subject) {
-			credential = item
-			break
+		if !isFederatedSubjectMatched(item.Subject, subject) {
+			continue
 		}
+		if reason := getFederatedConditionError(item, unverifiedClaims); reason != "" {
+			conditionError = reason
+			continue
+		}
+		credential = item
+		break
 	}
 	if !isIssuerTrusted {
 		return nil, nil, nil
+	}
+	if credential == nil && conditionError != "" {
+		return nil, nil, fmt.Errorf("%s, so it is not trusted by application: [%s]", conditionError, application.GetId())
 	}
 	if credential == nil {
 		return nil, nil, fmt.Errorf("the subject: %s of issuer: %s is not trusted by application: [%s]", subject, issuer, application.GetId())
@@ -391,4 +480,76 @@ func addFederatedUser(application *Application, username string, claims jwt.MapC
 		return nil, nil, err
 	}
 	return user, nil, nil
+}
+
+// FederatedTokenTest is what Casdoor would do with an external token, for an administrator checking the federated
+// credentials of an application without signing anyone in
+type FederatedTokenTest struct {
+	Issuer   string                 `json:"issuer"`
+	Subject  string                 `json:"subject"`
+	Audience []string               `json:"audience"`
+	Claims   map[string]interface{} `json:"claims"`
+	// Row is the 1-based row of the federated credential that accepts the token, 0 for none
+	Row   int    `json:"row"`
+	User  string `json:"user"`
+	Error string `json:"error"`
+	Note  string `json:"note"`
+}
+
+// TestFederatedToken verifies a token against the federated credentials of the application, and tells which row
+// accepts it and which user it stands for. It never creates a user.
+func TestFederatedToken(application *Application, tokenString string, host string) *FederatedTokenTest {
+	res := &FederatedTokenTest{}
+	unverifiedClaims := jwt.MapClaims{}
+	_, _, err := jwt.NewParser().ParseUnverified(strings.TrimSpace(tokenString), unverifiedClaims)
+	if err != nil {
+		res.Error = fmt.Sprintf("the token is not a JWT: %s", err.Error())
+		return res
+	}
+	res.Claims = unverifiedClaims
+	res.Issuer, _ = unverifiedClaims.GetIssuer()
+	res.Subject, _ = unverifiedClaims.GetSubject()
+	res.Audience, _ = unverifiedClaims.GetAudience()
+
+	credential, claims, err := validateFederatedToken(application, strings.TrimSpace(tokenString), host)
+	if err != nil {
+		res.Error = err.Error()
+		return res
+	}
+	if credential == nil {
+		res.Error = fmt.Sprintf("no federated credential of the application trusts the issuer: %s", res.Issuer)
+		return res
+	}
+	for i, item := range application.FederatedCredentials {
+		if item == credential {
+			res.Row = i + 1
+		}
+	}
+
+	username := credential.User
+	if username == "" {
+		res.User = application.GetId()
+		return res
+	}
+	if strings.HasPrefix(username, "{") && strings.HasSuffix(username, "}") {
+		username, _ = claims[username[1:len(username)-1]].(string)
+		if username == "" {
+			res.Error = fmt.Sprintf("the token has no claim: %s to map to a user", credential.User)
+			return res
+		}
+	}
+	user, err := GetUserByFieldsForSharedApp(application, application.Organization, username)
+	if err != nil {
+		res.Error = err.Error()
+		return res
+	}
+	if user != nil {
+		res.User = user.GetId()
+	} else if credential.AutoSignup && !application.IsShared {
+		res.User = util.GetId(application.Organization, username)
+		res.Note = fmt.Sprintf("the user: %s does not exist yet, it is created on the first exchange", username)
+	} else {
+		res.Error = fmt.Sprintf("the user: %s mapped from the token does not exist", username)
+	}
+	return res
 }

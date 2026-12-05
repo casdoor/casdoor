@@ -56,6 +56,9 @@ type Token struct {
 	Actor string `xorm:"varchar(1000)" json:"actor"`
 	// the RFC 9396 authorization details that the user approved, as JSON
 	AuthorizationDetails string `xorm:"mediumtext" json:"authorizationDetails"`
+	// a task token is accepted at most MaxUses times: at introspection, by Casdoor's APIs and as a subject_token, 0 for no limit
+	MaxUses  int `json:"maxUses"`
+	UseCount int `json:"useCount"`
 }
 
 func (token *Token) GetActor() *ActClaim {

@@ -8,6 +8,7 @@ import {Switch} from "@/components/ui/switch";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table";
 import {Loading} from "@/components/common/Loading";
 import {SearchableSelect} from "@/components/common/SearchableSelect";
+import {SelectField} from "@/components/common/SelectField";
 import {EditPageShell} from "@/components/crud/EditPageShell";
 import {FormRow} from "@/components/crud/FormRow";
 import {useAccount} from "@/hooks/use-account";
@@ -19,7 +20,7 @@ import * as Setting from "@/lib/setting";
 import {EditionNotice} from "@/components/common/EditionNotice";
 import {McpRecordTable} from "@/ee/components/server/McpRecordTable";
 
-/** The tools the MCP server exposes; "isAllowed" and "requireApproval" are editable. */
+/** The tools the MCP server exposes, with their editable flags */
 function ToolTable({tools, onChange}: {tools: any[]; onChange: (tools: any[]) => void}) {
   const rows = tools ?? [];
 
@@ -32,12 +33,14 @@ function ToolTable({tools, onChange}: {tools: any[]; onChange: (tools: any[]) =>
             <TableHead>{i18next.t("general:Description")}</TableHead>
             <TableHead className="w-[120px]">{i18next.t("general:Is allowed")}</TableHead>
             <TableHead className="w-[140px]">{i18next.t("server:Needs approval")}</TableHead>
+            <TableHead className="w-[160px]">{i18next.t("server:Reads untrusted content")}</TableHead>
+            <TableHead className="w-[120px]">{i18next.t("server:High risk")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.length === 0 ? (
             <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={4} className="h-20 text-center text-muted-foreground">
+              <TableCell colSpan={6} className="h-20 text-center text-muted-foreground">
                 {i18next.t("general:No data")}
               </TableCell>
             </TableRow>
@@ -62,6 +65,26 @@ function ToolTable({tools, onChange}: {tools: any[]; onChange: (tools: any[]) =>
                     onCheckedChange={(checked) => {
                       const next = [...rows];
                       next[index] = {...next[index], requireApproval: checked};
+                      onChange(next);
+                    }}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Switch
+                    checked={!!tool.readsUntrustedContent}
+                    onCheckedChange={(checked) => {
+                      const next = [...rows];
+                      next[index] = {...next[index], readsUntrustedContent: checked};
+                      onChange(next);
+                    }}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Switch
+                    checked={!!tool.isHighRisk}
+                    onCheckedChange={(checked) => {
+                      const next = [...rows];
+                      next[index] = {...next[index], isHighRisk: checked};
                       onChange(next);
                     }}
                   />
@@ -244,6 +267,18 @@ export default function ServerEditPage() {
         <p className="mt-1.5 text-xs text-muted-foreground">
           {i18next.t("server:Every tool call needs an \"MCP tool\" permission of the user, and of the agent when an agent calls, so the agent can do at most what both are allowed. Add the permissions on the Permissions page")}
         </p>
+      </FormRow>
+      <FormRow labelKey="server:Untrusted content policy">
+        <SelectField
+          className="w-72"
+          value={server.untrustedContentPolicy || "Allow"}
+          onChange={(value) => updateServerField("untrustedContentPolicy", value === "Allow" ? "" : value)}
+          options={[
+            {id: "Allow", name: i18next.t("permission:Allow")},
+            {id: "Block", name: i18next.t("rule:Block")},
+            {id: "Approve", name: i18next.t("server:Ask the user to approve")},
+          ]}
+        />
       </FormRow>
       <FormRow labelKey="general:Tool" block>
         <div className="space-y-2">

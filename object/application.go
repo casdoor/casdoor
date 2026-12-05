@@ -179,6 +179,8 @@ type Application struct {
 	VaultProviders []string `xorm:"varchar(1000)" json:"vaultProviders"`
 	// the RFC 9396 authorization_details types the application may ask the user to approve
 	AuthorizationDetailsTypes []string `xorm:"varchar(1000)" json:"authorizationDetailsTypes"`
+	// how many agents may act in a chain of token exchanges that reaches the application, 0 for no limit
+	MaxDelegationDepth int `json:"maxDelegationDepth"`
 
 	ClientId                string                 `xorm:"varchar(100)" json:"clientId"`
 	ClientSecret            string                 `xorm:"varchar(100)" json:"clientSecret"`

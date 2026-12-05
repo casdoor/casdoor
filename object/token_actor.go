@@ -69,6 +69,12 @@ func getTokenExchangeActor(application *Application, user *User, subjectToken st
 		if isExpired, _ := util.IsTokenExpired(actorRecord.CreatedTime, actorRecord.ExpiresIn); isExpired {
 			return nil, &TokenError{Error: InvalidGrant, ErrorDescription: "actor_token has expired"}, nil
 		}
+		if hasUse, err := actorRecord.ConsumeUse(); err != nil || !hasUse {
+			if err != nil {
+				return nil, nil, err
+			}
+			return nil, &TokenError{Error: InvalidGrant, ErrorDescription: "actor_token has been used up"}, nil
+		}
 
 		actorApplication, err := getApplication(actorRecord.Owner, actorRecord.Application)
 		if err != nil {

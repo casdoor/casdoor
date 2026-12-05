@@ -134,7 +134,19 @@ func (c *ApiController) ProxyServer() {
 			return
 		}
 
-		if tool := server.GetTool(params.Name); tool != nil && tool.RequireApproval {
+		// a high-risk tool after the agent read untrusted content for the user
+		tool := server.GetTool(params.Name)
+		reason, needsApproval, err := object.CheckUntrustedContent(server, tool, caller.User, caller.ClientId)
+		if err != nil {
+			c.McpResponseError(mcpReq.ID, -32603, "failed to check the untrusted content policy", err.Error())
+			return
+		}
+		if reason != "" {
+			c.blockMcpToolCall(mcpReq, call, reason)
+			return
+		}
+
+		if tool != nil && (tool.RequireApproval || needsApproval) {
 			approval, isApproved, err := ee.CheckMcpApproval(server, caller, params.Name, string(params.Arguments), traceId, util.GetClientIpFromRequest(c.Ctx.Request))
 			if err != nil {
 				c.blockMcpToolCall(mcpReq, call, err.Error())
@@ -145,6 +157,14 @@ func (c *ApiController) ProxyServer() {
 				return
 			}
 			call.approval = approval.GetId()
+		}
+
+		if tool != nil && tool.ReadsUntrustedContent {
+			err = object.MarkUntrustedContent(server.Owner, caller.User, caller.ClientId, traceId, server.GetId()+"/"+params.Name)
+			if err != nil {
+				c.McpResponseError(mcpReq.ID, -32603, "failed to record the untrusted content", err.Error())
+				return
+			}
 		}
 	}
 

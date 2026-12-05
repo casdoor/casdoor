@@ -30,6 +30,10 @@ type Tool struct {
 	mcpsdk.Tool
 	IsAllowed       bool `json:"isAllowed"`
 	RequireApproval bool `json:"requireApproval"`
+	// ReadsUntrustedContent marks a tool that returns content others wrote: web pages, emails, issues, shared files
+	ReadsUntrustedContent bool `json:"readsUntrustedContent"`
+	// IsHighRisk marks a tool that sends data out or changes things: sending mail, writing, deleting, paying
+	IsHighRisk bool `json:"isHighRisk"`
 }
 
 type Server struct {
@@ -49,6 +53,9 @@ type Server struct {
 	IdentityHeader string `xorm:"varchar(100)" json:"identityHeader"`
 	// EnableToolPermissions makes every tool call need an "MCP tool" permission of the user and of the agent
 	EnableToolPermissions bool `json:"enableToolPermissions"`
+	// UntrustedContentPolicy is what happens to a high-risk tool after the agent read untrusted content for the same
+	// user: "" allows it, "Block" refuses it and "Approve" asks the user to approve it
+	UntrustedContentPolicy string `xorm:"varchar(100)" json:"untrustedContentPolicy"`
 }
 
 func (server *Server) GetTool(name string) *Tool {
@@ -60,9 +67,32 @@ func (server *Server) GetTool(name string) *Tool {
 	return nil
 }
 
+// getToolRiskFromAnnotations guesses the risk of a new tool from the hints the MCP server declares: a read-only tool of
+// the open world reads content others wrote, a tool that writes to the open world or destroys data is high-risk
+func getToolRiskFromAnnotations(tool *mcpsdk.Tool) (bool, bool) {
+	annotations := tool.Annotations
+	if annotations == nil {
+		return false, false
+	}
+	isOpenWorld := annotations.OpenWorldHint != nil && *annotations.OpenWorldHint
+	isDestructive := annotations.DestructiveHint != nil && *annotations.DestructiveHint
+	if annotations.ReadOnlyHint {
+		return isOpenWorld, false
+	}
+	return false, isOpenWorld || isDestructive
+}
+
 func checkServer(server *Server) error {
 	if server.IdentityHeader != "" && server.Application == "" {
 		return fmt.Errorf("the identity token is signed with the certificate of the application, please select an application for the MCP server: %s", server.GetId())
+	}
+	if server.UntrustedContentPolicy != "" && server.UntrustedContentPolicy != UntrustedContentPolicyBlock && server.UntrustedContentPolicy != UntrustedContentPolicyApprove {
+		return fmt.Errorf("unknown untrusted content policy: %s", server.UntrustedContentPolicy)
+	}
+	if server.UntrustedContentPolicy == UntrustedContentPolicyApprove {
+		if err := edition.Require(edition.Enterprise, edition.FeatureMcpApproval); err != nil {
+			return err
+		}
 	}
 	for _, tool := range server.Tools {
 		if tool.RequireApproval {
@@ -214,17 +244,15 @@ func syncServerTools(server *Server) error {
 			return oldTool.Name == tool.Name
 		})
 
-		isAllowed := true
-		requireApproval := false
+		newTool := Tool{Tool: *tool, IsAllowed: true}
 		if oldToolIndex != -1 {
-			isAllowed = oldTools[oldToolIndex].IsAllowed
-			requireApproval = oldTools[oldToolIndex].RequireApproval
-		}
-
-		newTool := Tool{
-			Tool:            *tool,
-			IsAllowed:       isAllowed,
-			RequireApproval: requireApproval,
+			oldTool := oldTools[oldToolIndex]
+			newTool.IsAllowed = oldTool.IsAllowed
+			newTool.RequireApproval = oldTool.RequireApproval
+			newTool.ReadsUntrustedContent = oldTool.ReadsUntrustedContent
+			newTool.IsHighRisk = oldTool.IsHighRisk
+		} else {
+			newTool.ReadsUntrustedContent, newTool.IsHighRisk = getToolRiskFromAnnotations(tool)
 		}
 		newTools = append(newTools, &newTool)
 	}

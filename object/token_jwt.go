@@ -728,6 +728,8 @@ type jwtTokenOptions struct {
 	DPoPJkt string
 	// AuthorizationDetails is the RFC 9396 claim of the access token, what the user approved
 	AuthorizationDetails json.RawMessage
+	// ExpiresIn shortens the lifetime of the access token to this many seconds, 0 for the lifetime of the application
+	ExpiresIn int
 }
 
 // getOidcHash returns the left-most half of the hash of value, base64url encoded, using the hash
@@ -758,6 +760,10 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 	expireTime := nowTime.Add(time.Duration(application.ExpireInHours * float64(time.Hour)))
 	refreshExpireTime := nowTime.Add(time.Duration(application.RefreshExpireInHours * float64(time.Hour)))
 	if application.RefreshExpireInHours == 0 {
+		refreshExpireTime = expireTime
+	}
+	if options.ExpiresIn > 0 && nowTime.Add(time.Duration(options.ExpiresIn)*time.Second).Before(expireTime) {
+		expireTime = nowTime.Add(time.Duration(options.ExpiresIn) * time.Second)
 		refreshExpireTime = expireTime
 	}
 

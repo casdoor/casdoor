@@ -113,6 +113,17 @@ export function testProvisioning(id: string, provisioning: any) {
   }).then(res => res.json());
 }
 
+export function testFederatedToken(id: string, token: string, federatedCredentials: any[]) {
+  return fetch(`${Setting.ServerUrl}/api/test-federated-token?id=${encodeURIComponent(id)}`, {
+    method: "POST",
+    credentials: "include",
+    body: JSON.stringify({token, federatedCredentials}),
+    headers: {
+      "Accept-Language": Setting.getAcceptLanguage(),
+    },
+  }).then(res => res.json());
+}
+
 export function syncProvisioning(id: string) {
   return fetch(`${Setting.ServerUrl}/api/sync-provisioning?id=${encodeURIComponent(id)}`, {
     method: "POST",

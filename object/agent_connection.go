@@ -89,12 +89,21 @@ func isConnectionTokenActive(token *agentConnectionToken, application *Applicati
 	return now.Before(createdTime.Add(time.Duration(application.RefreshExpireInHours * float64(time.Hour))))
 }
 
+// a workload exchanging its own token (federated credentials, JWT bearer) gets a token of the application itself, named
+// by the application, not a user's grant
+var appOwnTokenGrantTypes = []interface{}{"urn:ietf:params:oauth:grant-type:token-exchange", "urn:ietf:params:oauth:grant-type:jwt-bearer"}
+
+func getAppOwnTokenFilter() string {
+	return fmt.Sprintf("not (%s = application and grant_type in (?, ?))", quoteColumn("user"))
+}
+
 // GetAgentConnections lists the grants of the users of an organization, or of one user, to the applications acting for
 // them. With all set, it lists every application the users granted, not only the ones acting for them.
 func GetAgentConnections(organization string, user string, all bool) ([]*AgentConnection, error) {
 	tokens := []*agentConnectionToken{}
 	session := ormer.Engine.Table(&Token{}).Cols("created_time", "application", quoteColumn("user"), "expires_in", "scope", "resource", "actor", "refresh_token_hash").
-		Where("organization = ? and expires_in > 0 and (grant_type is null or grant_type <> ?)", organization, "client_credentials")
+		Where("organization = ? and expires_in > 0 and (grant_type is null or grant_type <> ?)", organization, "client_credentials").
+		And(getAppOwnTokenFilter(), appOwnTokenGrantTypes...)
 	if user != "" {
 		session = session.And(fmt.Sprintf("%s = ?", quoteColumn("user")), user)
 	}
@@ -300,7 +309,8 @@ func RevokeAgentConnection(organization string, user string, applicationName str
 	if user != "" {
 		userNames = append(userNames, user)
 	} else {
-		session := ormer.Engine.Table(&Token{}).Distinct(quoteColumn("user")).Where("organization = ? and application = ? and expires_in > 0 and (grant_type is null or grant_type <> ?)", organization, applicationName, "client_credentials")
+		session := ormer.Engine.Table(&Token{}).Distinct(quoteColumn("user")).Where("organization = ? and application = ? and expires_in > 0 and (grant_type is null or grant_type <> ?)", organization, applicationName, "client_credentials").
+			And(getAppOwnTokenFilter(), appOwnTokenGrantTypes...)
 		err = session.Find(&userNames)
 		if err != nil {
 			return 0, err
