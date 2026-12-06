@@ -30,6 +30,8 @@ type McpCaller struct {
 	Actor       *object.ActClaim
 	AuthMethod  string
 	TokenId     string
+	// Scopes are the scopes of the caller's access token, nil for the credentials without scopes
+	Scopes []string
 }
 
 func (caller *McpCaller) IsUser() bool {
@@ -70,7 +72,7 @@ func (caller *McpCaller) setApplication(application *object.Application, actor *
 }
 
 func NewMcpCallerByToken(userId string, token *object.Token) (*McpCaller, error) {
-	caller := &McpCaller{User: userId, AuthMethod: "Access token", TokenId: util.GetId(token.Owner, token.Name)}
+	caller := &McpCaller{User: userId, AuthMethod: "Access token", TokenId: util.GetId(token.Owner, token.Name), Scopes: strings.Fields(token.Scope)}
 	application, err := object.LookupApplication(token.Owner, token.Application)
 	if err != nil {
 		return nil, err
@@ -295,10 +297,24 @@ func (subject *mcpToolSubject) isAgentHit(permission *object.Permission) bool {
 }
 
 // decideMcpTool allows a call when an "Allow" permission of the subject holds for it and no "Deny" one does
+// With arguments nil, as for listing the tools, a permission with conditions may hold and an "Allow" one counts, while a
+// "Deny" one only counts without conditions.
 func decideMcpTool(permissions []*object.Permission, isHit func(*object.Permission) bool, user *object.User, arguments map[string]interface{}) bool {
 	isAllowed := false
 	for _, permission := range permissions {
-		if !isHit(permission) || !isConditionsHit(permission.Conditions, user, arguments) {
+		if !isHit(permission) {
+			continue
+		}
+		if arguments == nil {
+			if permission.Effect == "Deny" && len(permission.Conditions) == 0 {
+				return false
+			}
+			if permission.Effect != "Deny" {
+				isAllowed = true
+			}
+			continue
+		}
+		if !isConditionsHit(permission.Conditions, user, arguments) {
 			continue
 		}
 		if permission.Effect == "Deny" {

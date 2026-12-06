@@ -170,6 +170,28 @@ export function answerCibaRequest(id: string, approve: boolean) {
   }).then(res => res.json());
 }
 
+export function beginCibaPasskey(id: string) {
+  return fetch(`${authConfig.serverUrl}/api/login/oauth/ciba-passkey-begin?requestId=${encodeURIComponent(id)}`, {
+    method: "GET",
+    credentials: "include",
+    headers: {
+      "Accept-Language": Setting.getAcceptLanguage(),
+    },
+  }).then(res => res.json());
+}
+
+export function approveCibaRequestWithPasskey(id: string, assertion: any) {
+  return fetch(`${authConfig.serverUrl}/api/login/oauth/ciba-answer?requestId=${encodeURIComponent(id)}&approve=true`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Accept-Language": Setting.getAcceptLanguage(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(assertion),
+  }).then(res => res.json());
+}
+
 export function completeDeviceLogin(deviceCode, oAuthParams) {
   return fetch(`${authConfig.serverUrl}/api/device-auth-complete?deviceCode=${encodeURIComponent(deviceCode)}${oAuthParamsToQuery(oAuthParams).replace("?", "&")}`, {
     method: "POST",

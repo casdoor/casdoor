@@ -107,6 +107,7 @@ p, *, *, GET, /api/get-my-ciba-requests, *, *
 p, *, *, *, /api/ssf/stream, *, *
 p, *, *, *, /api/ssf/status, *, *
 p, *, *, POST, /api/ssf/verify, *, *
+p, *, *, POST, /api/ssf/receive/*, *, *
 p, *, *, POST, /api/authzen/access/v1/evaluation, *, *
 p, *, *, POST, /api/authzen/access/v1/evaluations, *, *
 p, *, *, POST, /api/authzen/access/v1/search/subject, *, *

@@ -78,8 +78,13 @@ type CibaRequest struct {
 	Status       string `xorm:"varchar(20) index" json:"status"`
 	ExpireTime   string `xorm:"varchar(100)" json:"expireTime"`
 	AnsweredTime string `xorm:"varchar(100)" json:"answeredTime"`
-	Interval     int    `json:"-"`
-	LastPollTime string `xorm:"varchar(100)" json:"-"`
+	// ApprovalMethod is "Passkey" when the user signed the approval with a passkey, whose assertion over the action is
+	// kept in ApprovalEvidence so that anyone with the user's public key can check it later
+	ApprovalMethod   string `xorm:"varchar(100)" json:"approvalMethod"`
+	ApprovalEvidence string `xorm:"mediumtext" json:"approvalEvidence"`
+	RequirePasskey   bool   `xorm:"-" json:"requirePasskey"`
+	Interval         int    `json:"-"`
+	LastPollTime     string `xorm:"varchar(100)" json:"-"`
 }
 
 func (request *CibaRequest) isExpired(now time.Time) bool {
@@ -421,7 +426,8 @@ func GetCibaRequest(id string, userId string) (*CibaRequest, error) {
 	}
 
 	request.Status = request.getDisplayStatus()
-	return request, nil
+	request.RequirePasskey, err = isCibaPasskeyRequired(request)
+	return request, err
 }
 
 // GetUserCibaRequests lists the requests that applications and agents sent to the user, newest first
@@ -439,6 +445,10 @@ func GetUserCibaRequests(userId string, limit int) ([]*CibaRequest, error) {
 
 // AnswerCibaRequest records the user's answer to a backchannel authentication request
 func AnswerCibaRequest(id string, userId string, approve bool) (string, error) {
+	return answerCibaRequest(id, userId, approve, "", "")
+}
+
+func answerCibaRequest(id string, userId string, approve bool, method string, evidence string) (string, error) {
 	owner, _ := util.GetOwnerAndNameFromIdNoCheck(userId)
 	request, err := getCibaRequestById(owner, id)
 	if err != nil {
@@ -457,9 +467,17 @@ func AnswerCibaRequest(id string, userId string, approve bool) (string, error) {
 	status := CibaStatusDenied
 	if approve {
 		status = CibaStatusApproved
+		isRequired, err := isCibaPasskeyRequired(request)
+		if err != nil {
+			return "", err
+		}
+		if isRequired && method != CibaApprovalMethodPasskey {
+			return "", fmt.Errorf("the application requires a passkey to approve the request")
+		}
 	}
 	affected, err := ormer.Engine.Where("owner = ? and name = ? and status = ?", request.Owner, request.Name, CibaStatusPending).
-		Cols("status", "answered_time").Update(&CibaRequest{Status: status, AnsweredTime: util.GetCurrentTime()})
+		Cols("status", "answered_time", "approval_method", "approval_evidence").
+		Update(&CibaRequest{Status: status, AnsweredTime: util.GetCurrentTime(), ApprovalMethod: method, ApprovalEvidence: evidence})
 	if err != nil {
 		return "", err
 	}

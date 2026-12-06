@@ -75,6 +75,28 @@ export function newSsfStream(account: Account) {
   };
 }
 
+export function newSsfReceiver(account: Account) {
+  const randomName = Setting.getRandomName();
+  const owner = Setting.getRequestOrganization(account);
+  return {
+    owner,
+    name: `ssf_receiver_${randomName}`,
+    createdTime: now(),
+    displayName: `New SSF Receiver - ${randomName}`,
+    description: "",
+    isEnabled: false,
+    issuer: "",
+    jwksUri: "",
+    audience: "",
+    authorizationHeader: "",
+    subjectProvider: "",
+    revokeTokens: true,
+    revokeVault: true,
+    signOut: true,
+    disableUser: false,
+  };
+}
+
 export function newApplication(account: Account) {
   const randomName = Setting.getRandomName();
   const organizationName = Setting.getRequestOrganization(account);

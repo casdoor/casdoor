@@ -22,6 +22,7 @@ import {AuthLayout} from "@/components/auth/AuthLayout";
 import {Loading} from "@/components/common/Loading";
 import {useAccount} from "@/hooks/use-account";
 import * as AuthBackend from "@/backend/AuthBackend";
+import * as UserWebauthnBackend from "@/backend/UserWebauthnBackend";
 
 /**
  * Opened from the email of a backchannel authentication request (CIBA): an application, e.g. a call center or
@@ -61,9 +62,35 @@ export default function CibaConfirmPage() {
     return <Navigate to={`/login/${owner}`} replace state={{from: location.pathname}} />;
   }
 
+  // the passkey signs a challenge made from the action, so the signature is evidence that the user approved this action
+  const signWithPasskey = async() => {
+    const options: any = await AuthBackend.beginCibaPasskey(id);
+    if ("status" in options) {
+      throw new Error(options.msg);
+    }
+    options.publicKey.challenge = UserWebauthnBackend.webAuthnBufferDecode(options.publicKey.challenge);
+    (options.publicKey.allowCredentials ?? []).forEach((item: any) => {
+      item.id = UserWebauthnBackend.webAuthnBufferDecode(item.id);
+    });
+    const assertion: any = await navigator.credentials.get({publicKey: options.publicKey});
+    const response = assertion.response;
+    return AuthBackend.approveCibaRequestWithPasskey(id, {
+      id: assertion.id,
+      rawId: UserWebauthnBackend.webAuthnBufferEncode(assertion.rawId),
+      type: assertion.type,
+      response: {
+        authenticatorData: UserWebauthnBackend.webAuthnBufferEncode(response.authenticatorData),
+        clientDataJSON: UserWebauthnBackend.webAuthnBufferEncode(response.clientDataJSON),
+        signature: UserWebauthnBackend.webAuthnBufferEncode(response.signature),
+        userHandle: UserWebauthnBackend.webAuthnBufferEncode(response.userHandle),
+      },
+    });
+  };
+
   const answer = (approve: boolean) => {
     setAnswering(true);
-    AuthBackend.answerCibaRequest(id, approve)
+    setError("");
+    (approve && request?.requirePasskey ? signWithPasskey() : AuthBackend.answerCibaRequest(id, approve))
       .then((res: any) => {
         if (res.status === "ok") {
           setRequest({...request, status: res.data});
@@ -158,7 +185,7 @@ export default function CibaConfirmPage() {
               {i18next.t("permission:Deny")}
             </Button>
             <Button loading={answering} onClick={() => answer(true)}>
-              {i18next.t("mfa:Approve")}
+              {request.requirePasskey ? i18next.t("application:Approve with passkey") : i18next.t("mfa:Approve")}
             </Button>
           </div>
         )}

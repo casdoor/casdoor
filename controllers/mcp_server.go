@@ -119,6 +119,10 @@ func (c *ApiController) ProxyServer() {
 				return
 			}
 		}
+		if reason := object.GetMcpToolChangeReason(server, server.GetTool(params.Name)); reason != "" {
+			c.blockMcpToolCall(mcpReq, call, reason)
+			return
+		}
 
 		arguments := map[string]interface{}{}
 		if len(params.Arguments) > 0 {
@@ -134,8 +138,14 @@ func (c *ApiController) ProxyServer() {
 			return
 		}
 
-		// a high-risk tool after the agent read untrusted content for the user
+		// a tool that needs scopes the token lacks: the MCP client asks the user for them and calls again
 		tool := server.GetTool(params.Name)
+		if missing := getMissingMcpToolScopes(tool, caller); len(missing) > 0 {
+			c.denyMcpToolScope(mcpReq, call, missing)
+			return
+		}
+
+		// a high-risk tool after the agent read untrusted content for the user
 		reason, needsApproval, err := object.CheckUntrustedContent(server, tool, caller.User, caller.ClientId)
 		if err != nil {
 			c.McpResponseError(mcpReq.ID, -32603, "failed to check the untrusted content policy", err.Error())
@@ -147,7 +157,7 @@ func (c *ApiController) ProxyServer() {
 		}
 
 		if tool != nil && (tool.RequireApproval || needsApproval) {
-			approval, isApproved, err := ee.CheckMcpApproval(server, caller, params.Name, string(params.Arguments), traceId, util.GetClientIpFromRequest(c.Ctx.Request))
+			approval, isApproved, err := ee.CheckMcpApproval(server, caller, params.Name, string(params.Arguments), traceId, util.GetClientIpFromRequest(c.Ctx.Request), c.Ctx.Request.Host)
 			if err != nil {
 				c.blockMcpToolCall(mcpReq, call, err.Error())
 				return
@@ -165,6 +175,20 @@ func (c *ApiController) ProxyServer() {
 				c.McpResponseError(mcpReq.ID, -32603, "failed to record the untrusted content", err.Error())
 				return
 			}
+		}
+	}
+
+	vaultToken := ""
+	if server.VaultProvider != "" {
+		var problem *ee.McpVaultProblem
+		vaultToken, problem, err = ee.GetMcpVaultToken(server, caller, c.Ctx.Request.Host)
+		if err != nil {
+			c.McpResponseError(mcpReq.ID, -32603, "failed to get the token of the connected account", err.Error())
+			return
+		}
+		if problem != nil {
+			c.answerMcpVaultProblem(mcpReq, call, problem)
+			return
 		}
 	}
 
@@ -208,6 +232,14 @@ func (c *ApiController) ProxyServer() {
 			}
 		}
 
+		if vaultToken != "" {
+			if strings.EqualFold(server.GetVaultHeader(), "Authorization") {
+				request.Header.Set("Authorization", "Bearer "+vaultToken)
+			} else {
+				request.Header.Set(server.GetVaultHeader(), vaultToken)
+			}
+		}
+
 		request.Header.Set("traceparent", upstreamTraceparent)
 		request.Header.Set(mcpTraceIdHeader, traceId)
 		if identityToken != "" {
@@ -222,6 +254,26 @@ func (c *ApiController) ProxyServer() {
 	// the proxy writes the response itself, Beego would otherwise look for a template afterwards and crash before the
 	// audit record of the request is written
 	c.EnableRender = false
+
+	if mcpReq.Method == "tools/list" && (len(server.Tools) > 0 || server.EnableToolPermissions || server.PinToolDefinitions) {
+		filter, err := ee.NewMcpToolFilter(server, caller)
+		if err != nil {
+			c.McpResponseError(mcpReq.ID, -32603, "failed to check the tool permissions", err.Error())
+			return
+		}
+		director := proxy.Director
+		proxy.Director = func(request *http.Request) {
+			director(request)
+			// the list is read and filtered, so it must come back uncompressed
+			request.Header.Del("Accept-Encoding")
+		}
+		clientIp := util.GetClientIpFromRequest(c.Ctx.Request)
+		proxy.ModifyResponse = func(response *http.Response) error {
+			return filterMcpToolsListResponse(response, mcpReq.ID, func(tools []*mcpToolItem) []*mcpToolItem {
+				return filterMcpToolItems(server, filter, tools, clientIp)
+			})
+		}
+	}
 
 	if mcpReq.Method != "tools/call" {
 		c.setMcpAuditRecord(call, "", "")

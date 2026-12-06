@@ -84,6 +84,8 @@ const AgentEditPage = React.lazy(() => import("@/pages/AgentEditPage"));
 const AgentConnectionListPage = React.lazy(() => import("@/pages/AgentConnectionListPage"));
 const SsfStreamListPage = React.lazy(() => import("@/pages/SsfStreamListPage"));
 const SsfStreamEditPage = React.lazy(() => import("@/pages/SsfStreamEditPage"));
+const SsfReceiverListPage = React.lazy(() => import("@/pages/SsfReceiverListPage"));
+const SsfReceiverEditPage = React.lazy(() => import("@/pages/SsfReceiverEditPage"));
 const ServerListPage = React.lazy(() => import("@/pages/ServerListPage"));
 const McpApprovalListPage = React.lazy(() => import("@/ee/pages/McpApprovalListPage"));
 const McpChangeListPage = React.lazy(() => import("@/ee/pages/McpChangeListPage"));
@@ -349,6 +351,8 @@ export default function App() {
           <Route path="/agent-connections" element={<AgentConnectionListPage />} />
           <Route path="/ssf-streams" element={<SsfStreamListPage />} />
           <Route path="/ssf-streams/:organizationName/:streamName" element={<SsfStreamEditPage />} />
+          <Route path="/ssf-receivers" element={<SsfReceiverListPage />} />
+          <Route path="/ssf-receivers/:organizationName/:receiverName" element={<SsfReceiverEditPage />} />
           <Route path="/servers" element={<ServerListPage />} />
           <Route path="/mcp-approvals" element={<McpApprovalListPage />} />
           <Route path="/mcp-approvals/:organizationName/:approvalName" element={<McpApprovalListPage />} />

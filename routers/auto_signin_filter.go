@@ -34,6 +34,10 @@ func AutoSigninFilter(ctx *context.Context) {
 	if strings.HasPrefix(urlPath, "/api/oauth/register") {
 		return
 	}
+	// a transmitter pushes security events with the Authorization header configured on the SSF receiver
+	if strings.HasPrefix(urlPath, "/api/ssf/receive/") {
+		return
+	}
 	// ApiFilter answers 405 to the other methods of the MCP server before any credential is checked
 	if object.IsBuiltinMcpPath(urlPath) && ctx.Request.Method != http.MethodPost {
 		return

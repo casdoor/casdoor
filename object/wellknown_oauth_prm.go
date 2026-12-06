@@ -122,11 +122,18 @@ func GetOauthProtectedResourceMetadataByServer(host string, owner string, name s
 		authorizationServer = getOrganizationIssuerOrGlobal(host, organization)
 	}
 
+	scopes := []string{"openid", "profile", "email", "offline_access"}
+	for _, scope := range server.GetToolScopes() {
+		if !util.InSlice(scopes, scope) {
+			scopes = append(scopes, scope)
+		}
+	}
+
 	return &OauthProtectedResourceMetadata{
 		Resource:               GetServerProxyUrl(host, owner, name),
 		AuthorizationServers:   []string{authorizationServer},
 		BearerMethodsSupported: []string{"header"},
-		ScopesSupported:        []string{"openid", "profile", "email", "offline_access"},
+		ScopesSupported:        scopes,
 		ResourceSigningAlg:     []string{"RS256"},
 	}, nil
 }

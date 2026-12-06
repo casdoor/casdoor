@@ -203,7 +203,7 @@ func InstallIdvProvider(application *Application, user *User, host string, lang 
 	return provider, installed, nil
 }
 
-func getIdvAdminEmails(organization string) ([]string, error) {
+func GetOrganizationAdminEmails(organization string) ([]string, error) {
 	for _, owner := range []string{organization, "built-in"} {
 		users := []*User{}
 		err := ormer.Engine.Where("owner = ? and is_admin = ? and is_forbidden = ? and is_deleted = ? and email <> ''", owner, true, false, false).Find(&users)
@@ -235,7 +235,7 @@ func NotifyIdvAdmins(organizationName string, user *User, e *IdvUnavailableError
 			logs.Warn("failed to notify the admins about ID verification: the organization %s: %v", organizationName, err)
 			return
 		}
-		emails, err := getIdvAdminEmails(organizationName)
+		emails, err := GetOrganizationAdminEmails(organizationName)
 		if err != nil || len(emails) == 0 {
 			logs.Warn("failed to notify the admins of %s about ID verification: no admin has an email: %v", organizationName, err)
 			return

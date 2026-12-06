@@ -194,6 +194,13 @@ func InitAPI() {
 	web.Router("/api/ssf/stream", &controllers.ApiController{}, "GET,POST,PATCH,PUT,DELETE:SsfStreamConfiguration")
 	web.Router("/api/ssf/status", &controllers.ApiController{}, "GET,POST:SsfStreamStatus")
 	web.Router("/api/ssf/verify", &controllers.ApiController{}, "POST:SsfStreamVerification")
+	web.Router("/api/get-ssf-receivers", &controllers.ApiController{}, "GET:GetSsfReceivers")
+	web.Router("/api/get-ssf-receiver", &controllers.ApiController{}, "GET:GetSsfReceiver")
+	web.Router("/api/update-ssf-receiver", &controllers.ApiController{}, "POST:UpdateSsfReceiver")
+	web.Router("/api/add-ssf-receiver", &controllers.ApiController{}, "POST:AddSsfReceiver")
+	web.Router("/api/delete-ssf-receiver", &controllers.ApiController{}, "POST:DeleteSsfReceiver")
+	web.Router("/api/get-ssf-received-events", &controllers.ApiController{}, "GET:GetSsfReceivedEvents")
+	web.Router("/api/ssf/receive/:owner/:name", &controllers.ApiController{}, "POST:ReceiveSsfEvent")
 
 	web.Router("/api/get-servers", &controllers.ApiController{}, "GET:GetServers")
 	web.Router("/api/get-mcp-records", &controllers.ApiController{}, "GET:GetMcpRecords")
@@ -529,6 +536,7 @@ func InitAPI() {
 	web.Router("/api/login/oauth/bc-authorize", &controllers.ApiController{}, "POST:BackchannelAuthenticate")
 	web.Router("/api/login/oauth/ciba-request", &controllers.ApiController{}, "GET:GetCibaRequest")
 	web.Router("/api/login/oauth/ciba-answer", &controllers.ApiController{}, "POST:AnswerCibaRequest")
+	web.Router("/api/login/oauth/ciba-passkey-begin", &controllers.ApiController{}, "GET:BeginCibaPasskey")
 	web.Router("/api/oauth/register", &controllers.ApiController{}, "POST:DynamicClientRegister")
 	web.Router("/api/oauth/register/:clientId", &controllers.ApiController{}, "GET:DynamicClientRead;PUT:DynamicClientUpdate;DELETE:DynamicClientDelete")
 

@@ -10,6 +10,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"html"
 	"net/url"
 	"strings"
 	"time"
@@ -120,7 +121,7 @@ func GetPendingMcpApprovalCount(owner string) (int64, error) {
 
 // CheckMcpApproval lets a call of a tool that needs approval through when an approved and unused approval matches it,
 // and marks the approval used. Otherwise it asks for one, reusing a pending request of the same call.
-func CheckMcpApproval(server *object.Server, caller *McpCaller, tool string, arguments string, traceId string, clientIp string) (*McpApproval, bool, error) {
+func CheckMcpApproval(server *object.Server, caller *McpCaller, tool string, arguments string, traceId string, clientIp string, host string) (*McpApproval, bool, error) {
 	if err := edition.Require(edition.Enterprise, edition.FeatureMcpApproval); err != nil {
 		return nil, false, err
 	}
@@ -175,7 +176,64 @@ func CheckMcpApproval(server *object.Server, caller *McpCaller, tool string, arg
 	if err != nil {
 		return nil, false, err
 	}
+	notifyMcpApproval(approval, host)
 	return approval, false, nil
+}
+
+func getMcpApprovalSummary(approval *McpApproval) string {
+	requester := approval.User
+	if approval.Agent != "" {
+		requester = fmt.Sprintf("the agent %s for %s", approval.Agent, approval.User)
+	}
+	return fmt.Sprintf("%s wants to call the tool %s of the MCP server %s with: %s", requester, approval.Tool, approval.Server, approval.Arguments)
+}
+
+// addMcpApprovalRecord sends a webhook event about an approval, such as "mcp-approval-request", so that an
+// organization can push it to the approvers by its messaging platform with ${link} and ${message} in the content
+func addMcpApprovalRecord(approval *McpApproval, action string, link string, message string, user string) {
+	data := map[string]interface{}{
+		"id":        approval.GetId(),
+		"server":    approval.Server,
+		"tool":      approval.Tool,
+		"user":      approval.User,
+		"agent":     approval.Agent,
+		"arguments": approval.Arguments,
+		"traceId":   approval.TraceId,
+		"state":     approval.State,
+		"approver":  approval.Approver,
+		"comment":   approval.Comment,
+		"message":   message,
+		"link":      link,
+	}
+	_, userName := util.GetOwnerAndNameFromIdNoCheck(user)
+	record := &object.Record{
+		Name:         util.GenerateId(),
+		CreatedTime:  util.GetCurrentTime(),
+		Organization: approval.Owner,
+		User:         userName,
+		ClientIp:     approval.ClientIp,
+		Method:       "POST",
+		RequestUri:   "/api/" + action,
+		Action:       action,
+		Object:       util.StructToJson(data),
+		StatusCode:   200,
+	}
+	util.SafeGoroutine(func() {
+		object.AddRecord(record)
+	})
+}
+
+// notifyMcpApproval tells the approvers that a call waits: the "mcp-approval-request" webhook event and an email to
+// the administrators of the organization
+func notifyMcpApproval(approval *McpApproval, host string) {
+	link := GetMcpApprovalUrl(host, approval)
+	summary := getMcpApprovalSummary(approval)
+	addMcpApprovalRecord(approval, "mcp-approval-request", link, summary, approval.User)
+
+	title := fmt.Sprintf("Approve a call of the tool %s", approval.Tool)
+	content := fmt.Sprintf("<p>%s</p><p>Approve or reject it within %d hours: <a href=\"%s\">%s</a></p><p>Trace ID: %s</p>",
+		html.EscapeString(summary), mcpApprovalPendingHours, link, link, html.EscapeString(approval.TraceId))
+	object.NotifyOrganizationAdmins(approval.Owner, title, content)
 }
 
 // DecideMcpApproval approves or rejects a pending call. Whoever asked for the call may not approve it.
@@ -211,7 +269,14 @@ func DecideMcpApproval(id string, approver *object.User, isApproved bool, commen
 	}
 	affected, err := object.GetOrmer().Engine.ID(core.PK{approval.Owner, approval.Name}).Where("state = ?", McpApprovalPending).
 		Cols("state", "approver", "approve_time", "comment", "expire_time").Update(update)
-	return affected != 0, err
+	if err != nil || affected == 0 {
+		return false, err
+	}
+
+	approval.State, approval.Approver, approval.Comment = update.State, update.Approver, update.Comment
+	message := fmt.Sprintf("%s %s the call of the tool %s for %s", approver.GetId(), strings.ToLower(update.State), approval.Tool, approval.User)
+	addMcpApprovalRecord(approval, "mcp-approval-decision", "", message, approver.GetId())
+	return true, nil
 }
 
 // checkAgentSod keeps an agent from calling a tool of a separation-of-duty rule while it is allowed two or more tools

@@ -34,6 +34,18 @@ type Tool struct {
 	ReadsUntrustedContent bool `json:"readsUntrustedContent"`
 	// IsHighRisk marks a tool that sends data out or changes things: sending mail, writing, deleting, paying
 	IsHighRisk bool `json:"isHighRisk"`
+	// Scopes are the OAuth scopes the caller's token needs for the tool, a token without them gets an
+	// "insufficient_scope" challenge so that the MCP client asks the user for more
+	Scopes []string `json:"scopes"`
+
+	// DefinitionHash is the hash of the definition an administrator accepted. When the MCP server later describes the
+	// tool differently, the new definition waits in ChangedDefinition and the tool is held until it is accepted.
+	DefinitionHash    string       `json:"definitionHash"`
+	ChangedDefinition *mcpsdk.Tool `json:"changedDefinition,omitempty"`
+	ChangedHash       string       `json:"changedHash,omitempty"`
+	ChangedTime       string       `json:"changedTime,omitempty"`
+	ChangedWarnings   []string     `json:"changedWarnings,omitempty"`
+	Warnings          []string     `json:"warnings,omitempty"`
 }
 
 type Server struct {
@@ -56,6 +68,34 @@ type Server struct {
 	// UntrustedContentPolicy is what happens to a high-risk tool after the agent read untrusted content for the same
 	// user: "" allows it, "Block" refuses it and "Approve" asks the user to approve it
 	UntrustedContentPolicy string `xorm:"varchar(100)" json:"untrustedContentPolicy"`
+
+	// VaultProvider makes the gateway send the user's token at this provider, kept in the token vault, to the MCP
+	// server in VaultHeader ("Authorization: Bearer <token>" when empty), so that the agent never holds it
+	VaultProvider string `xorm:"varchar(100)" json:"vaultProvider"`
+	VaultHeader   string `xorm:"varchar(100)" json:"vaultHeader"`
+	// PinToolDefinitions holds a tool whose name, description or schema changed since an administrator accepted it
+	PinToolDefinitions bool `json:"pinToolDefinitions"`
+}
+
+// GetVaultHeader is the request header that carries the user's vault token to the upstream MCP server
+func (server *Server) GetVaultHeader() string {
+	if server.VaultHeader == "" {
+		return "Authorization"
+	}
+	return server.VaultHeader
+}
+
+// GetToolScopes lists the scopes that the tools of the server need, for its protected resource metadata
+func (server *Server) GetToolScopes() []string {
+	res := []string{}
+	for _, tool := range server.Tools {
+		for _, scope := range tool.Scopes {
+			if scope != "" && !slices.Contains(res, scope) {
+				res = append(res, scope)
+			}
+		}
+	}
+	return res
 }
 
 func (server *Server) GetTool(name string) *Tool {
@@ -99,6 +139,18 @@ func checkServer(server *Server) error {
 			if err := edition.Require(edition.Enterprise, edition.FeatureMcpApproval); err != nil {
 				return err
 			}
+		}
+	}
+	if server.VaultProvider != "" {
+		provider, err := getVaultProvider(server.Owner, server.VaultProvider)
+		if err != nil {
+			return err
+		}
+		if provider == nil || !provider.EnableVault {
+			return fmt.Errorf("the provider: %s does not keep tokens for agents, turn on \"Keep tokens for agents\" in the provider first", server.VaultProvider)
+		}
+		if strings.EqualFold(server.GetVaultHeader(), server.IdentityHeader) {
+			return fmt.Errorf("the vault token and the identity token can't be sent in the same header: %s", server.IdentityHeader)
 		}
 	}
 	return nil
@@ -244,17 +296,11 @@ func syncServerTools(server *Server) error {
 			return oldTool.Name == tool.Name
 		})
 
-		newTool := Tool{Tool: *tool, IsAllowed: true}
+		var oldTool *Tool
 		if oldToolIndex != -1 {
-			oldTool := oldTools[oldToolIndex]
-			newTool.IsAllowed = oldTool.IsAllowed
-			newTool.RequireApproval = oldTool.RequireApproval
-			newTool.ReadsUntrustedContent = oldTool.ReadsUntrustedContent
-			newTool.IsHighRisk = oldTool.IsHighRisk
-		} else {
-			newTool.ReadsUntrustedContent, newTool.IsHighRisk = getToolRiskFromAnnotations(tool)
+			oldTool = oldTools[oldToolIndex]
 		}
-		newTools = append(newTools, &newTool)
+		newTools = append(newTools, mergeSyncedTool(server, oldTool, tool))
 	}
 
 	server.Tools = newTools

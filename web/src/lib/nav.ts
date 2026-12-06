@@ -142,6 +142,7 @@ export function getNavGroups(account: Account | null | undefined): NavGroup[] {
       {key: "/agents", label: i18next.t("general:Agents")},
       {key: "/agent-connections", label: i18next.t("general:AI Connections")},
       {key: "/ssf-streams", label: i18next.t("general:SSF Streams")},
+      {key: "/ssf-receivers", label: i18next.t("general:SSF Receivers")},
       {key: "/servers", label: i18next.t("general:MCP Servers")},
       {key: "/mcp-approvals", label: i18next.t("server:Tool call approvals")},
       {key: "/agent-changes", label: i18next.t("server:Agent changes")},

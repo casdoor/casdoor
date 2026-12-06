@@ -295,7 +295,7 @@ func (t *toolCall) holdForApproval() bool {
 	}
 
 	server := &object.Server{Owner: t.organization, Name: BuiltinServer}
-	approval, isApproved, err := ee.CheckMcpApproval(server, t.caller, t.name, maskArguments(string(t.arguments)), t.traceId, util.GetClientIpFromRequest(t.c.Ctx.Request))
+	approval, isApproved, err := ee.CheckMcpApproval(server, t.caller, t.name, maskArguments(string(t.arguments)), t.traceId, util.GetClientIpFromRequest(t.c.Ctx.Request), t.c.Ctx.Request.Host)
 	if err != nil {
 		t.finish("", err)
 		return true

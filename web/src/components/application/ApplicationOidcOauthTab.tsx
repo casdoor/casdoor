@@ -443,6 +443,12 @@ function AgentAccessFields({application, updateField}: ApplicationTabProps) {
       <FormRow block labelKey="application:Authorization details types">
         <TagsInput value={application.authorizationDetailsTypes ?? []} onChange={(v) => updateField("authorizationDetailsTypes", v)} />
       </FormRow>
+      <FormRow labelKey="application:Require passkey for approval">
+        <Switch checked={!!application.requirePasskeyForApproval} onCheckedChange={(v) => updateField("requirePasskeyForApproval", v)} />
+        <p className="mt-1.5 text-xs text-muted-foreground">
+          {i18next.t("application:A user approves the actions that agents ask for with CIBA by signing them with a passkey, and the signature is kept as evidence of the approval")}
+        </p>
+      </FormRow>
       <FormRow labelKey="application:Max delegation depth">
         <Input
           type="number"

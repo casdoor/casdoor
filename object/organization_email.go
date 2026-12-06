@@ -23,6 +23,7 @@ import (
 	"github.com/beego/beego/v2/core/logs"
 	"github.com/casdoor/casdoor/conf"
 	"github.com/casdoor/casdoor/ip"
+	"github.com/casdoor/casdoor/util"
 )
 
 // GetOrganizationEmailProvider picks the email provider of the organization's default application, then any
@@ -84,6 +85,27 @@ func SendOrganizationEmail(organization *Organization, title string, content str
 		sender = organization.Name
 	}
 	return SendEmail(provider, title, content, dest, sender)
+}
+
+// NotifyOrganizationAdmins emails the administrators of the organization, or the global administrators when it has none
+// with an email, in the background
+func NotifyOrganizationAdmins(organizationName string, title string, content string) {
+	util.SafeGoroutine(func() {
+		organization, err := getOrganization("admin", organizationName)
+		if err != nil || organization == nil {
+			logs.Warn("failed to notify the admins of %s: %v", organizationName, err)
+			return
+		}
+		emails, err := GetOrganizationAdminEmails(organizationName)
+		if err != nil || len(emails) == 0 {
+			logs.Warn("failed to notify the admins of %s: no admin has an email: %v", organizationName, err)
+			return
+		}
+		err = SendOrganizationEmail(organization, title, content, emails)
+		if err != nil {
+			logs.Warn("failed to notify the admins of %s: %v", organizationName, err)
+		}
+	})
 }
 
 var (
