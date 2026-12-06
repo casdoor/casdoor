@@ -59,11 +59,23 @@ const resourcesToBackend = () => ({
   },
 });
 
+// Keep <html lang> in step with the UI language, so a language stored in localStorage
+// or picked in the language selector overrides the server's Accept-Language guess.
+function setHtmlLanguage(language: string) {
+  if (language && language !== "null") {
+    document.documentElement.lang = language;
+  }
+}
+
+const language = initLanguage();
+setHtmlLanguage(language);
+i18n.on("languageChanged", setHtmlLanguage);
+
 i18n
   .use(resourcesToBackend() as any)
   .use(initReactI18next)
   .init({
-    lng: initLanguage(),
+    lng: language,
     ns: Object.keys(en),
     fallbackLng: "en",
     keySeparator: false,
