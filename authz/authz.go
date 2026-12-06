@@ -112,6 +112,9 @@ p, *, *, POST, /api/authzen/access/v1/evaluations, *, *
 p, *, *, POST, /api/authzen/access/v1/search/subject, *, *
 p, *, *, POST, /api/authzen/access/v1/search/resource, *, *
 p, *, *, POST, /api/authzen/access/v1/search/action, *, *
+p, *, *, GET, /api/get-agent-card, *, *
+p, *, *, GET, /api/get-agent-cards, *, *
+p, *, *, POST, /api/web-bot-auth/sign, *, *
 p, *, *, GET, /api/get-form-fill-sites, *, *
 p, *, *, GET, /api/get-form-fill-account, *, *
 p, *, *, POST, /api/save-form-fill-account, *, *
@@ -158,6 +161,7 @@ p, *, *, GET, /.well-known/oauth-protected-resource, *, *
 p, *, *, GET, /.well-known/webfinger, *, *
 p, *, *, GET, /.well-known/ssf-configuration, *, *
 p, *, *, GET, /.well-known/authzen-configuration, *, *
+p, *, *, GET, /.well-known/http-message-signatures-directory, *, *
 p, *, *, *, /.well-known/jwks, *, *
 p, *, *, GET, /.well-known/:application/openid-configuration, *, *
 p, *, *, GET, /.well-known/:application/oauth-authorization-server, *, *

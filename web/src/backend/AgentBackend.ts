@@ -63,3 +63,17 @@ export function deleteAgent(agent) {
     body: JSON.stringify(newAgent),
   }).then(res => res.json());
 }
+
+export function getAgentCalls(owner, name) {
+  return fetch(`${Setting.ServerUrl}/api/get-agent-calls?id=${owner}/${encodeURIComponent(name)}`, {
+    method: "GET",
+    credentials: "include",
+  }).then(res => res.json());
+}
+
+export function getAgentWebBotAuthKey(owner, name) {
+  return fetch(`${Setting.ServerUrl}/api/get-agent-web-bot-auth-key?id=${owner}/${encodeURIComponent(name)}`, {
+    method: "GET",
+    credentials: "include",
+  }).then(res => res.json());
+}

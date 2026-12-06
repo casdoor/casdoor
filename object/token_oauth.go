@@ -431,6 +431,9 @@ func GetClientCredentialsToken(application *Application, clientSecret string, sc
 			ErrorDescription: err.Error(),
 		}, nil
 	}
+	if tokenError, err := checkA2aCaller(application, nil, resource); err != nil || tokenError != nil {
+		return nil, tokenError, err
+	}
 	return getApplicationToken(application, scope, resource, host, "client_credentials")
 }
 
@@ -1003,6 +1006,12 @@ func GetTokenExchangeToken(application *Application, clientSecret string, subjec
 	}
 	if tokenError = checkDelegationDepth(actor, application, targetApplication); tokenError != nil {
 		return nil, tokenError, nil
+	}
+	for _, target := range []string{targetAudience, getApplicationClientId(targetApplication)} {
+		tokenError, err = checkA2aCaller(application, actor, target)
+		if err != nil || tokenError != nil {
+			return nil, tokenError, err
+		}
 	}
 
 	subjectRecord, err := getSubjectTokenRecord(subjectToken, subjectTokenType)

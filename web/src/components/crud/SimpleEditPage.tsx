@@ -79,6 +79,8 @@ export interface SimpleEditPageProps {
    * where the page would look for it.
    */
   onAdded?: (record: any, res: CasdoorResponse) => Record<string, any> | undefined;
+  /** reload the record after every save, for the pages whose server fills in fields on update too */
+  reloadAfterSave?: boolean;
   transform?: (record: any) => any;
   /**
    * Last chance to adjust the payload before it is sent. Returning `null` aborts
@@ -104,6 +106,7 @@ export function SimpleEditPage({
   deps = [],
   editUrl,
   onAdded,
+  reloadAfterSave,
   transform,
   beforeSave,
   extraActions,
@@ -193,7 +196,7 @@ export function SimpleEditPage({
         const next = editUrl ? editUrl({...record, ...patch}) : null;
         if (next && next !== Setting.getRoutePath()) {
           navigate(next, {replace: true});
-        } else if (isAdd) {
+        } else if (isAdd || reloadAfterSave) {
           // the server fills in what the form could not know: generated ids and
           // secrets, computed prices, defaults taken from the organization
           reload();

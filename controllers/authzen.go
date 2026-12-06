@@ -39,38 +39,11 @@ func (c *ApiController) getAuthzenEvaluator() *object.AuthzenEvaluator {
 		c.Ctx.Output.Header("X-Request-ID", requestId)
 	}
 
-	var application *object.Application
-	if scheme, value, ok := strings.Cut(c.Ctx.Request.Header.Get("Authorization"), " "); ok && strings.EqualFold(scheme, "Bearer") {
-		token, err := object.GetTokenByAccessToken(value)
-		if err != nil {
-			c.authzenError(http.StatusInternalServerError, err.Error())
-			return nil
-		}
-		if token == nil || token.GrantType != "client_credentials" {
-			c.authzenError(http.StatusUnauthorized, "the access token must be issued to the application of the policy enforcement point with the client credentials grant")
-			return nil
-		}
-		if isExpired, _ := util.IsTokenExpired(token.CreatedTime, token.ExpiresIn); isExpired {
-			c.authzenError(http.StatusUnauthorized, "the access token has expired")
-			return nil
-		}
-		application, err = object.GetApplication(util.GetId("admin", token.Application))
-		if err != nil {
-			c.authzenError(http.StatusInternalServerError, err.Error())
-			return nil
-		}
-	} else if clientId, clientSecret, ok := c.getClientBasicAuth(); ok {
-		var err error
-		application, err = object.GetApplicationByClientId(clientId)
-		if err != nil {
-			c.authzenError(http.StatusInternalServerError, err.Error())
-			return nil
-		}
-		if application != nil && !application.IsClientSecretValid(clientSecret) {
-			application = nil
-		}
+	application, status, message := c.getRequestingApplication()
+	if status != 0 {
+		c.authzenError(status, message)
+		return nil
 	}
-
 	if application == nil || application.Organization == "" {
 		c.Ctx.Output.Header("WWW-Authenticate", `Bearer realm="authzen"`)
 		c.authzenError(http.StatusUnauthorized, "the application of the policy enforcement point is required: an access token from the client credentials grant, or the client ID and secret with Basic authentication")
@@ -226,4 +199,38 @@ func (c *RootController) GetAuthzenConfiguration() {
 		"search_action_endpoint":      fmt.Sprintf("%s/api/authzen/access/v1/search/action", originBackend),
 	}
 	c.ServeJSON()
+}
+
+// getRequestingApplication authenticates a client by an access token of its application from the client credentials
+// grant, or by its client ID and secret with Basic authentication. It returns the HTTP status and message of an error,
+// or a nil application when the request names no client.
+func (c *ApiController) getRequestingApplication() (*object.Application, int, string) {
+	if scheme, value, ok := strings.Cut(c.Ctx.Request.Header.Get("Authorization"), " "); ok && strings.EqualFold(scheme, "Bearer") {
+		token, err := object.GetTokenByAccessToken(value)
+		if err != nil {
+			return nil, http.StatusInternalServerError, err.Error()
+		}
+		if token == nil || token.GrantType != "client_credentials" {
+			return nil, http.StatusUnauthorized, "the access token must be issued to the application with the client credentials grant"
+		}
+		if isExpired, _ := util.IsTokenExpired(token.CreatedTime, token.ExpiresIn); isExpired || token.ExpiresIn <= 0 {
+			return nil, http.StatusUnauthorized, "the access token has expired"
+		}
+		application, err := object.GetApplication(util.GetId("admin", token.Application))
+		if err != nil {
+			return nil, http.StatusInternalServerError, err.Error()
+		}
+		return application, 0, ""
+	}
+	if clientId, clientSecret, ok := c.getClientBasicAuth(); ok {
+		application, err := object.GetApplicationByClientId(clientId)
+		if err != nil {
+			return nil, http.StatusInternalServerError, err.Error()
+		}
+		if application != nil && !application.IsClientSecretValid(clientSecret) {
+			application = nil
+		}
+		return application, 0, ""
+	}
+	return nil, 0, ""
 }
