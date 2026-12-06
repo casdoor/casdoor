@@ -159,8 +159,8 @@ type Application struct {
 	SamlReplyUrl                 string          `xorm:"varchar(500)" json:"samlReplyUrl"`
 	SamlSingleLogoutUrl          string          `xorm:"mediumtext" json:"samlSingleLogoutUrl"`
 	Providers                    []*ProviderItem `xorm:"mediumtext" json:"providers"`
-	SigninMethods                []*SigninMethod `xorm:"varchar(2000)" json:"signinMethods"`
-	SignupItems                  []*SignupItem   `xorm:"varchar(3000)" json:"signupItems"`
+	SigninMethods                []*SigninMethod `xorm:"text" json:"signinMethods"`
+	SignupItems                  []*SignupItem   `xorm:"text" json:"signupItems"`
 	SigninItems                  []*SigninItem   `xorm:"mediumtext" json:"signinItems"`
 	GrantTypes                   []string        `xorm:"varchar(1000)" json:"grantTypes"`
 	OrganizationObj              *Organization   `xorm:"-" json:"organizationObj"`
