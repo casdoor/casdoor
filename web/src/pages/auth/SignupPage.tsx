@@ -372,6 +372,12 @@ export default function SignupPage({application: applicationProp}: {application?
           navigate(`/result/${application.name}`, {state: {username, pendingApproval: true}});
           return;
         }
+        // the new user is signed in but owes a required MFA setup or a new password first:
+        // the sign-in page takes over from there and then finishes the OAuth request
+        if (oAuthParams && res.data2 === "signin-pending") {
+          Setting.goToLink(Setting.getStoredSigninUrl() || Setting.getLoginLink(application));
+          return;
+        }
         const path = getResultPath(payload, username);
         // the prompt page renders the signed-in account, so it has to be loaded first
         if (Setting.hasPromptPage(application) && (!payload.plan || !payload.pricing)) {

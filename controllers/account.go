@@ -424,6 +424,11 @@ func (c *ApiController) Signup() {
 		return
 	}
 
+	if clientId != "" && isSigninPending {
+		c.ResponseOk(userId, "signin-pending")
+		return
+	}
+
 	c.ResponseOk(userId)
 }
 

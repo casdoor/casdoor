@@ -20,6 +20,7 @@ import {AppLayout} from "@/components/layout/AppLayout";
 import {useAccount} from "@/hooks/use-account";
 import {useAccountHelmet} from "@/hooks/use-application-chrome";
 import * as Auth from "@/auth/Auth";
+import * as Util from "@/auth/Util";
 import * as Conf from "@/Conf";
 import * as Setting from "@/lib/setting";
 import {isDelegatedAdmin} from "@/ee/lib/delegated-admin";
@@ -195,9 +196,14 @@ function useRequiredMfaRedirect() {
       (item: any) => item.rule === Setting.MfaRuleRequired,
     )?.name;
     if (mfaType !== undefined) {
+      // a sign-in page carrying an OAuth, SAML or CAS request resumes it once the factor is set up
+      const isCasRequest = location.pathname.startsWith("/cas/") && new URLSearchParams(location.search).has("service");
+      if (Util.getOAuthGetParameters() !== null || isCasRequest) {
+        localStorage.setItem("mfaRedirectUrl", window.location.href);
+      }
       navigate(`/mfa/setup?mfaType=${mfaType}`, {state: {from: "/login"}});
     }
-  }, [account, navigate, location.pathname]);
+  }, [account, navigate, location.pathname, location.search]);
 }
 
 /** Sends anonymous visitors to the sign-in page of their organization. */
