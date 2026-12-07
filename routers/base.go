@@ -171,7 +171,7 @@ func getUsernameByAccessKey(ctx *context.Context) (string, error) {
 	accessKey := ctx.Input.Query("accessKey")
 	accessSecret := ctx.Input.Query("accessSecret")
 	// the agent platforms that only send fixed headers to an MCP server, e.g. Alibaba Cloud Bailian, Baidu Qianfan and Coze
-	if accessKey == "" && accessSecret == "" && strings.HasPrefix(ctx.Request.URL.Path, "/api/server/") {
+	if accessKey == "" && accessSecret == "" && (strings.HasPrefix(ctx.Request.URL.Path, "/api/server/") || object.IsBuiltinMcpPath(ctx.Request.URL.Path)) {
 		accessKey = ctx.Request.Header.Get("X-Casdoor-Access-Key")
 		accessSecret = ctx.Request.Header.Get("X-Casdoor-Access-Secret")
 	}
