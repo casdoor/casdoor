@@ -332,6 +332,26 @@ func (c *ApiController) Signup() {
 		if user.Type == "normal-user" {
 			c.renewSessionIdForUser(user.GetId())
 			c.SetSessionUsername(user.GetId())
+
+			// the session has to be recorded like a sign-in, otherwise SSO logout cannot find and end it
+			sessionId := c.Ctx.Input.CruSession.SessionID(context.Background())
+			_, err = object.AddSession(&object.Session{
+				Owner:       user.Owner,
+				Name:        user.Name,
+				Application: application.Name,
+				SessionId:   []string{sessionId},
+				SessionInfos: []*object.SessionInfo{{
+					SessionId:      sessionId,
+					CreatedTime:    util.GetCurrentTime(),
+					LastActiveTime: util.GetCurrentTime(),
+					Ip:             clientIp,
+					UserAgent:      c.Ctx.Request.UserAgent(),
+				}},
+			})
+			if err != nil {
+				c.ResponseError(err.Error())
+				return
+			}
 		} else if user.Type == "paid-user" {
 			c.SetSession("paidUsername", user.GetId())
 		}
