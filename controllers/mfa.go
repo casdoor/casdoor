@@ -183,6 +183,9 @@ func (c *ApiController) MfaSetupVerify() {
 	}
 
 	config.User = user
+	if mfaType == object.TotpType {
+		dest = secret
+	}
 	verifiedDest := getMfaSetupDest(mfaType, dest, countryCode)
 	err = object.VerifyMfaWithLimit(user, func() error { return mfaUtil.SetupVerify(passcode, c.GetAcceptLanguage()) }, c.GetAcceptLanguage())
 	if err != nil {
@@ -202,14 +205,16 @@ func getMfaSetupDest(mfaType string, dest string, countryCode string) string {
 	return mfaType + ":" + dest
 }
 
-func (c *ApiController) checkMfaSetupDest(user *object.User, mfaType string) bool {
-	if (mfaType != object.SmsType && mfaType != object.EmailType) || c.IsAdminOf(user) {
+func (c *ApiController) checkMfaSetupDest(user *object.User, mfaType string, secret string) bool {
+	if (mfaType != object.SmsType && mfaType != object.EmailType && mfaType != object.TotpType) || c.IsAdminOf(user) {
 		return true
 	}
 
 	dest := user.Email
 	if mfaType == object.SmsType {
 		dest = user.Phone
+	} else if mfaType == object.TotpType {
+		dest = secret
 	}
 	if c.GetSession(mfaSetupVerifiedDestSession) != getMfaSetupDest(mfaType, dest, user.CountryCode) {
 		c.ResponseError("the MFA destination has not been verified")
@@ -325,7 +330,7 @@ func (c *ApiController) MfaSetupEnable() {
 		return
 	}
 
-	if !c.checkMfaSetupDest(user, mfaType) {
+	if !c.checkMfaSetupDest(user, mfaType, secret) {
 		return
 	}
 

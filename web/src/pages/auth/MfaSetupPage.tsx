@@ -51,7 +51,10 @@ export default function MfaSetupPage() {
 
   // Coming from a "RequiredMfa" sign-in the password was just entered, so skip step 1.
   const cameFromLogin = (location.state as any)?.from !== undefined;
-  const [current, setCurrent] = React.useState(cameFromLogin ? 1 : 0);
+  // Users who only sign in through a third-party provider have no password to confirm.
+  const hasPassword = !!account && (account.password !== "" || !!account.ldap);
+  const skipPasswordStep = cameFromLogin || !hasPassword;
+  const [current, setCurrent] = React.useState(skipPasswordStep ? 1 : 0);
   // A "RequiredMfa" sign-in lands here without a "mfaType", so fall back to the
   // required factor: plain SMS would ask for a phone code the organization never asked for.
   const [mfaType, setMfaType] = React.useState(
@@ -239,9 +242,9 @@ export default function MfaSetupPage() {
 
       <Steps
         className="mx-auto max-w-[520px]"
-        current={current}
+        current={hasPassword ? current : current - 1}
         items={[
-          {title: i18next.t("mfa:Verify Password"), icon: <User className="h-4 w-4" />},
+          ...(hasPassword ? [{title: i18next.t("mfa:Verify Password"), icon: <User className="h-4 w-4" />}] : []),
           {title: i18next.t("mfa:Verify Code"), icon: <KeyRound className="h-4 w-4" />},
           {title: i18next.t("general:Enable"), icon: <Check className="h-4 w-4" />},
         ]}
