@@ -1042,6 +1042,10 @@ func (c *ApiController) Login() {
 				return
 			}
 
+			if _, denied := c.assessSigninRisk(user); denied {
+				return
+			}
+
 			// disable the verification code
 			err = object.DisableVerificationCode(user.Owner, user, checkDest)
 			if err != nil {
