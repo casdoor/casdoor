@@ -276,6 +276,11 @@ func (c *ApiController) UpdateApplication() {
 		return
 	}
 
+	if err = object.CheckApplicationCryptoPolicy(&application, c.GetAcceptLanguage()); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
 	if err = ee.ValidateFormFill(application.FormFill, c.GetAcceptLanguage()); err != nil {
 		c.ResponseError(err.Error())
 		return
@@ -335,6 +340,11 @@ func (c *ApiController) AddApplication() {
 	}
 
 	if err = object.CheckApplicationEdition(&application); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	if err = object.CheckApplicationCryptoPolicy(&application, c.GetAcceptLanguage()); err != nil {
 		c.ResponseError(err.Error())
 		return
 	}

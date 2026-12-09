@@ -245,6 +245,19 @@ export function EnterprisePolicyTab({owner, policy, onChange}: {owner: string; p
         />
       </FormRow>
 
+      {section("edition:CNSA 2.0 crypto policy", "organization:CNSA 2.0 crypto policy - Tooltip")}
+      <FormRow labelKey="cert:Crypto policy">
+        <SelectField
+          value={value.cryptoPolicy ?? ""}
+          onChange={(v) => set("cryptoPolicy", v)}
+          options={[
+            {id: "", name: i18next.t("organization:No restriction")},
+            {id: "CNSA 2.0 transition", name: i18next.t("organization:CNSA 2.0 transition (ML-DSA-87, P-384, RSA 3072+)")},
+            {id: "CNSA 2.0", name: i18next.t("organization:CNSA 2.0 (ML-DSA-87 only)")},
+          ]}
+        />
+      </FormRow>
+
       {section("edition:Delegated administration", "organization:Delegated administration - Tooltip")}
       <div className="col-span-full space-y-3" data-tour="delegated-admins">
         {delegatedAdmins.map((item, index) => (

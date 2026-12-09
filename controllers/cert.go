@@ -178,6 +178,11 @@ func (c *ApiController) UpdateCert() {
 		return
 	}
 
+	if err = object.ApplyCertCryptoPolicy(&cert, false, c.GetAcceptLanguage()); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
 	if err = c.checkHsmCertChange(&cert, id); err != nil {
 		c.ResponseError(err.Error())
 		return
@@ -208,6 +213,11 @@ func (c *ApiController) AddCert() {
 	}
 
 	if err = object.CheckCertEdition(&cert); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	if err = object.ApplyCertCryptoPolicy(&cert, true, c.GetAcceptLanguage()); err != nil {
 		c.ResponseError(err.Error())
 		return
 	}

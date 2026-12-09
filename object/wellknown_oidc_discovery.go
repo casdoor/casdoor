@@ -256,7 +256,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 		ResponseModesSupported:                     []string{"query", "fragment", "form_post"},
 		GrantTypesSupported:                        []string{"authorization_code", "implicit", "password", "client_credentials", "refresh_token", "urn:ietf:params:oauth:grant-type:device_code", "urn:ietf:params:oauth:grant-type:jwt-bearer", "urn:ietf:params:oauth:grant-type:token-exchange", CibaGrantType, VerificationCodeGrantType, MobileOneClickGrantType},
 		SubjectTypesSupported:                      []string{"public"},
-		IdTokenSigningAlgValuesSupported:           []string{"RS256", "RS512", "ES256", "ES384", "ES512", "HS256", "HS384", "HS512"},
+		IdTokenSigningAlgValuesSupported:           append([]string{"RS256", "RS512", "ES256", "ES384", "ES512", "HS256", "HS384", "HS512"}, PqcAlgorithms...),
 		ScopesSupported:                            scopes,
 		CodeChallengeMethodsSupported:              []string{"S256"},
 		ClaimsSupported:                            []string{"iss", "ver", "sub", "aud", "iat", "exp", "id", "type", "displayName", "avatar", "permanentAvatar", "email", "phone", "location", "affiliation", "title", "homepage", "bio", "tag", "region", "language", "score", "ranking", "isOnline", "isAdmin", "isForbidden", "signupApplication", "ldap"},
@@ -431,7 +431,7 @@ func GetJsonWebKeySet(applicationName string) (jose.JSONWebKeySet, error) {
 	return jwks, nil
 }
 
-// GetJsonWebKeySetWithSm2 is the JWKS with the keys of SM2 certs too, which go-jose cannot encode
+// GetJsonWebKeySetWithSm2 is the JWKS with the keys of SM2, ML-DSA and composite certs too, which go-jose cannot encode
 func GetJsonWebKeySetWithSm2(applicationName string) (interface{}, error) {
 	jwks, err := GetJsonWebKeySet(applicationName)
 	if err != nil {
@@ -447,6 +447,16 @@ func GetJsonWebKeySetWithSm2(applicationName string) (interface{}, error) {
 		keys = append(keys, jwks.Keys[i])
 	}
 	for _, cert := range certs {
+		if cert.Type == "x509" {
+			if jwk, err := GetPqcJsonWebKey(cert.Certificate, cert.GetKeyId()); err == nil {
+				keys = append(keys, jwk)
+			}
+			if cert.PreviousCertificate != "" && cert.PreviousKeyId != "" && cert.PreviousKeyId != cert.GetKeyId() {
+				if jwk, err := GetPqcJsonWebKey(cert.PreviousCertificate, cert.PreviousKeyId); err == nil {
+					keys = append(keys, jwk)
+				}
+			}
+		}
 		if cert.Type != "x509" || cert.CryptoAlgorithm != gm.Alg {
 			continue
 		}
@@ -479,18 +489,53 @@ func NewJsonWebKey(cert *Cert, certificate string, keyId string) *jose.JSONWebKe
 		return nil
 	}
 
-	x509Cert, err := x509.ParseCertificate(certDerBlock.Bytes)
-	if err != nil {
+	// go-jose cannot encode ML-DSA and composite keys, GetJsonWebKeySetWithSm2 adds them
+	if isPqcCertificate(certificate) {
 		return nil
+	}
+	x509Cert, err := x509.ParseCertificate(certDerBlock.Bytes)
+	if err != nil || x509Cert.PublicKey == nil {
+		return nil
+	}
+
+	algorithm := cert.CryptoAlgorithm
+	if certificate != cert.Certificate || IsPqcAlgorithm(algorithm) {
+		// the key before a migration to another algorithm, such as an RSA key replaced by ML-DSA
+		algorithm = getJwsAlgorithmOfCertificate(x509Cert)
 	}
 
 	return &jose.JSONWebKey{
 		Key:          x509Cert.PublicKey,
 		Certificates: []*x509.Certificate{x509Cert},
 		KeyID:        keyId,
-		Algorithm:    cert.CryptoAlgorithm,
+		Algorithm:    algorithm,
 		Use:          "sig",
 	}
+}
+
+// getJwsAlgorithmOfCertificate guesses the JWS algorithm of a key from how its self-signed certificate is signed
+func getJwsAlgorithmOfCertificate(certificate *x509.Certificate) string {
+	switch certificate.SignatureAlgorithm {
+	case x509.SHA384WithRSA:
+		return "RS384"
+	case x509.SHA512WithRSA:
+		return "RS512"
+	case x509.SHA256WithRSAPSS:
+		return "PS256"
+	case x509.SHA384WithRSAPSS:
+		return "PS384"
+	case x509.SHA512WithRSAPSS:
+		return "PS512"
+	case x509.ECDSAWithSHA256:
+		return "ES256"
+	case x509.ECDSAWithSHA384:
+		return "ES384"
+	case x509.ECDSAWithSHA512:
+		return "ES512"
+	case x509.PureEd25519:
+		return "EdDSA"
+	}
+	return "RS256"
 }
 
 func GetWebFinger(resource string, rels []string, host string, applicationName string) (WebFinger, error) {

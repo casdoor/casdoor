@@ -317,6 +317,8 @@ func InitAPI() {
 	web.Router("/api/get-cert", &controllers.ApiController{}, "GET:GetCert")
 	web.Router("/api/update-cert", &controllers.ApiController{}, "POST:UpdateCert")
 	web.Router("/api/rotate-cert", &controllers.ApiController{}, "POST:RotateCert")
+	web.Router("/api/migrate-cert", &eecontrollers.ApiController{}, "POST:MigrateCert")
+	web.Router("/api/get-crypto-inventory", &controllers.ApiController{}, "GET:GetCryptoInventory")
 	web.Router("/api/add-cert", &controllers.ApiController{}, "POST:AddCert")
 	web.Router("/api/delete-cert", &controllers.ApiController{}, "POST:DeleteCert")
 	web.Router("/api/update-cert-domain-expire", &controllers.ApiController{}, "POST:UpdateCertDomainExpire")

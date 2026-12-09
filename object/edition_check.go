@@ -116,6 +116,9 @@ func checkOrganizationEnterpriseEdition(organization *Organization) error {
 	if len(policy.DelegatedAdmins) > 0 {
 		return edition.Require(edition.Enterprise, edition.FeatureDelegatedAdmin)
 	}
+	if policy.CryptoPolicy != "" {
+		return edition.Require(edition.Enterprise, edition.FeatureCryptoPolicy)
+	}
 	if policy.CertLogin.IsEnabled() {
 		return edition.Require(edition.Enterprise, edition.FeatureCertLogin)
 	}

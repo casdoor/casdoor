@@ -291,6 +291,30 @@ func GetComplianceReport(organizationName string, lang string) (*ComplianceRepor
 		text("GB/T 39786 8.3：采用密码技术保证重要数据传输的完整性，宜使用 SM2 数字签名", "GB/T 39786 8.3: the integrity of important data in transit is protected with cryptography, preferably SM2 signatures"),
 		signing, detail)
 
+	// NIST IR 8547 and CNSA 2.0: signing keys move to ML-DSA (FIPS 204), alone or in a hybrid with a classical key
+	inventory, err := object.GetCryptoInventory(organizationName)
+	if err != nil {
+		return nil, err
+	}
+	if inventory != nil {
+		classicalKeys := []string{}
+		for _, asset := range inventory.Assets {
+			if asset.Category == "Signing key" && asset.QuantumSafe == "No" {
+				classicalKeys = append(classicalKeys, fmt.Sprintf("%s (%s)", asset.Name, asset.Algorithm))
+			}
+		}
+		postQuantum := ComplianceStatusWarn
+		detail = fmt.Sprintf(pick("抗量子签名密钥 %d / %d，尚未迁移：", "%d of %d signing keys are post-quantum, not migrated yet: "), inventory.QuantumSafeKeys, inventory.SigningKeys) +
+			strings.Join(classicalKeys, ", ")
+		if len(classicalKeys) == 0 {
+			postQuantum = ComplianceStatusPass
+			detail = fmt.Sprintf(pick("全部 %d 个签名密钥都是 ML-DSA 或混合签名", "All %d signing keys are ML-DSA or hybrid"), inventory.SigningKeys)
+		}
+		add(text("抗量子密码", "Post-quantum cryptography"), text("签名密钥抗量子迁移", "Post-quantum signing keys"),
+			text("NIST IR 8547、CNSA 2.0：签名密钥迁移到 ML-DSA（FIPS 204）或混合签名，迁移前先建立密码资产清单", "NIST IR 8547, CNSA 2.0: signing keys move to ML-DSA (FIPS 204) or hybrid signatures, starting from an inventory of the cryptography in use"),
+			postQuantum, detail)
+	}
+
 	encryption := ComplianceStatusWarn
 	if util.InSlice(enterprise.EncryptedFields, "idCard") {
 		encryption = ComplianceStatusPass

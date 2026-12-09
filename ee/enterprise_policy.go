@@ -80,6 +80,9 @@ func ValidateEnterprisePolicy(policy *object.EnterprisePolicy, editor *object.Us
 	if err := validateCertLoginPolicy(policy.CertLogin, lang); err != nil {
 		return err
 	}
+	if !util.InSlice(CryptoPolicies, policy.CryptoPolicy) {
+		return fmt.Errorf(i18n.Translate(lang, "enterprise:Unknown crypto policy: %s"), policy.CryptoPolicy)
+	}
 	if !util.InSlice([]string{"", "Delete", "Write"}, policy.McpApproval) {
 		return fmt.Errorf(i18n.Translate(lang, "enterprise:Unknown approval of agent changes: %s"), policy.McpApproval)
 	}
@@ -143,7 +146,7 @@ func isAuditApi(urlPath string) bool {
 }
 
 func isSecurityApi(urlPath string) bool {
-	if strings.Contains(urlPath, "-polic") || urlPath == "/api/rotate-cert" || urlPath == "/api/import-otp-devices" || urlPath == "/api/rotate-privileged-account" || strings.HasSuffix(urlPath, "-access-review") {
+	if strings.Contains(urlPath, "-polic") || urlPath == "/api/rotate-cert" || urlPath == "/api/migrate-cert" || urlPath == "/api/import-otp-devices" || urlPath == "/api/rotate-privileged-account" || strings.HasSuffix(urlPath, "-access-review") {
 		return true
 	}
 	for _, prefix := range []string{"/api/add-", "/api/update-", "/api/delete-"} {

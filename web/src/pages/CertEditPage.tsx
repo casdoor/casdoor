@@ -32,10 +32,18 @@ const JWT_ALGORITHMS = [
   {value: "PS384", label: "PS384 (RSASSA-PSS using SHA384 and MGF1 with SHA384)"},
   {value: "PS512", label: "PS512 (RSASSA-PSS using SHA512 and MGF1 with SHA512)"},
   {value: "SM2", label: "SM2 (SM2 + SM3, GB/T 32918)"},
+  {value: "ML-DSA-44", label: "ML-DSA-44 (post-quantum, FIPS 204)"},
+  {value: "ML-DSA-65", label: "ML-DSA-65 (post-quantum, FIPS 204)"},
+  {value: "ML-DSA-87", label: "ML-DSA-87 (post-quantum, FIPS 204, CNSA 2.0)"},
+  {value: "ML-DSA-44-ES256", label: "ML-DSA-44-ES256 (hybrid: ML-DSA-44 + ECDSA P-256)"},
+  {value: "ML-DSA-65-ES256", label: "ML-DSA-65-ES256 (hybrid: ML-DSA-65 + ECDSA P-256)"},
+  {value: "ML-DSA-65-ES384", label: "ML-DSA-65-ES384 (hybrid: ML-DSA-65 + ECDSA P-384)"},
+  {value: "ML-DSA-87-ES384", label: "ML-DSA-87-ES384 (hybrid: ML-DSA-87 + ECDSA P-384)"},
+  {value: "ML-DSA-44-Ed25519", label: "ML-DSA-44-Ed25519 (hybrid: ML-DSA-44 + Ed25519)"},
 ];
 
 /** the key size is fixed by the algorithm */
-const isFixedKeySize = (algorithm: string) => algorithm.startsWith("ES") || algorithm === "SM2";
+const isFixedKeySize = (algorithm: string) => algorithm.startsWith("ES") || algorithm === "SM2" || algorithm.startsWith("ML-DSA");
 
 /** the key storage of a token signing cert: the database, or the hardware security module set in app.conf */
 const KEY_STORAGE_HSM = "HSM";

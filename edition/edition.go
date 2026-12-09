@@ -78,6 +78,8 @@ const (
 	FeatureTrustedOrg       = "Trusted organizations"
 	FeatureAdaptiveRisk     = "Adaptive risk policy"
 	FeatureCloudSignin      = "Casdoor Cloud console sign-in"
+	FeaturePqcMigration     = "Post-quantum key migration"
+	FeatureCryptoPolicy     = "CNSA 2.0 crypto policy"
 )
 
 const (

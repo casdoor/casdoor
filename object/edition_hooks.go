@@ -60,6 +60,9 @@ var (
 	RequestOrganizationProvisioningHook   func(organization string)
 	IsTrustedOrganizationHook             func(name string) bool
 	ClearSecurityPolicyCacheHook          func(owner string)
+	ApplyCertCryptoPolicyHook             func(cert *Cert, isNew bool, lang string) error
+	CheckApplicationCryptoPolicyHook      func(application *Application, lang string) error
+	CheckCryptoAssetPolicyHook            func(owner string, alg string, keySize int) (string, bool)
 )
 
 var errEnterpriseFeatures = fmt.Errorf("this needs the enterprise features of Casdoor")
@@ -252,4 +255,21 @@ func clearSecurityPolicyCache(owner string) {
 	if ClearSecurityPolicyCacheHook != nil {
 		ClearSecurityPolicyCacheHook(owner)
 	}
+}
+
+// ApplyCertCryptoPolicy refuses a signing algorithm the crypto policy of the organization doesn't allow, a new cert
+// without a key yet gets the algorithm the policy prefers instead
+func ApplyCertCryptoPolicy(cert *Cert, isNew bool, lang string) error {
+	if ApplyCertCryptoPolicyHook == nil {
+		return nil
+	}
+	return ApplyCertCryptoPolicyHook(cert, isNew, lang)
+}
+
+// CheckApplicationCryptoPolicy refuses a token signing method the crypto policy of the organization doesn't allow
+func CheckApplicationCryptoPolicy(application *Application, lang string) error {
+	if CheckApplicationCryptoPolicyHook == nil {
+		return nil
+	}
+	return CheckApplicationCryptoPolicyHook(application, lang)
 }

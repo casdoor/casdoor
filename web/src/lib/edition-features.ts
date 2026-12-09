@@ -79,6 +79,8 @@ export const EditionFeatures: EditionFeature[] = [
     stop: {object: "cert", target: "[data-tour='rotate-key']"}},
   {id: "auto-rotation", edition: "Commercial", category: "edition:Keys and access control", name: "edition:Automatic rotation and expiry alerts", description: "edition:Automatic rotation and expiry alerts - Description",
     stop: org("security", "application:Security", "organization:Rotate signing keys automatically")},
+  {id: "pqc-migration", edition: "Commercial", category: "edition:Keys and access control", name: "edition:Post-quantum key migration", description: "edition:Post-quantum key migration - Description",
+    stop: {path: "/crypto-inventory"}},
   {id: "abac", edition: "Commercial", category: "edition:Keys and access control", name: "edition:Attribute-based access control", description: "edition:Attribute-based access control - Description",
     stop: {object: "model", label: "model:Model text"}},
   {id: "syncers", edition: "Commercial", category: "edition:Keys and access control", name: "edition:More syncers", description: "edition:More syncers - Description",
@@ -119,6 +121,8 @@ export const EditionFeatures: EditionFeature[] = [
     stop: org("password", "general:Password type", "general:Password type")},
   {id: "sm4-fields", edition: "Enterprise", category: "edition:Chinese SM cryptography", name: "edition:SM4 field encryption", description: "edition:SM4 field encryption - Description",
     stop: org("enterprise", "general:Compliance", "organization:Encrypted fields")},
+  {id: "crypto-policy", edition: "Enterprise", category: "edition:Keys and access control", name: "edition:CNSA 2.0 crypto policy", description: "edition:CNSA 2.0 crypto policy - Description",
+    stop: org("enterprise", "general:Compliance", "cert:Crypto policy")},
   {id: "hsm", edition: "Enterprise", category: "edition:Keys and access control", name: "edition:Hardware security module", description: "edition:Hardware security module - Description",
     stop: {object: "cert", label: "cert:Key storage"}},
 

@@ -65,6 +65,7 @@ const IntegrationListPage = React.lazy(() => import("@/pages/IntegrationListPage
 const IntegrationEditPage = React.lazy(() => import("@/pages/IntegrationEditPage"));
 const ResourceListPage = React.lazy(() => import("@/pages/ResourceListPage"));
 const CertListPage = React.lazy(() => import("@/pages/CertListPage"));
+const CryptoInventoryPage = React.lazy(() => import("@/pages/CryptoInventoryPage"));
 const CertEditPage = React.lazy(() => import("@/pages/CertEditPage"));
 const KeyListPage = React.lazy(() => import("@/pages/KeyListPage"));
 const KeyEditPage = React.lazy(() => import("@/pages/KeyEditPage"));
@@ -334,6 +335,7 @@ export default function App() {
           <Route path="/integrations/:organizationName/:integrationName" element={<IntegrationEditPage />} />
           <Route path="/resources" element={<ResourceListPage />} />
           <Route path="/certs" element={<CertListPage />} />
+          <Route path="/crypto-inventory" element={<CryptoInventoryPage />} />
           <Route path="/certs/:organizationName/:certName" element={<CertEditPage />} />
           <Route path="/keys" element={<KeyListPage />} />
           <Route path="/keys/:organizationName/:keyName" element={<KeyEditPage />} />

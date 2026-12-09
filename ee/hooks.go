@@ -33,6 +33,9 @@ func init() {
 	object.KeepMaskedAccountSecretsHook = keepMaskedAccountSecrets
 	object.PopulateHsmContentHook = populateHsmContent
 	object.GetHsmSecretHook = getHsmSecret
+	object.ApplyCertCryptoPolicyHook = applyCertCryptoPolicy
+	object.CheckApplicationCryptoPolicyHook = checkApplicationCryptoPolicy
+	object.CheckCryptoAssetPolicyHook = checkCryptoAssetPolicy
 	object.GetJwtSigningKeyHook = getJwtSigningKey
 	object.GetJwtVerifyKeyHook = getJwtVerifyKey
 	object.SignJwtTokenHook = signJwtToken

@@ -122,6 +122,10 @@ func (c *ApiController) getEditionFeatureName(feature string) string {
 		return c.T("edition:Delegated administration")
 	case edition.FeatureMcpApproval:
 		return c.T("edition:MCP tool call approval")
+	case edition.FeaturePqcMigration:
+		return c.T("edition:Post-quantum key migration")
+	case edition.FeatureCryptoPolicy:
+		return c.T("edition:CNSA 2.0 crypto policy")
 	case edition.FeatureMcpManagement:
 		return c.T("edition:MCP management tools")
 	case edition.FeatureMcpRollback:

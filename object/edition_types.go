@@ -273,6 +273,10 @@ type EnterprisePolicy struct {
 	// which changes that agents make through Casdoor's own MCP server wait for an admin's approval: "" none,
 	// "Delete" the deletions, "Write" all of them
 	McpApproval string `json:"mcpApproval"`
+
+	// CryptoPolicy limits the signing algorithms of the certs and applications: "" none, "CNSA 2.0 transition" the
+	// algorithms of CNSA 2.0 and the CNSA 1.0 ones it still allows until 2030, "CNSA 2.0" only ML-DSA-87
+	CryptoPolicy string `json:"cryptoPolicy"`
 }
 
 // SodRule says that no user may hold two or more of the roles at once, such as the requester and the approver, and
@@ -293,7 +297,8 @@ func (policy *EnterprisePolicy) isEmpty() bool {
 	}
 	return !policy.SeparationOfDuties && len(policy.SystemAdmins) == 0 && len(policy.SecurityAdmins) == 0 && len(policy.AuditAdmins) == 0 &&
 		!policy.TamperProofRecords && len(policy.EncryptedFields) == 0 && len(policy.SodRules) == 0 && !policy.RecordConsents &&
-		len(policy.DelegatedAdmins) == 0 && !policy.CertLogin.IsEnabled() && policy.McpApproval == ""
+		len(policy.DelegatedAdmins) == 0 && !policy.CertLogin.IsEnabled() && policy.McpApproval == "" &&
+		policy.CryptoPolicy == ""
 }
 
 // getPublic is the part of the policy that the sign-in pages need, the button of the certificate login, so that the

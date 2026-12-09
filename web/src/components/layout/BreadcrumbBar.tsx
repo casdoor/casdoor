@@ -22,6 +22,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   "integrations": "general:Integrations",
   "resources": "general:Resources",
   "certs": "general:Certs",
+  "crypto-inventory": "cert:Crypto inventory",
   "keys": "general:Keys",
   "agents": "general:Agents",
   "agent-connections": "general:AI Connections",

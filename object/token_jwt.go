@@ -744,6 +744,10 @@ func getOidcHash(value string, method jwt.SigningMethod) string {
 	case gm.Alg:
 		h = sm3.New()
 	default:
+		if IsPqcAlgorithm(method.Alg()) {
+			h = getPqcOidcHash(method.Alg())
+			break
+		}
 		h = sha256.New()
 	}
 	h.Write([]byte(value))
@@ -949,9 +953,11 @@ func GetJwtSigningMethod(application *Application) jwt.SigningMethod {
 		return jwt.SigningMethodES512
 	case gm.Alg:
 		return gm.SigningMethodSm2
-	default:
-		return jwt.SigningMethodRS256
 	}
+	if method, ok := pqcSigningMethods[application.TokenSigningMethod]; ok {
+		return method
+	}
+	return jwt.SigningMethodRS256
 }
 
 func ParseJwtTokenWithoutValidation(token string) (*jwt.Token, error) {
@@ -1034,6 +1040,15 @@ func ParseJwtSigningKey(method jwt.SigningMethod, cert *Cert) (interface{}, erro
 		return jwt.ParseEdPrivateKeyFromPEM([]byte(privateKey))
 	case *jwt.SigningMethodRSA, *jwt.SigningMethodRSAPSS:
 		return jwt.ParseRSAPrivateKeyFromPEM([]byte(privateKey))
+	case *signingMethodPqc:
+		key, err := ParsePqcPrivateKey(privateKey)
+		if err != nil {
+			return nil, err
+		}
+		if key.Alg != method.Alg() {
+			return nil, fmt.Errorf("the cert has a %s key, not %s", key.Alg, method.Alg())
+		}
+		return key, nil
 	}
 	return nil, fmt.Errorf("unexpected signing method: %s", method.Alg())
 }
@@ -1047,6 +1062,8 @@ func ParseJwtVerifyKey(token *jwt.Token, certificate string) (interface{}, error
 		return jwt.ParseECPublicKeyFromPEM([]byte(certificate))
 	case *jwt.SigningMethodEd25519:
 		return parseEdPublicKeyFromPem(certificate)
+	case *signingMethodPqc:
+		return ParsePqcPublicKey(certificate)
 	}
 	return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
 }
