@@ -173,7 +173,8 @@
     Yahoo: {scope: "openid%20profile%20email", endpoint: "https://api.login.yahoo.com/oauth2/request_auth"},
     Yammer: {scope: "user", endpoint: "https://www.yammer.com/oauth2/authorize"},
     Yandex: {scope: "login:email", endpoint: "https://oauth.yandex.com/authorize"},
-    Zoom: {scope: "user:read", endpoint: "https://zoom.us/oauth/authorize"}
+    Zoom: {scope: "user:read", endpoint: "https://zoom.us/oauth/authorize"},
+    OIDC: {endpoint: "https://example.com/"}
   };
 
   function getStateFromQueryParams(applicationName, providerName, method, isShortState) {
@@ -315,7 +316,7 @@
       return endpoint + "?client_key=" + provider.clientId + "&redirect_uri=" + redirectUri + "&state=" + state + "&response_type=code&scope=" + scope;
     } else if (provider.type === "Kwai") {
       return endpoint + "?app_id=" + provider.clientId + "&redirect_uri=" + redirectUri + "&state=" + state + "&response_type=code&scope=" + scope;
-    } else if (normalizedType === "Custom") {
+    } else if (normalizedType === "Custom" || provider.type === "OIDC") {
       var authUrl = provider.customAuthUrl + "?client_id=" + provider.clientId + "&redirect_uri=" + redirectUri + "&scope=" + provider.scopes + "&response_type=code&state=" + state;
       if (provider.enablePkce) {
         authUrl += "&code_challenge=" + codeChallenge + "&code_challenge_method=S256";
