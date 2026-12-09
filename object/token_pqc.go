@@ -66,21 +66,33 @@ type compositeParams struct {
 }
 
 var (
-	mlDsa44 = &mlDsaParams{"ML-DSA-44", asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 17}, mldsa44.Scheme(), mldsa44.SignatureSize,
+	mlDsa44 = &mlDsaParams{
+		"ML-DSA-44",
+		asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 17},
+		mldsa44.Scheme(), mldsa44.SignatureSize,
 		func(sk sign.PrivateKey, msg []byte, ctx []byte) ([]byte, error) {
 			sig := make([]byte, mldsa44.SignatureSize)
 			return sig, mldsa44.SignTo(sk.(*mldsa44.PrivateKey), msg, ctx, true, sig)
-		}}
-	mlDsa65 = &mlDsaParams{"ML-DSA-65", asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 18}, mldsa65.Scheme(), mldsa65.SignatureSize,
+		},
+	}
+	mlDsa65 = &mlDsaParams{
+		"ML-DSA-65",
+		asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 18},
+		mldsa65.Scheme(), mldsa65.SignatureSize,
 		func(sk sign.PrivateKey, msg []byte, ctx []byte) ([]byte, error) {
 			sig := make([]byte, mldsa65.SignatureSize)
 			return sig, mldsa65.SignTo(sk.(*mldsa65.PrivateKey), msg, ctx, true, sig)
-		}}
-	mlDsa87 = &mlDsaParams{"ML-DSA-87", asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 19}, mldsa87.Scheme(), mldsa87.SignatureSize,
+		},
+	}
+	mlDsa87 = &mlDsaParams{
+		"ML-DSA-87",
+		asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 19},
+		mldsa87.Scheme(), mldsa87.SignatureSize,
 		func(sk sign.PrivateKey, msg []byte, ctx []byte) ([]byte, error) {
 			sig := make([]byte, mldsa87.SignatureSize)
 			return sig, mldsa87.SignTo(sk.(*mldsa87.PrivateKey), msg, ctx, true, sig)
-		}}
+		},
+	}
 
 	mlDsaAlgorithms = []*mlDsaParams{mlDsa44, mlDsa65, mlDsa87}
 
