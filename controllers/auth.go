@@ -1320,10 +1320,15 @@ func (c *ApiController) Login() {
 
 			// https://github.com/golang/oauth2/issues/123#issuecomment-103715338
 			_, tokenSpan := c.traceStep("signin.provider.token", attribute.String("casdoor.provider", provider.Name), attribute.String("casdoor.provider_type", provider.Type))
+			codeKey := getProviderCodeKey(provider.GetId(), authForm.Code)
 			token, err = idProvider.GetToken(authForm.Code)
 			tracing.End(tokenSpan, err)
 			if err != nil {
 				if strings.Contains(err.Error(), "invalid_grant") {
+					if failure, ok := getProviderCodeFailure(codeKey); ok {
+						c.ResponseErrorWithCode(failure.code, failure.msg)
+						return
+					}
 					providerName := provider.Type
 					if strings.HasPrefix(provider.Type, "Custom") && provider.DisplayName != "" {
 						providerName = provider.DisplayName
@@ -1334,6 +1339,7 @@ func (c *ApiController) Login() {
 				c.ResponseError(err.Error())
 				return
 			}
+			defer c.rememberProviderCodeFailure(codeKey)
 
 			if !token.Valid() {
 				c.ResponseError(c.T("auth:Invalid token"))

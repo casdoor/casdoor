@@ -81,7 +81,13 @@ export function MfaVerify({formValues, authParams, mfaProps, application, onSucc
   );
   const selected = factors.find((item) => item.mfaType === selectedType) ?? factors[0];
 
+  // a wrong code is cleared, otherwise retyping it over the filled boxes posts it again on every digit
+  const postingRef = React.useRef(false);
   const post = (extra: Record<string, any>) => {
+    if (postingRef.current) {
+      return;
+    }
+    postingRef.current = true;
     setLoading(true);
     const values = {...formValues, password: "", username: "", mfaType: selected?.mfaType, ...extra};
     const loginFunction = formValues.type === "cas" ? AuthBackend.loginCas : AuthBackend.login;
@@ -91,10 +97,16 @@ export function MfaVerify({formValues, authParams, mfaProps, application, onSucc
           onSuccess(res);
         } else {
           Setting.showMessage("error", res.msg);
+          if (extra.passcode !== undefined && selected?.mfaType !== PushMfaType) {
+            setPasscode("");
+          }
         }
       })
       .catch((err: any) => Setting.showMessage("error", err.message))
-      .finally(() => setLoading(false));
+      .finally(() => {
+        postingRef.current = false;
+        setLoading(false);
+      });
   };
 
   if (useRecovery) {
