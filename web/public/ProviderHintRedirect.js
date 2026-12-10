@@ -250,7 +250,7 @@
       return "";
     }
 
-    var normalizedType = provider.type.indexOf("Custom") === 0 ? "Custom" : provider.type;
+    var normalizedType = provider.type.indexOf("Custom") === 0 || provider.type === "OIDC" ? "Custom" : provider.type;
     var info = authInfo[normalizedType];
     if (!info) {
       return "";
