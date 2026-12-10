@@ -41,12 +41,14 @@ func (c *McpController) handleGetUserTool(id interface{}, args GetUserArgs) {
 	switch {
 	case args.Id != "":
 		user, err = object.GetUser(args.Id)
+	case args.Name != "" && args.Owner != "":
+		user, err = object.GetUser(util.GetId(args.Owner, args.Name))
 	case args.Email != "" && args.Owner != "":
 		user, err = object.GetUserByEmail(args.Owner, args.Email)
 	case args.Phone != "" && args.Owner != "":
 		user, err = object.GetUserByPhone(args.Owner, args.Phone)
 	default:
-		c.SendToolErrorResult(id, "must provide id, or owner+email, or owner+phone")
+		c.SendToolErrorResult(id, "must provide id, or owner+name, owner+email or owner+phone")
 		return
 	}
 

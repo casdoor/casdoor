@@ -86,10 +86,11 @@ func getMcpObjects(ctx *context.Context) ([]Object, error) {
 	type getUserArgs struct {
 		Id    string `json:"id"`
 		Owner string `json:"owner"`
+		Name  string `json:"name"`
 	}
 
 	type addUserArgs struct {
-		User userStub `json:"user"`
+		User *userStub `json:"user"`
 	}
 
 	type updateUserArgs struct {
@@ -176,12 +177,20 @@ func getMcpObjects(ctx *context.Context) ([]Object, error) {
 				owner, name, err := util.GetOwnerAndNameFromIdWithError(args.Id)
 				return []Object{{Owner: owner, Name: name}}, err
 			}
-			return []Object{{Owner: args.Owner}}, nil
+			return []Object{{Owner: args.Owner, Name: args.Name}}, nil
 		}
 	case "add_user":
 		var args addUserArgs
 		if err := json.Unmarshal(params.Arguments, &args); err == nil {
-			return []Object{{Owner: args.User.Owner, Name: args.User.Name}}, nil
+			// the same as mcpself.AddUserArgs: the user's fields may be given directly
+			user := args.User
+			if user == nil {
+				user = &userStub{}
+				if err = json.Unmarshal(params.Arguments, user); err != nil {
+					return nil, err
+				}
+			}
+			return []Object{{Owner: user.Owner, Name: user.Name}}, nil
 		}
 	case "update_user":
 		var args updateUserArgs

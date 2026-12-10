@@ -132,12 +132,28 @@ type GetUsersArgs struct {
 type GetUserArgs struct {
 	Id    string `json:"id"`
 	Owner string `json:"owner"`
+	Name  string `json:"name"`
 	Email string `json:"email"`
 	Phone string `json:"phone"`
 }
 
 type AddUserArgs struct {
 	User object.User `json:"user"`
+}
+
+// the user's fields may also be given directly instead of inside "user"
+func (args *AddUserArgs) UnmarshalJSON(data []byte) error {
+	var wrapped struct {
+		User *object.User `json:"user"`
+	}
+	if err := json.Unmarshal(data, &wrapped); err != nil {
+		return err
+	}
+	if wrapped.User != nil {
+		args.User = *wrapped.User
+		return nil
+	}
+	return json.Unmarshal(data, &args.User)
 }
 
 type UpdateUserArgs struct {
@@ -632,7 +648,7 @@ func (c *McpController) getAllTools() []McpTool {
 		},
 		{
 			Name:        "get_user",
-			Description: "Get the detail of a specific user by id, or by owner+email, or by owner+phone",
+			Description: "Get the detail of a specific user by id, or by owner+name, owner+email or owner+phone",
 			InputSchema: map[string]interface{}{
 				"type": "object",
 				"properties": map[string]interface{}{
@@ -642,7 +658,11 @@ func (c *McpController) getAllTools() []McpTool {
 					},
 					"owner": map[string]interface{}{
 						"type":        "string",
-						"description": "The owner (organization name) — used together with email or phone",
+						"description": "The owner (organization name) — used together with name, email or phone",
+					},
+					"name": map[string]interface{}{
+						"type":        "string",
+						"description": "Look up user by name (requires owner)",
 					},
 					"email": map[string]interface{}{
 						"type":        "string",
@@ -663,7 +683,7 @@ func (c *McpController) getAllTools() []McpTool {
 				"properties": map[string]interface{}{
 					"user": map[string]interface{}{
 						"type":        "object",
-						"description": "The user object to add",
+						"description": "The user object to add, with at least owner and name",
 					},
 				},
 				"required": []string{"user"},
