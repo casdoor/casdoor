@@ -32,6 +32,34 @@ interface XlsxImportProps {
  * permission list pages. The sheet is parsed client-side only to preview it; the
  * file itself is what the backend imports.
  */
+// fitRange makes the sheet's range cover all of its cells: some spreadsheet tools don't update the dimension when rows
+// are added, and the rows after it would be left out of the preview
+function fitRange(sheet: XLSX.WorkSheet) {
+  let range: XLSX.Range | undefined;
+  for (const key of Object.keys(sheet)) {
+    if (key.startsWith("!")) {
+      continue;
+    }
+    const {r, c} = XLSX.utils.decode_cell(key);
+    if (range === undefined) {
+      range = {s: {r, c}, e: {r, c}};
+    } else {
+      range = {s: {r: Math.min(range.s.r, r), c: Math.min(range.s.c, c)}, e: {r: Math.max(range.e.r, r), c: Math.max(range.e.c, c)}};
+    }
+  }
+  if (range !== undefined) {
+    sheet["!ref"] = XLSX.utils.encode_range(range);
+  }
+}
+
+// getCell finds a column of the template in a row of the file by its field (the part after "#"), so that a file
+// whose header was written in another language still shows up in the preview
+function getCell(row: Record<string, any>, column: string) {
+  const field = column.split("#").pop();
+  const key = Object.keys(row).find((k) => k === column || k.split("#").pop() === field);
+  return key === undefined ? undefined : row[key];
+}
+
 export function XlsxImport({columns, templateName, uploadApi, successMessage, onUploaded, describeResult}: XlsxImportProps) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [file, setFile] = React.useState<File | null>(null);
@@ -62,7 +90,18 @@ export function XlsxImport({columns, templateName, uploadApi, successMessage, on
           Setting.showMessage("error", i18next.t("general:No sheets found in file"));
           return;
         }
-        setRows(XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]));
+        // the server imports the first sheet that has any content, preview the same one
+        let sheetRows: any[] = [];
+        for (const name of workbook.SheetNames) {
+          const sheet = workbook.Sheets[name];
+          fitRange(sheet);
+          sheetRows = XLSX.utils.sheet_to_json(sheet);
+          const cells = XLSX.utils.sheet_to_json<any[]>(sheet, {header: 1}).flat();
+          if (cells.some((cell) => cell !== null && cell !== undefined && String(cell) !== "")) {
+            break;
+          }
+        }
+        setRows(sheetRows);
         setFile(selected);
       } catch (err: any) {
         Setting.showMessage("error", `${i18next.t("general:Failed to upload")}: ${err?.message ?? err}`);
@@ -155,7 +194,7 @@ export function XlsxImport({columns, templateName, uploadApi, successMessage, on
                   <TableRow key={index}>
                     {columns.map((column) => (
                       <TableCell key={column} className="whitespace-nowrap">
-                        {String(row[column] ?? "")}
+                        {String(getCell(row, column) ?? "")}
                       </TableCell>
                     ))}
                   </TableRow>
@@ -163,11 +202,14 @@ export function XlsxImport({columns, templateName, uploadApi, successMessage, on
               </TableBody>
             </Table>
           </div>
+          {rows.length === 0 ? (
+            <p className="text-sm text-destructive">{i18next.t("general:No rows to import, fill them in under the header row")}</p>
+          ) : null}
           <DialogFooter>
             <Button variant="outline" onClick={close}>
               {i18next.t("general:Cancel")}
             </Button>
-            <Button onClick={upload} disabled={uploading}>
+            <Button onClick={upload} disabled={uploading || rows.length === 0}>
               {i18next.t("general:Click to Upload")}
             </Button>
           </DialogFooter>

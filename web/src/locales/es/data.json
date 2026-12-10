@@ -1129,6 +1129,7 @@
     "Name format": "Formato del nombre",
     "No data": "Sin datos",
     "No products available": "No hay productos disponibles",
+    "No rows to import, fill them in under the header row": "No hay filas para importar, rellénelas debajo de la fila de encabezado",
     "No sheets found in file": "No se encontraron hojas en el archivo",
     "No verification method": "No hay método de verificación",
     "Non-LDAP": "No LDAP",

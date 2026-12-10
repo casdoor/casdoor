@@ -1129,6 +1129,7 @@
     "Name format": "名前フォーマット",
     "No data": "データなし",
     "No products available": "利用可能な商品がありません",
+    "No rows to import, fill them in under the header row": "インポートする行がありません。見出し行の下に入力してください",
     "No sheets found in file": "ファイル内にシートが見つかりません",
     "No verification method": "検証方法がありません",
     "Non-LDAP": "非LDAP",

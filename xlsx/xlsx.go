@@ -14,26 +14,51 @@
 
 package xlsx
 
-import "github.com/tealeg/xlsx"
+import "github.com/xuri/excelize/v2"
 
+// ReadXlsxFile returns the rows of the first sheet that has any content, all padded to the same width. The rows are
+// read as they are stored, not as the sheet's dimension says: some spreadsheet tools don't update the dimension when
+// rows are added, and the rows after it would be lost.
 func ReadXlsxFile(path string) ([][]string, error) {
-	file, err := xlsx.OpenFile(path)
+	file, err := excelize.OpenFile(path)
 	if err != nil {
 		return nil, err
 	}
+	defer file.Close()
 
-	res := [][]string{}
-	for _, sheet := range file.Sheets {
-		for _, row := range sheet.Rows {
-			line := []string{}
-			for _, cell := range row.Cells {
-				text := cell.String()
-				line = append(line, text)
-			}
-			res = append(res, line)
+	for _, sheet := range file.GetSheetList() {
+		rows, err := file.GetRows(sheet)
+		if err != nil {
+			return nil, err
 		}
-		break
+		if !hasContent(rows) {
+			continue
+		}
+
+		width := 0
+		for _, row := range rows {
+			if len(row) > width {
+				width = len(row)
+			}
+		}
+		res := make([][]string, len(rows))
+		for i, row := range rows {
+			res[i] = make([]string, width)
+			copy(res[i], row)
+		}
+		return res, nil
 	}
 
-	return res, nil
+	return [][]string{}, nil
+}
+
+func hasContent(rows [][]string) bool {
+	for _, row := range rows {
+		for _, cell := range row {
+			if cell != "" {
+				return true
+			}
+		}
+	}
+	return false
 }

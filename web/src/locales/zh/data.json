@@ -1132,6 +1132,7 @@
     "Name format": "名称格式",
     "No data": "暂无数据",
     "No products available": "暂无可用商品",
+    "No rows to import, fill them in under the header row": "没有可导入的行，请在表头下面填写",
     "No sheets found in file": "文件中未找到工作表",
     "No verification method": "没有验证方法",
     "Non-LDAP": "禁用LDAP",

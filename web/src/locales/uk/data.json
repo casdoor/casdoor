@@ -1129,6 +1129,7 @@
     "Name format": "Формат імені",
     "No data": "Немає даних",
     "No products available": "Немає доступних товарів",
+    "No rows to import, fill them in under the header row": "Немає рядків для імпорту, заповніть їх під рядком заголовка",
     "No sheets found in file": "У файлі не знайдено листів",
     "No verification method": "Немає методу перевірки",
     "Non-LDAP": "Не LDAP",

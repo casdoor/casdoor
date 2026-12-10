@@ -1129,6 +1129,7 @@
     "Name format": "Ad formatı",
     "No data": "Veri yok",
     "No products available": "Ürün bulunamadı",
+    "No rows to import, fill them in under the header row": "İçe aktarılacak satır yok, başlık satırının altına doldurun",
     "No sheets found in file": "Dosyada sayfa bulunamadı",
     "No verification method": "Doğrulama yöntemi yok",
     "Non-LDAP": "LDAP dışı",
