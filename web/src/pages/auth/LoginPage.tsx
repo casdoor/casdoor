@@ -1487,9 +1487,9 @@ export default function LoginPage({type = "login", application: applicationProp,
   const showSignedInBox = !promptLogin && !!account && account.owner === application.organization;
   const accountNameIsGenerated = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(account?.name ?? "");
   const accountTitle: string = account?.displayName || (accountNameIsGenerated ? account?.email : "") || account?.name || "";
-  const accountSubtitle: string = account?.name && account.name !== accountTitle && !accountNameIsGenerated
-    ? account.name
-    : account?.email && account.email !== accountTitle ? account.email : "";
+  const accountSubtitle: string = account?.email && account.email !== accountTitle
+    ? account.email
+    : account?.name && account.name !== accountTitle && !accountNameIsGenerated ? account.name : "";
 
   // The whole page can be replaced by the application's own markup.
   if (application.signinHtml) {
