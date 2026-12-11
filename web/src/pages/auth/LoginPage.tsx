@@ -35,6 +35,7 @@ import {getCaptchaProvider} from "@/lib/captcha";
 import {useAccount} from "@/hooks/use-account";
 import {authConfig} from "@/auth/Auth";
 import * as Util from "@/auth/Util";
+import {withBasePath} from "@/lib/base-path";
 import * as Provider from "@/auth/Provider";
 import {signInWithWebAuthn} from "@/auth/webauthn";
 import * as Obfuscator from "@/auth/Obfuscator";
@@ -1167,6 +1168,19 @@ export default function LoginPage({type = "login", application: applicationProp,
     }
     if (!application || account.owner !== application.organization || autoSignedIn.current) {
       return;
+    }
+
+    // The MFA wizard of a "RequiredMfa" sign-in sent the user back to this very request:
+    // carry it on instead of asking for another click on the signed-in box.
+    const mfaResumeSignin = sessionStorage.getItem("mfaResumeSignin");
+    if (mfaResumeSignin !== null) {
+      sessionStorage.removeItem("mfaResumeSignin");
+      // a plain /login already moves a signed-in user on to the console
+      if (type !== "login" && new URL(withBasePath(mfaResumeSignin), window.location.origin).href === window.location.href) {
+        autoSignedIn.current = true;
+        loginAsCurrentAccount();
+        return;
+      }
     }
 
     const silentSignin = new URLSearchParams(location.search).get("silentSignin");

@@ -213,6 +213,7 @@ export default function MfaSetupPage() {
               // The full page load fetches the account again. Reloading it here would
               // remount this wizard, which then falls back to SMS as nothing is required anymore.
               localStorage.removeItem("mfaRedirectUrl");
+              sessionStorage.setItem("mfaResumeSignin", mfaRedirectUrl);
               Setting.goToLink(mfaRedirectUrl);
             } else {
               // Leave only once the account is fresh, the stale one still asks for this factor.

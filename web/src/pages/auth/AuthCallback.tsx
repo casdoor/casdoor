@@ -300,8 +300,9 @@ export default function AuthCallback() {
       if (res.data === Setting.RequiredUpdatePassword) {
         Setting.goToUpdatePassword(applicationName ?? undefined);
       } else if (res.data === "RequiredMfa") {
-        // the account reload in the console then bounces to /mfa/setup
-        localStorage.setItem("mfaRedirectUrl", Setting.getOriginUrl());
+        // the account reload in the console then bounces to /mfa/setup, which resumes the
+        // authorize request this provider sign-in started from once the factor is set up
+        localStorage.setItem("mfaRedirectUrl", getSigninAgainUrl(innerParams) || Setting.getOriginUrl());
         Setting.goToLink(Setting.getOriginUrl());
       } else if (res.data === NextMfa) {
         // the code is single-use and the pending sign-in lives on in the session, so take
