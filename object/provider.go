@@ -762,6 +762,7 @@ func FromProviderToIdpInfo(ctx *context.Context, provider *Provider) (*idp.Provi
 		UserInfoURL:   provider.CustomUserInfoUrl,
 		UserMapping:   provider.UserMapping,
 		DisableSsl:    provider.DisableSsl,
+		EnablePkce:    provider.EnablePkce,
 	}
 
 	if provider.Type == "WeChat" {

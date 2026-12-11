@@ -1013,6 +1013,11 @@ export default function ProviderEditPage() {
           <Input value={provider.domain ?? ""} onChange={(e) => updateProviderField("domain", e.target.value)} />
         </FormRow>
       ) : null}
+      {provider.category === "OAuth" && ["Okta", "Casdoor"].includes(provider.type) ? (
+        <FormRow labelKey="provider:Enable PKCE">
+          <Switch checked={!!provider.enablePkce} onCheckedChange={(v) => updateProviderField("enablePkce", v)} />
+        </FormRow>
+      ) : null}
       {provider.type === "Google" || provider.type === "Lark" ? (
         <FormRow
           label={provider.type === "Google" ? i18next.t("provider:Get phone number") : i18next.t("provider:Use global endpoint")}

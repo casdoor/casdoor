@@ -30,6 +30,8 @@ type CasdoorIdProvider struct {
 	Client *http.Client
 	Config *oauth2.Config
 	Host   string
+
+	CodeVerifier string
 }
 
 func NewCasdoorIdProvider(clientId string, clientSecret string, redirectUrl string, hostUrl string) *CasdoorIdProvider {
@@ -62,12 +64,16 @@ type CasdoorToken struct {
 }
 
 func (idp *CasdoorIdProvider) GetToken(code string) (*oauth2.Token, error) {
-	resp, err := idp.Client.PostForm(idp.Config.Endpoint.TokenURL, url.Values{
+	payload := url.Values{
 		"client_id":     {idp.Config.ClientID},
 		"client_secret": {idp.Config.ClientSecret},
 		"code":          {code},
 		"grant_type":    {"authorization_code"},
-	})
+	}
+	if idp.CodeVerifier != "" {
+		payload.Set("code_verifier", idp.CodeVerifier)
+	}
+	resp, err := idp.Client.PostForm(idp.Config.Endpoint.TokenURL, payload)
 	if err != nil {
 		return nil, err
 	}

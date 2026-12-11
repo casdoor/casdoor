@@ -29,6 +29,8 @@ type OktaIdProvider struct {
 	Client *http.Client
 	Config *oauth2.Config
 	Host   string
+
+	CodeVerifier string
 }
 
 func NewOktaIdProvider(clientId string, clientSecret string, redirectUrl string, hostUrl string) *OktaIdProvider {
@@ -110,6 +112,9 @@ func (idp *OktaIdProvider) GetToken(code string) (*oauth2.Token, error) {
 	payload.Set("client_id", idp.Config.ClientID)
 	payload.Set("client_secret", idp.Config.ClientSecret)
 	payload.Set("redirect_uri", idp.Config.RedirectURL)
+	if idp.CodeVerifier != "" {
+		payload.Set("code_verifier", idp.CodeVerifier)
+	}
 	resp, err := idp.Client.PostForm(idp.Config.Endpoint.TokenURL, payload)
 	if err != nil {
 		return nil, err
