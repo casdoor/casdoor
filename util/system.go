@@ -21,6 +21,7 @@ import (
 	"path"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"time"
 
 	"github.com/go-git/go-git/v5"
@@ -241,9 +242,14 @@ func GetVersionInfo() (*VersionInfo, error) {
 }
 
 func GetBuiltInVersionInfo() *VersionInfo {
+	commitOffset, err := strconv.Atoi(CommitOffset)
+	if err != nil {
+		commitOffset = 0
+	}
+
 	return &VersionInfo{
 		Version:      Version,
 		CommitId:     CommitId,
-		CommitOffset: CommitOffset,
+		CommitOffset: commitOffset,
 	}
 }

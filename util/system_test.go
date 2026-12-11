@@ -18,10 +18,7 @@ package util
 
 import (
 	"errors"
-	"fmt"
-	"os"
 	"path"
-	"regexp"
 	"runtime"
 	"testing"
 
@@ -58,29 +55,10 @@ func TestGetNetworkUsage(t *testing.T) {
 func TestGetVersionInfo(t *testing.T) {
 	versionInfo, err := GetVersionInfo()
 	if errors.Is(err, git.ErrRepositoryNotExists) {
-		t.Skip("no git repository, keeping the version info in variable.go")
+		t.Skip("no git repository")
 	}
 	assert.NoError(t, err)
 	assert.NotNil(t, versionInfo)
-
-	_, filename, _, _ := runtime.Caller(0)
-	variablePath := path.Join(path.Dir(filename), "variable.go")
-
-	content, err := os.ReadFile(variablePath)
-	assert.NoError(t, err)
-
-	replacements := map[*regexp.Regexp]string{
-		regexp.MustCompile(`Version\s*=\s*".*"`):       fmt.Sprintf(`Version      = "%s"`, versionInfo.Version),
-		regexp.MustCompile(`CommitId\s*=\s*".*"`):      fmt.Sprintf(`CommitId     = "%s"`, versionInfo.CommitId),
-		regexp.MustCompile(`CommitOffset\s*=\s*-?\d+`): fmt.Sprintf(`CommitOffset = %d`, versionInfo.CommitOffset),
-	}
-	updated := string(content)
-	for re, val := range replacements {
-		updated = re.ReplaceAllString(updated, val)
-	}
-
-	err = os.WriteFile(variablePath, []byte(updated), 0o644)
-	assert.NoError(t, err)
 }
 
 func TestGetVersion(t *testing.T) {

@@ -153,10 +153,10 @@ func GetDeploymentType() string {
 
 func getCurrentVersion() (string, int) {
 	versionInfo, err := util.GetVersionInfo()
-	if err == nil && versionInfo.Version != "" {
-		return versionInfo.Version, versionInfo.CommitOffset
+	if err != nil || versionInfo.Version == "" {
+		versionInfo = util.GetBuiltInVersionInfo()
 	}
-	return util.Version, util.CommitOffset
+	return versionInfo.Version, versionInfo.CommitOffset
 }
 
 func parseVersion(version string) []int {
