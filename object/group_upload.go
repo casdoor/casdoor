@@ -15,6 +15,10 @@
 package object
 
 import (
+	"errors"
+	"strings"
+
+	"github.com/casdoor/casdoor/i18n"
 	"github.com/casdoor/casdoor/xlsx"
 )
 
@@ -45,6 +49,17 @@ func UploadGroups(path string, organization string, lang string) (bool, error) {
 	table, err := xlsx.ReadXlsxFile(path)
 	if err != nil {
 		return false, err
+	}
+
+	if len(table) == 0 {
+		return false, errors.New(i18n.Translate(lang, "general:The uploaded file is empty"))
+	}
+
+	// the template's header is "<translated label>#<field>", keep only the field
+	for idx, header := range table[0] {
+		if i := strings.LastIndex(header, "#"); i >= 0 {
+			table[0][idx] = header[i+1:]
+		}
 	}
 
 	transGroups, err := StringArrayToStruct[Group](table)
