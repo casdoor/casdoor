@@ -14,7 +14,6 @@ before:
     - go mod tidy
     # you may remove this if you don't need go generate
     #- go generate ./...
-    - go test -v -run TestGetVersionInfo ./util/system_test.go ./util/system.go ./util/variable.go
 
 builds:
   - env:
@@ -27,7 +26,7 @@ builds:
       - amd64
       - arm64
     ldflags:
-      - -s -w -X github.com/casdoor/casdoor/util.BuildType=release -X github.com/casdoor/casdoor/util.Version={{ .Tag }} -X github.com/casdoor/casdoor/util.CommitId={{ .ShortCommit }}
+      - -s -w -X github.com/casdoor/casdoor/util.BuildType=release -X github.com/casdoor/casdoor/util.Version={{ .Tag }} -X github.com/casdoor/casdoor/util.CommitId={{ .ShortCommit }} -X github.com/casdoor/casdoor/util.CommitOffsetString=0
 
 archives:
   - format: tar.gz

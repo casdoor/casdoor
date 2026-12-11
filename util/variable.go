@@ -15,9 +15,10 @@
 package util
 
 var (
-	Version      = "dev"
-	CommitId     = "unknown"
-	CommitOffset = 0
+	Version            = "dev"
+	CommitId           = "unknown"
+	CommitOffset       = 0
+	CommitOffsetString = "0"
 	// BuildType is set to "release" by .goreleaser.yaml, only such binaries can upgrade themselves
 	BuildType = ""
 )

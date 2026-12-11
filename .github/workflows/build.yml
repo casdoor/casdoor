@@ -333,6 +333,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.version.outputs.casdoor }}
+          build-args: |
+            VERSION=v${{ steps.version.outputs.version }}
 
       - name: Push All In One Version to Docker Hub
         uses: docker/build-push-action@v3
@@ -342,6 +344,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.version.outputs['casdoor-all-in-one'] }}
+          build-args: |
+            VERSION=v${{ steps.version.outputs.version }}
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v1
