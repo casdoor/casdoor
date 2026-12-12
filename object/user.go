@@ -1063,6 +1063,7 @@ func UpdateUser(id string, user *User, columns []string, isAdmin bool) (bool, er
 
 	if affected != 0 {
 		triggerUserForbiddenWebhook(oldUser, user, columns)
+		triggerUserDeletedWebhook(oldUser, user, columns)
 		if isProvisionedUserUpdate(columns) {
 			provisionUser(oldUser)
 		}
@@ -1154,6 +1155,7 @@ func UpdateUserForAllFields(id string, user *User) (bool, error) {
 
 	if affected != 0 {
 		triggerUserForbiddenWebhook(oldUser, user, nil)
+		triggerUserDeletedWebhook(oldUser, user, nil)
 		provisionUser(oldUser)
 	}
 
@@ -1426,6 +1428,23 @@ func triggerUserForbiddenWebhook(oldUser *User, user *User, columns []string) {
 	}
 }
 
+// triggerUserDeletedWebhook sends "soft-delete-user" or "restore-user" once a soft deletion or its
+// undoing is saved, "purge-user" is sent by DeleteUser() when the user is removed for good
+func triggerUserDeletedWebhook(oldUser *User, user *User, columns []string) {
+	if columns != nil && !util.InSlice(columns, "is_deleted") {
+		return
+	}
+	if oldUser.IsDeleted == user.IsDeleted {
+		return
+	}
+
+	if user.IsDeleted {
+		TriggerWebhookForUser("soft-delete-user", user)
+	} else {
+		TriggerWebhookForUser("restore-user", user)
+	}
+}
+
 // TerminateUserAccess forces the user offline, it expires the user's tokens and drops all of its
 // sessions, in the same way as the "logout from all applications" flow. It does nothing when the
 // user has neither active tokens nor sessions, so it is safe to call it more than once
@@ -1487,7 +1506,24 @@ func DeleteUser(user *User) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	SendSsfEvent(user.Owner, SsfEventAccountPurged, user, "", nil)
+
+	oldUser, err := getUser(user.Owner, user.Name)
+	if err != nil {
+		return false, err
+	}
+
+	organization, err := GetOrganizationByUser(user)
+	if err != nil {
+		return false, err
+	}
+
+	// A soft-deleted user can be restored, so its groups, linked accounts and password history are
+	// kept until it is deleted for good; deleting a user that is already soft-deleted removes it
+	if organization != nil && organization.EnableSoftDeletion && oldUser != nil && !oldUser.IsDeleted {
+		user.IsDeleted = true
+		user.DeletedTime = util.GetCurrentTime()
+		return UpdateUser(user.GetId(), user, []string{"is_deleted", "deleted_time"}, false)
+	}
 
 	_, err = userEnforcer.DeleteGroupsForUser(user.GetId())
 	if err != nil {
@@ -1504,27 +1540,14 @@ func DeleteUser(user *User) (bool, error) {
 		return false, err
 	}
 
-	organization, err := GetOrganizationByUser(user)
-	if err != nil {
-		return false, err
-	}
-	if organization != nil && organization.EnableSoftDeletion {
-		oldUser, err := getUser(user.Owner, user.Name)
-		if err != nil {
-			return false, err
-		}
-
-		// Deleting a user that is already soft-deleted removes it permanently
-		if oldUser != nil && !oldUser.IsDeleted {
-			user.IsDeleted = true
-			user.DeletedTime = util.GetCurrentTime()
-			return UpdateUser(user.GetId(), user, []string{"is_deleted", "deleted_time"}, false)
-		}
-	}
-
 	affected, err := deleteUser(user)
 	if err == nil && affected {
 		provisionUser(user)
+		if oldUser != nil {
+			user = oldUser
+		}
+		SendSsfEvent(user.Owner, SsfEventAccountPurged, user, "", nil)
+		TriggerWebhookForUser("purge-user", user)
 	}
 	return affected, err
 }

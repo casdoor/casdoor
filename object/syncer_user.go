@@ -129,6 +129,7 @@ func (syncer *Syncer) updateUserForOriginalFields(user *User, key string) (bool,
 
 	if affected != 0 {
 		triggerUserForbiddenWebhook(&oldUser, user, columns)
+		triggerUserDeletedWebhook(&oldUser, user, columns)
 
 		// A user disabled in the upstream directory is forced offline like one forbidden by an admin
 		if isUserAccessRevoked(&oldUser, user, columns) {

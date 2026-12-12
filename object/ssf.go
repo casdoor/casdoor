@@ -426,14 +426,19 @@ func onAgentDisabled(agent *Agent) {
 	})
 }
 
-// onUserAccessChanged tells the receivers that a user was disabled, enabled again or deleted
+// onUserAccessChanged tells the receivers that a user was disabled or enabled again, a soft-deleted
+// user can still be restored, so it is disabled and not purged, DeleteUser() sends the purge
 func onUserAccessChanged(oldUser *User, user *User) {
 	if oldUser == nil || user == nil {
 		return
 	}
 	switch {
 	case !oldUser.IsDeleted && user.IsDeleted:
-		SendSsfEvent(user.Owner, SsfEventAccountPurged, user, "", nil)
+		SendSsfEvent(user.Owner, SsfEventAccountDisabled, user, "", nil)
+	case oldUser.IsDeleted && !user.IsDeleted:
+		if !user.IsForbidden {
+			SendSsfEvent(user.Owner, SsfEventAccountEnabled, user, "", nil)
+		}
 	case !oldUser.IsForbidden && user.IsForbidden:
 		SendSsfEvent(user.Owner, SsfEventAccountDisabled, user, "", nil)
 	case oldUser.IsForbidden && !user.IsForbidden:

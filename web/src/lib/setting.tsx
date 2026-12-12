@@ -2554,6 +2554,7 @@ export function getApiPaths() {
       res.push("check-user-password", "set-password", "reset-email-or-phone", "merge-user");
       res.push("verify-identification");
       res.push("forbid-user", "unforbid-user"); // Custom events for the user being forbidden or unforbidden by any path
+      res.push("soft-delete-user", "restore-user", "purge-user"); // Custom events for the user being soft-deleted, restored or deleted for good by any path
     }
     if (obj === "group") {
       res.push("upload-groups");
