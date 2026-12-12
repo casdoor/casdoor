@@ -2444,6 +2444,8 @@
     "Allowed custom HTML elements": "自定义HTML允许的元素",
     "Allowed custom HTML elements - Tooltip": "组织管理员在应用的自定义HTML中除内置的布局和文本元素外还能使用的元素，例如iframe、video；不能添加script，这些元素的src必须以允许的地址开头",
     "Cannot be more than the max open connections": "不能超过最大打开连接数",
+    "Connection max idle time": "连接最长空闲时间",
+    "Connection max idle time - Tooltip": "连接空闲超过这么久就关闭，经Pgpool、PgBouncer等代理连接数据库时设成代理空闲断开时间的一半以下，0表示不限",
     "Connection max lifetime": "连接最长使用时间",
     "Connection max lifetime - Tooltip": "一条连接最多复用多久就关闭重连，0表示不限",
     "Default Email provider": "默认邮件提供商",

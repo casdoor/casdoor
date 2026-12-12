@@ -43,6 +43,7 @@ type Setting struct {
 	DbMaxOpenConns    int `json:"dbMaxOpenConns"`
 	DbMaxIdleConns    int `json:"dbMaxIdleConns"`
 	DbConnMaxLifetime int `json:"dbConnMaxLifetime"`
+	DbConnMaxIdleTime int `json:"dbConnMaxIdleTime"`
 
 	// applies to the organizations that do not set their own record retention days, 0 keeps the records forever
 	RecordRetentionDays int `json:"recordRetentionDays"`
@@ -132,7 +133,7 @@ func UpdateSetting(setting *Setting) (bool, error) {
 }
 
 func (setting *Setting) check() error {
-	if setting.DbMaxOpenConns < 0 || setting.DbMaxIdleConns < 0 || setting.DbConnMaxLifetime < 0 {
+	if setting.DbMaxOpenConns < 0 || setting.DbMaxIdleConns < 0 || setting.DbConnMaxLifetime < 0 || setting.DbConnMaxIdleTime < 0 {
 		return fmt.Errorf("the connection pool settings cannot be negative")
 	}
 	if setting.DbMaxOpenConns > 0 && setting.DbMaxIdleConns > setting.DbMaxOpenConns {
@@ -209,6 +210,8 @@ func (setting *Setting) apply() {
 	ormer.Engine.SetMaxIdleConns(maxIdleConns)
 
 	ormer.Engine.SetConnMaxLifetime(time.Duration(setting.DbConnMaxLifetime) * time.Second)
+	// at most half of the idle limit of a proxy in between (Pgpool client_idle_limit), so a request never picks a connection the proxy has closed
+	ormer.Engine.DB().DB.SetConnMaxIdleTime(time.Duration(setting.DbConnMaxIdleTime) * time.Second)
 
 	conf.SetShowCloudPromotion(setting.ShowCloudPromotion)
 	conf.SetHasDefaultEmailProvider(setting.DefaultEmailProvider != "")

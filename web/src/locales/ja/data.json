@@ -2439,6 +2439,8 @@
     "Allowed custom HTML elements": "カスタムHTMLで許可する要素",
     "Allowed custom HTML elements - Tooltip": "組織管理者がアプリケーションのカスタムHTMLで、組み込みのレイアウト・テキスト要素以外に使える要素（例：iframe、video）。scriptは追加できません。これらの要素のsrcは許可されたURLで始まる必要があります",
     "Cannot be more than the max open connections": "最大オープン接続数を超えることはできません",
+    "Connection max idle time": "接続の最大アイドル時間",
+    "Connection max idle time - Tooltip": "この時間アイドル状態の接続を閉じます。Pgpool や PgBouncer などのプロキシ経由ではプロキシのアイドル切断時間の半分以下にしてください。0は無制限",
     "Connection max lifetime": "接続の最大有効期間",
     "Connection max lifetime - Tooltip": "接続を閉じるまでに再利用できる最大時間。0は無制限",
     "Default Email provider": "デフォルトのメールプロバイダー",

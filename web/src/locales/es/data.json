@@ -2439,6 +2439,8 @@
     "Allowed custom HTML elements": "Elementos permitidos en HTML personalizado",
     "Allowed custom HTML elements - Tooltip": "Elementos, p. ej. iframe y video, que los administradores de organización pueden usar en el HTML personalizado de las aplicaciones además de los elementos de diseño y texto integrados. No se puede añadir script; el src de estos elementos debe empezar por una URL permitida",
     "Cannot be more than the max open connections": "No puede superar el máximo de conexiones abiertas",
+    "Connection max idle time": "Tiempo máximo de inactividad de la conexión",
+    "Connection max idle time - Tooltip": "Cierra una conexión que lleva este tiempo inactiva; detrás de un proxy como Pgpool o PgBouncer, como máximo la mitad de su límite de inactividad, 0 significa sin límite",
     "Connection max lifetime": "Duración máxima de la conexión",
     "Connection max lifetime - Tooltip": "Tiempo máximo que se reutiliza una conexión antes de cerrarla, 0 significa sin límite",
     "Default Email provider": "Proveedor de correo predeterminado",
