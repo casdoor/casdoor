@@ -30,6 +30,8 @@ import (
 type samlAssertionStore interface {
 	// MarkUsed records the assertion ID and reports whether it had been consumed before.
 	MarkUsed(id string, ttl time.Duration) (bool, error)
+	// Consume removes the ID and reports whether it was recorded and not yet expired.
+	Consume(id string) (bool, error)
 }
 
 const samlAssertionRedisPrefix = "casdoor:saml_assertion:"
@@ -78,6 +80,18 @@ func (s *memorySamlAssertionStore) MarkUsed(id string, ttl time.Duration) (bool,
 	return false, nil
 }
 
+func (s *memorySamlAssertionStore) Consume(id string) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	expiry, ok := s.expiries[id]
+	if !ok {
+		return false, nil
+	}
+	delete(s.expiries, id)
+	return time.Now().Before(expiry), nil
+}
+
 type redisSamlAssertionStore struct {
 	client redis.Cmdable
 }
@@ -88,4 +102,12 @@ func (s *redisSamlAssertionStore) MarkUsed(id string, ttl time.Duration) (bool, 
 		return false, err
 	}
 	return !isNew, nil
+}
+
+func (s *redisSamlAssertionStore) Consume(id string) (bool, error) {
+	count, err := s.client.Del(context.Background(), samlAssertionRedisPrefix+id).Result()
+	if err != nil {
+		return false, err
+	}
+	return count > 0, nil
 }

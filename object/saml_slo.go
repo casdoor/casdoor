@@ -17,6 +17,10 @@ package object
 import (
 	"bytes"
 	"compress/flate"
+	"crypto"
+	"crypto/ecdsa"
+	"crypto/rsa"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
 	"encoding/xml"
@@ -36,6 +40,9 @@ const (
 	samlRedirectBinding = "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
 	samlPostBinding     = "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
 	samlStatusSuccess   = "urn:oasis:names:tc:SAML:2.0:status:Success"
+
+	samlLogoutRequestPrefix = "logout_request:"
+	samlLogoutRequestTtl    = time.Hour
 )
 
 type SamlLogoutRequest struct {
@@ -44,6 +51,8 @@ type SamlLogoutRequest struct {
 	Issuer         string   `xml:"urn:oasis:names:tc:SAML:2.0:assertion Issuer"`
 	NameId         string   `xml:"urn:oasis:names:tc:SAML:2.0:assertion NameID"`
 	SessionIndexes []string `xml:"urn:oasis:names:tc:SAML:2.0:protocol SessionIndex"`
+
+	IsSigned bool `xml:"-"`
 }
 
 func getSamlSingleLogoutLocation(application *Application, host string) string {
@@ -52,8 +61,13 @@ func getSamlSingleLogoutLocation(application *Application, host string) string {
 }
 
 // ParseSamlLogoutRequest parses a LogoutRequest an SP sent to the application's SingleLogoutService
-func ParseSamlLogoutRequest(application *Application, samlRequest string) (*SamlLogoutRequest, error) {
+func ParseSamlLogoutRequest(application *Application, samlRequest string, rawQuery string, usePost bool) (*SamlLogoutRequest, error) {
 	data, err := decodeSamlMessage(samlRequest)
+	if err != nil {
+		return nil, err
+	}
+
+	data, isSigned, err := verifySamlSpMessage(application, "SAMLRequest", data, rawQuery, usePost)
 	if err != nil {
 		return nil, err
 	}
@@ -71,12 +85,18 @@ func ParseSamlLogoutRequest(application *Application, samlRequest string) (*Saml
 		return nil, fmt.Errorf("err: SAML request doesn't have <saml:NameID> in <samlp:LogoutRequest>")
 	}
 
+	request.IsSigned = isSigned
 	return &request, nil
 }
 
 // CheckSamlLogoutResponse validates the LogoutResponse an SP returns for a LogoutRequest of Casdoor
-func CheckSamlLogoutResponse(application *Application, samlResponse string) error {
+func CheckSamlLogoutResponse(application *Application, samlResponse string, rawQuery string, usePost bool) error {
 	data, err := decodeSamlMessage(samlResponse)
+	if err != nil {
+		return err
+	}
+
+	data, _, err = verifySamlSpMessage(application, "SAMLResponse", data, rawQuery, usePost)
 	if err != nil {
 		return err
 	}
@@ -94,6 +114,18 @@ func CheckSamlLogoutResponse(application *Application, samlResponse string) erro
 		return fmt.Errorf("err: the SP failed to log out")
 	}
 
+	// It must answer a LogoutRequest Casdoor sent to this application, and only once
+	if response.InResponseTo == "" {
+		return fmt.Errorf("err: the LogoutResponse doesn't answer any LogoutRequest")
+	}
+	isPending, err := SamlAssertionStore.Consume(getSamlLogoutRequestKey(application, response.InResponseTo))
+	if err != nil {
+		return err
+	}
+	if !isPending {
+		return fmt.Errorf("err: the LogoutResponse doesn't answer a pending LogoutRequest: %s", response.InResponseTo)
+	}
+
 	return nil
 }
 
@@ -101,14 +133,28 @@ func CheckSamlLogoutResponse(application *Application, samlResponse string) erro
 // whether the browser session the request came with is one of them
 func LogoutBySamlRequest(application *Application, request *SamlLogoutRequest, currentUser string, currentSessionId string, host string) (bool, error) {
 	targets := []*SamlSession{}
-	if len(request.SessionIndexes) > 0 {
+	if !request.IsSigned {
+		// Anyone may send an unsigned request, so it only ends the session of the browser it comes with,
+		// and only if this SP was signed in to with that session
+		if currentUser == "" || currentSessionId == "" {
+			return false, nil
+		}
+		owner, name := util.GetOwnerAndNameFromIdNoCheck(currentUser)
+		query := ormer.Engine.Where("application = ? and name_id = ? and owner = ? and name = ? and session_id = ?", application.GetId(), request.NameId, owner, name, currentSessionId)
+		if len(request.SessionIndexes) > 0 {
+			query = query.In("session_index", request.SessionIndexes)
+		}
+		err := query.Limit(1).Find(&targets)
+		if err != nil {
+			return false, err
+		}
+	} else if len(request.SessionIndexes) > 0 {
 		err := ormer.Engine.In("session_index", request.SessionIndexes).Where("application = ? and name_id = ?", application.GetId(), request.NameId).Find(&targets)
 		if err != nil {
 			return false, err
 		}
 	} else if currentUser != "" {
-		// The request is not signed, so without a SessionIndex only the browser's own session is
-		// ended and not every session of the principal
+		// Without a SessionIndex only the browser's own session is ended and not every session of the principal
 		user, err := GetUser(currentUser)
 		if err != nil {
 			return false, err
@@ -222,7 +268,8 @@ func newSamlLogoutRequest(application *Application, samlSession *SamlSession, ho
 	request := &etree.Element{Space: "samlp", Tag: "LogoutRequest"}
 	request.CreateAttr("xmlns:samlp", "urn:oasis:names:tc:SAML:2.0:protocol")
 	request.CreateAttr("xmlns:saml", "urn:oasis:names:tc:SAML:2.0:assertion")
-	request.CreateAttr("ID", fmt.Sprintf("_%s", util.GenerateUUID()))
+	requestId := fmt.Sprintf("_%s", util.GenerateUUID())
+	request.CreateAttr("ID", requestId)
 	request.CreateAttr("Version", "2.0")
 	request.CreateAttr("IssueInstant", time.Now().UTC().Format(time.RFC3339))
 	request.CreateAttr("Destination", application.SamlSingleLogoutUrl)
@@ -237,7 +284,18 @@ func newSamlLogoutRequest(application *Application, samlSession *SamlSession, ho
 		return "", err
 	}
 
-	return signSamlPostMessage(ctx, request)
+	logoutRequest, err := signSamlPostMessage(ctx, request)
+	if err != nil {
+		return "", err
+	}
+
+	// The LogoutResponse of the SP must answer this request
+	_, err = SamlAssertionStore.MarkUsed(getSamlLogoutRequestKey(application, requestId), samlLogoutRequestTtl)
+	if err != nil {
+		return "", err
+	}
+
+	return logoutRequest, nil
 }
 
 // GetSamlLogoutResponse builds the LogoutResponse for an SP-initiated LogoutRequest. Over the HTTP-POST
@@ -349,4 +407,136 @@ func getSamlRedirectUrl(ctx *dsig.SigningContext, destination string, param stri
 		return fmt.Sprintf("%s&%s", destination, query), nil
 	}
 	return fmt.Sprintf("%s?%s", destination, query), nil
+}
+
+func getSamlLogoutRequestKey(application *Application, requestId string) string {
+	return fmt.Sprintf("%s%s:%s", samlLogoutRequestPrefix, application.GetId(), requestId)
+}
+
+// getSamlSpCertificate returns the certificate the SP signs its SAML messages with, which is the client cert of the application
+func getSamlSpCertificate(application *Application) (*x509.Certificate, error) {
+	if application.ClientCert == "" {
+		return nil, nil
+	}
+
+	cert, err := getCert(application.Owner, application.ClientCert)
+	if err != nil {
+		return nil, err
+	}
+	if cert == nil {
+		return nil, fmt.Errorf("the client cert: %s of the application: %s doesn't exist", application.ClientCert, application.GetId())
+	}
+
+	block, _ := pem.Decode([]byte(cert.Certificate))
+	if block == nil || block.Type != "CERTIFICATE" {
+		return nil, fmt.Errorf("the client cert: %s should be an X.509 certificate to verify the SAML messages of the SP", cert.GetId())
+	}
+	return x509.ParseCertificate(block.Bytes)
+}
+
+// verifySamlSpMessage checks the signature of a SAML message from the SP: over the query string for the
+// HTTP-Redirect binding, enveloped in the XML for the HTTP-POST binding. When the application has a client
+// cert, the message must be signed with it. It returns the XML to read the message from and whether it was signed.
+func verifySamlSpMessage(application *Application, param string, data []byte, rawQuery string, usePost bool) ([]byte, bool, error) {
+	certificate, err := getSamlSpCertificate(application)
+	if err != nil {
+		return nil, false, err
+	}
+	if certificate == nil {
+		return data, false, nil
+	}
+
+	if usePost {
+		doc := etree.NewDocument()
+		err = doc.ReadFromBytes(data)
+		if err != nil || doc.Root() == nil {
+			return nil, false, fmt.Errorf("err: Failed to parse the SAML message")
+		}
+
+		ctx := dsig.NewDefaultValidationContext(&dsig.MemoryX509CertificateStore{Roots: []*x509.Certificate{certificate}})
+		validated, err := ctx.Validate(doc.Root())
+		if err != nil {
+			return nil, false, fmt.Errorf("err: the signature of the SAML message is invalid, %s", err.Error())
+		}
+
+		// Read only what the signature covers
+		validatedDoc := etree.NewDocument()
+		validatedDoc.SetRoot(validated)
+		data, err = validatedDoc.WriteToBytes()
+		if err != nil {
+			return nil, false, err
+		}
+		return data, true, nil
+	}
+
+	err = verifySamlRedirectSignature(certificate, param, rawQuery)
+	if err != nil {
+		return nil, false, err
+	}
+	return data, true, nil
+}
+
+// verifySamlRedirectSignature checks the Signature of the HTTP-Redirect binding, which is computed over
+// the query parameters as the sender URL-encoded them, see the SAML bindings spec section 3.4.4.1
+func verifySamlRedirectSignature(certificate *x509.Certificate, param string, rawQuery string) error {
+	values := map[string]string{}
+	for _, part := range strings.Split(rawQuery, "&") {
+		key, value, _ := strings.Cut(part, "=")
+		if _, ok := values[key]; !ok {
+			values[key] = value
+		}
+	}
+
+	if values[param] == "" || values["SigAlg"] == "" || values["Signature"] == "" {
+		return fmt.Errorf("err: the SAML message is not signed")
+	}
+
+	signedString := fmt.Sprintf("%s=%s", param, values[param])
+	if relayState, ok := values["RelayState"]; ok {
+		signedString += fmt.Sprintf("&RelayState=%s", relayState)
+	}
+	signedString += fmt.Sprintf("&SigAlg=%s", values["SigAlg"])
+
+	sigAlg, err := url.QueryUnescape(values["SigAlg"])
+	if err != nil {
+		return err
+	}
+	signatureValue, err := url.QueryUnescape(values["Signature"])
+	if err != nil {
+		return err
+	}
+	signature, err := base64.StdEncoding.DecodeString(signatureValue)
+	if err != nil {
+		return fmt.Errorf("err: Failed to decode the signature of the SAML message")
+	}
+
+	hashes := map[string]crypto.Hash{
+		dsig.RSASHA1SignatureMethod:     crypto.SHA1,
+		dsig.RSASHA256SignatureMethod:   crypto.SHA256,
+		dsig.RSASHA384SignatureMethod:   crypto.SHA384,
+		dsig.RSASHA512SignatureMethod:   crypto.SHA512,
+		dsig.ECDSASHA1SignatureMethod:   crypto.SHA1,
+		dsig.ECDSASHA256SignatureMethod: crypto.SHA256,
+		dsig.ECDSASHA384SignatureMethod: crypto.SHA384,
+		dsig.ECDSASHA512SignatureMethod: crypto.SHA512,
+	}
+	hash, ok := hashes[sigAlg]
+	if !ok {
+		return fmt.Errorf("err: the signature algorithm: %s of the SAML message is not supported", sigAlg)
+	}
+	hasher := hash.New()
+	hasher.Write([]byte(signedString))
+	digest := hasher.Sum(nil)
+
+	isValid := false
+	switch publicKey := certificate.PublicKey.(type) {
+	case *rsa.PublicKey:
+		isValid = strings.Contains(sigAlg, "rsa-") && rsa.VerifyPKCS1v15(publicKey, hash, digest, signature) == nil
+	case *ecdsa.PublicKey:
+		isValid = strings.Contains(sigAlg, "ecdsa-") && ecdsa.VerifyASN1(publicKey, digest, signature)
+	}
+	if !isValid {
+		return fmt.Errorf("err: the signature of the SAML message is invalid")
+	}
+	return nil
 }

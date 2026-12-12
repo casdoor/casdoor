@@ -95,10 +95,12 @@ func (c *ApiController) HandleSamlLogout() {
 		return
 	}
 
+	usePost := c.Ctx.Request.Method == http.MethodPost
+	rawQuery := c.Ctx.Request.URL.RawQuery
 	samlRequest := c.Ctx.Input.Query("SAMLRequest")
 	if samlRequest == "" {
 		// The SP answers a LogoutRequest of Casdoor
-		err = object.CheckSamlLogoutResponse(application, c.Ctx.Input.Query("SAMLResponse"))
+		err = object.CheckSamlLogoutResponse(application, c.Ctx.Input.Query("SAMLResponse"), rawQuery, usePost)
 		if err != nil {
 			c.ResponseError(err.Error())
 			return
@@ -107,7 +109,7 @@ func (c *ApiController) HandleSamlLogout() {
 		return
 	}
 
-	logoutRequest, err := object.ParseSamlLogoutRequest(application, samlRequest)
+	logoutRequest, err := object.ParseSamlLogoutRequest(application, samlRequest, rawQuery, usePost)
 	if err != nil {
 		c.ResponseError(err.Error())
 		return
@@ -130,7 +132,6 @@ func (c *ApiController) HandleSamlLogout() {
 
 	// The LogoutResponse goes back over the binding the LogoutRequest came with
 	relayState := c.Ctx.Input.Query("RelayState")
-	usePost := c.Ctx.Request.Method == http.MethodPost
 	logoutResponse, err := object.GetSamlLogoutResponse(application, logoutRequest, relayState, c.Ctx.Request.Host, usePost)
 	if err != nil {
 		c.ResponseError(err.Error())
