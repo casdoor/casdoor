@@ -326,7 +326,8 @@ export default function LoginPage({type = "login", application: applicationProp,
   const [code, setCode] = React.useState("");
   // the verification-code method asks for the address first, and for the code only once it has been sent there
   const [codeSentTo, setCodeSentTo] = React.useState("");
-  const [signinErrors, setSigninErrors] = React.useState<Record<string, string>>({});
+  // which fields failed the last submit; the message is rebuilt on render so it follows a language switch
+  const [signinErrors, setSigninErrors] = React.useState<Record<string, boolean>>({});
   const [autoSignin, setAutoSignin] = React.useState(true);
   const [loading, setLoading] = React.useState(false);
   const [mfa, setMfa] = React.useState<{props: any; values: any; authParams: any} | null>(null);
@@ -758,11 +759,13 @@ export default function LoginPage({type = "login", application: applicationProp,
     return found;
   };
 
-  const fieldError = (field: string) =>
-    signinErrors[field] ? <p className="text-xs text-destructive">{signinErrors[field]}</p> : null;
+  const fieldError = (field: string) => {
+    const message = signinErrors[field] ? validateSignin()[field] : "";
+    return message ? <p className="text-xs text-destructive">{message}</p> : null;
+  };
 
   const clearError = (field: string) =>
-    setSigninErrors((prev) => (prev[field] ? {...prev, [field]: ""} : prev));
+    setSigninErrors((prev) => (prev[field] ? {...prev, [field]: false} : prev));
 
   /** the organization is encoded in the client id or the path, so keep the query string */
   const switchLoginOrganization = (name: string) => {
@@ -979,7 +982,7 @@ export default function LoginPage({type = "login", application: applicationProp,
   const submit = (e?: React.FormEvent) => {
     e?.preventDefault();
     const found = validateSignin();
-    setSigninErrors(found);
+    setSigninErrors(Object.fromEntries(Object.keys(found).map((field) => [field, true])));
     const firstError = Object.values(found)[0];
     if (firstError) {
       Setting.showMessage("error", firstError);
