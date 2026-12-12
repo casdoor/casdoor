@@ -162,13 +162,15 @@ func MergeUser(from *User, into *User) error {
 	if into.Email == "" && from.Email != "" {
 		into.Email = from.Email
 		into.EmailVerified = from.EmailVerified
-		columns = append(columns, "email", "email_verified")
+		into.LegacyEmail = from.LegacyEmail
+		columns = append(columns, "email", "email_verified", "legacy_email")
 	}
 	if into.Phone == "" && from.Phone != "" {
 		into.Phone = from.Phone
 		into.PhoneVerified = from.PhoneVerified
+		into.LegacyPhone = from.LegacyPhone
 		into.CountryCode = from.CountryCode
-		columns = append(columns, "phone", "phone_verified", "country_code")
+		columns = append(columns, "phone", "phone_verified", "legacy_phone", "country_code")
 	}
 	if into.IsDefaultAvatar && !from.IsDefaultAvatar && from.Avatar != "" {
 		into.Avatar = from.Avatar

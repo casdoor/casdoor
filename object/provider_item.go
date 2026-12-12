@@ -41,20 +41,34 @@ const (
 	RequiredContactPhoneAndEmail = "Phone and Email"
 )
 
-func IsRequiredContactMet(requiredContact string, user *User) bool {
-	hasPhone := user.Phone != "" && user.PhoneVerified
-	hasEmail := user.Email != "" && user.EmailVerified
+// getMissingContact returns the part of the required contact the user still has to verify, "" when nothing is missing.
+// The phone and email an existing user already had count as verified, so turning the requirement on doesn't stop them
+func getMissingContact(requiredContact string, user *User) string {
+	hasPhone := user.Phone != "" && (user.PhoneVerified || user.Phone == user.LegacyPhone)
+	hasEmail := user.Email != "" && (user.EmailVerified || user.Email == user.LegacyEmail)
 	switch requiredContact {
 	case RequiredContactPhone:
-		return hasPhone
+		if !hasPhone {
+			return RequiredContactPhone
+		}
 	case RequiredContactEmail:
-		return hasEmail
+		if !hasEmail {
+			return RequiredContactEmail
+		}
 	case RequiredContactPhoneOrEmail:
-		return hasPhone || hasEmail
+		if !hasPhone && !hasEmail {
+			return RequiredContactPhoneOrEmail
+		}
 	case RequiredContactPhoneAndEmail:
-		return hasPhone && hasEmail
+		if !hasPhone && !hasEmail {
+			return RequiredContactPhoneAndEmail
+		} else if !hasPhone {
+			return RequiredContactPhone
+		} else if !hasEmail {
+			return RequiredContactEmail
+		}
 	}
-	return true
+	return ""
 }
 
 const (
@@ -79,10 +93,10 @@ func (application *Application) GetRequiredContact(providerName string, user *Us
 		return ""
 	}
 	providerItem := application.GetProviderItem(providerName)
-	if providerItem == nil || !providerItem.IsProviderVisible() || IsRequiredContactMet(providerItem.RequiredContact, user) {
+	if providerItem == nil || !providerItem.IsProviderVisible() {
 		return ""
 	}
-	return providerItem.RequiredContact
+	return getMissingContact(providerItem.RequiredContact, user)
 }
 
 func (application *Application) GetProviderItem(providerName string) *ProviderItem {

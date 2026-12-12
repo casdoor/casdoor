@@ -349,9 +349,21 @@ func (a *Ormer) createTable() {
 		panic(err)
 	}
 
+	hasLegacyContacts, err := a.isColumnMissing(new(User), "legacy_email")
+	if err != nil {
+		panic(err)
+	}
+
 	err = a.sync(new(User))
 	if err != nil {
 		panic(err)
+	}
+
+	if hasLegacyContacts {
+		err = a.keepLegacyContacts()
+		if err != nil {
+			panic(err)
+		}
 	}
 
 	err = a.sync(new(Invitation))
@@ -680,6 +692,38 @@ func getTextTypeRank(sqlType string) int {
 		return 5
 	}
 	return 0
+}
+
+// isColumnMissing reports whether the table of the bean exists but doesn't have the column yet
+func (a *Ormer) isColumnMissing(bean interface{}, column string) (bool, error) {
+	exist, err := a.Engine.IsTableExist(bean)
+	if err != nil || !exist {
+		return false, err
+	}
+
+	rows, err := a.Engine.DB().Query(fmt.Sprintf("SELECT * FROM %s WHERE 1 = 0", a.Engine.Quote(a.Engine.TableName(bean, true))))
+	if err != nil {
+		return false, err
+	}
+	columns, err := rows.Columns()
+	rows.Close()
+	if err != nil {
+		return false, err
+	}
+
+	for _, c := range columns {
+		if strings.EqualFold(c, column) {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
+// keepLegacyContacts runs once when the user table gets the legacy contact columns: the phone and email every
+// existing user has are kept there and count as verified for the contact a sign-in provider requires
+func (a *Ormer) keepLegacyContacts() error {
+	_, err := a.Engine.Exec(fmt.Sprintf("UPDATE %s SET legacy_email = email, legacy_phone = phone", a.Engine.Quote(a.Engine.TableName(new(User), true))))
+	return err
 }
 
 // the "migration" table of the schema migrator removed in 2023 is keyed by an "id" column and is no longer used,
