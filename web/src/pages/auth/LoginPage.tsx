@@ -289,10 +289,10 @@ function ForgetLink({application, label}: {application: any; label?: string}) {
   const text = label || i18next.t("login:Forgot password?");
 
   if (url?.startsWith("/")) {
-    return <Link to={url} onClick={Setting.storeSigninUrl} className={className}>{text}</Link>;
+    return <Link to={url} onClick={() => Setting.storeSigninUrl(application)} className={className}>{text}</Link>;
   }
   if (url?.startsWith("http")) {
-    return <a href={url} onClick={Setting.storeSigninUrl} className={className}>{text}</a>;
+    return <a href={url} onClick={() => Setting.storeSigninUrl(application)} className={className}>{text}</a>;
   }
   return null;
 }
@@ -922,7 +922,7 @@ export default function LoginPage({type = "login", application: applicationProp,
     if (!signupUrl?.startsWith("/")) {
       return;
     }
-    Setting.storeSigninUrl();
+    Setting.storeSigninUrl(application);
     navigate(signupUrl, {state: {verifiedAddress: {...address, code}}});
   };
 
@@ -1794,9 +1794,9 @@ export default function LoginPage({type = "login", application: applicationProp,
         <p key={key} className="login-signup-link pt-1 text-center text-sm text-muted-foreground">
           {item.label ? null : <span className="mr-1">{i18next.t("login:No account?")}</span>}
           {signupUrl.startsWith("/") ? (
-            <Link to={signupUrl} onClick={Setting.storeSigninUrl} className={signupClass}>{signupText}</Link>
+            <Link to={signupUrl} onClick={() => Setting.storeSigninUrl(application)} className={signupClass}>{signupText}</Link>
           ) : (
-            <a href={signupUrl} onClick={Setting.storeSigninUrl} className={signupClass}>{signupText}</a>
+            <a href={signupUrl} onClick={() => Setting.storeSigninUrl(application)} className={signupClass}>{signupText}</a>
           )}
         </p>
       );

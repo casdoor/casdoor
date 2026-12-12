@@ -2725,14 +2725,27 @@ export function getSignupLink(application) {
   return url + window.location.search;
 }
 
-/** The sign-in URL carries the OAuth params, so remember it before leaving for the signup or forget page. */
-export function storeSigninUrl() {
-  sessionStorage.setItem("signinUrl", getRoutePath() + window.location.search);
+function getSigninUrlApplicationKey(application) {
+  return application ? `${application.organization}/${application.name}` : "";
 }
 
-export function getStoredSigninUrl() {
+/** The sign-in URL carries the OAuth params, so remember it before leaving for the signup or forget page. */
+export function storeSigninUrl(application, signinUrl?: string) {
+  sessionStorage.setItem("signinUrl", signinUrl ?? getRoutePath() + window.location.search);
+  sessionStorage.setItem("signinUrlApplication", getSigninUrlApplicationKey(application));
+}
+
+/** A sign-in URL stored for another application is ignored, so its page links back to its own sign-in. */
+export function getStoredSigninUrl(application?) {
   const signinUrl = sessionStorage.getItem("signinUrl");
-  return signinUrl?.startsWith("/") ? signinUrl : "";
+  if (!signinUrl?.startsWith("/")) {
+    return "";
+  }
+  const storedApplication = sessionStorage.getItem("signinUrlApplication");
+  if (application && storedApplication && storedApplication !== getSigninUrlApplicationKey(application)) {
+    return "";
+  }
+  return signinUrl;
 }
 
 export function getLoginLink(application) {

@@ -100,17 +100,17 @@ export default function SignupPage({application: applicationProp}: {application?
     }
 
     const oAuthParams = Util.getOAuthGetParameters();
-    if (oAuthParams) {
-      // the OAuth params live on the signin path, remember it to get back there after the signup
-      const signinUrl = Setting.getRoutePath().replace("/signup/oauth/authorize", "/login/oauth/authorize");
-      sessionStorage.setItem("signinUrl", signinUrl + window.location.search);
-    }
     const load = oAuthParams
       ? AuthBackend.getApplicationLogin(oAuthParams)
       : ApplicationBackend.getApplication("admin", applicationName);
     load
       .then((res: any) => {
         if (res.status === "ok" && res.data) {
+          if (oAuthParams) {
+            // the OAuth params live on the signin path, remember it to get back there after the signup
+            const signinUrl = Setting.getRoutePath().replace("/signup/oauth/authorize", "/login/oauth/authorize");
+            Setting.storeSigninUrl(res.data, signinUrl + window.location.search);
+          }
           setApplication(res.data);
           setAgreed(getAgreementDefaultValue(res.data.signupItems));
           const invitationCode = searchParams.get("invitationCode") ?? "";
@@ -221,7 +221,7 @@ export default function SignupPage({application: applicationProp}: {application?
     );
   }
 
-  const signinLink = Setting.getStoredSigninUrl() || Setting.getLoginLink(application) || "/login";
+  const signinLink = Setting.getStoredSigninUrl(application) || Setting.getLoginLink(application) || "/login";
 
   // without self signup, only an invitation link opens the signup form
   if (!Setting.isSignupAllowed(application) || (application.disableSelfSignup && !values.invitationCode)) {
@@ -375,7 +375,7 @@ export default function SignupPage({application: applicationProp}: {application?
         // the new user is signed in but owes a required MFA setup or a new password first:
         // the sign-in page takes over from there and then finishes the OAuth request
         if (oAuthParams && res.data2 === "signin-pending") {
-          Setting.goToLink(Setting.getStoredSigninUrl() || Setting.getLoginLink(application));
+          Setting.goToLink(Setting.getStoredSigninUrl(application) || Setting.getLoginLink(application));
           return;
         }
         const path = getResultPath(payload, username);

@@ -185,7 +185,7 @@ export default function ForgetPage() {
           // back to where the sign-in started, so the OAuth flow can carry on to
           // the application; without a stored URL the application's own sign-in
           // page is the destination, not Casdoor's
-          const link = Setting.getStoredSigninUrl() || Setting.getLoginLink(application) || "/login";
+          const link = Setting.getStoredSigninUrl(application) || Setting.getLoginLink(application) || "/login";
           if (link.startsWith("/")) {
             navigate(link);
           } else {
@@ -215,7 +215,7 @@ export default function ForgetPage() {
         ? () => setStep("verify")
         : undefined;
 
-  const signinLink = Setting.getStoredSigninUrl() || Setting.getLoginLink(application) || "/login";
+  const signinLink = Setting.getStoredSigninUrl(application) || Setting.getLoginLink(application) || "/login";
   const backToSigninClass = "inline-flex items-center gap-1.5 font-medium text-foreground underline-offset-4 hover:underline";
 
   return (

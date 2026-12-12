@@ -33,7 +33,7 @@ export default function ResultPage() {
   }
 
   // the stored URL carries the OAuth params; without one, back to the application
-  const signinUrl = Setting.getStoredSigninUrl() ||
+  const signinUrl = Setting.getStoredSigninUrl(application) ||
     (application && authConfig.appName !== application.name
       ? Setting.getLoginLink(application)
       : (account ? "/" : "/login"));
