@@ -181,6 +181,12 @@ func GetVerificationCodeToken(application *Application, username string, country
 		if err != nil {
 			return nil, nil, err
 		}
+	} else if verifyType == VerifyTypePhone && !user.PhoneVerified {
+		user.PhoneVerified = true
+		_, err = UpdateUser(user.GetId(), user, []string{"phone_verified"}, false)
+		if err != nil {
+			return nil, nil, err
+		}
 	}
 
 	err = DisableVerificationCode(application.Organization, user, dest)
@@ -261,6 +267,7 @@ func addVerificationCodeUser(application *Application, verifyType string, dest s
 		}
 	} else {
 		user.Phone, user.CountryCode = util.ParseE164Phone(dest)
+		user.PhoneVerified = true
 		if !util.IsPhoneAllowInRegin(user.CountryCode, organization.CountryCodes) {
 			return nil, fmt.Errorf("the phone number: %s is not in the allowed regions of the organization", dest)
 		}

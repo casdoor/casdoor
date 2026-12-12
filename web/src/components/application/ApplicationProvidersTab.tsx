@@ -1,7 +1,9 @@
 
 import i18next from "i18next";
+import {HelpCircle} from "lucide-react";
 import {Input} from "@/components/ui/input";
 import {Switch} from "@/components/ui/switch";
+import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import {MultiSelect} from "@/components/common/MultiSelect";
 import {SelectField} from "@/components/common/SelectField";
 import type {SearchableOption} from "@/components/common/SearchableSelect";
@@ -17,6 +19,7 @@ import {
   PROVIDER_CAPTCHA_RULES,
   PROVIDER_CODE_RULES,
   PROVIDER_GOOGLE_RULES,
+  PROVIDER_REQUIRED_CONTACTS,
 } from "@/lib/enum-labels";
 import * as Setting from "@/lib/setting";
 
@@ -272,6 +275,30 @@ export function ApplicationProvidersTab({
                     value={row.bindingRule ?? (resolveProvider(row)?.type === "DingTalk" ? ["Email", "Phone", "Name"] : ["Email", "Phone"])}
                     onChange={(v) => patch({bindingRule: v})}
                     options={enumOptions(PROVIDER_BINDING_RULES)}
+                  />
+                ) : null,
+            },
+            {
+              key: "requiredContact",
+              title: (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex items-center gap-1">
+                      {i18next.t("provider:Required contact")}
+                      <HelpCircle className="size-3.5 text-muted-foreground" />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">{i18next.t("provider:Required contact - Tooltip")}</TooltipContent>
+                </Tooltip>
+              ),
+              width: 170,
+              // the application gets a code from a sign-in through this provider only once the contact is verified
+              render: (row: any, _i, patch) =>
+                LINKABLE_PROVIDER_CATEGORIES.includes(resolveProvider(row)?.category) ? (
+                  <SelectField
+                    value={row.requiredContact || "None"}
+                    onChange={(v) => patch({requiredContact: v === "None" ? "" : v})}
+                    options={enumSelectOptions(PROVIDER_REQUIRED_CONTACTS)}
                   />
                 ) : null,
             },

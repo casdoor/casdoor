@@ -14,6 +14,8 @@
 
 package object
 
+import "strings"
+
 type ProviderItem struct {
 	Owner string `json:"owner"`
 	Name  string `json:"name"`
@@ -27,7 +29,60 @@ type ProviderItem struct {
 	SignupGroup  string    `json:"signupGroup"`
 	Rule         string    `json:"rule"`
 	SkipMfa      bool      `json:"skipMfa"`
-	Provider     *Provider `json:"provider"`
+	// the verified contact that a sign-in through this provider needs before the application gets a code or token
+	RequiredContact string    `json:"requiredContact"`
+	Provider        *Provider `json:"provider"`
+}
+
+const (
+	RequiredContactPhone         = "Phone"
+	RequiredContactEmail         = "Email"
+	RequiredContactPhoneOrEmail  = "Phone or Email"
+	RequiredContactPhoneAndEmail = "Phone and Email"
+)
+
+func IsRequiredContactMet(requiredContact string, user *User) bool {
+	hasPhone := user.Phone != "" && user.PhoneVerified
+	hasEmail := user.Email != "" && user.EmailVerified
+	switch requiredContact {
+	case RequiredContactPhone:
+		return hasPhone
+	case RequiredContactEmail:
+		return hasEmail
+	case RequiredContactPhoneOrEmail:
+		return hasPhone || hasEmail
+	case RequiredContactPhoneAndEmail:
+		return hasPhone && hasEmail
+	}
+	return true
+}
+
+const (
+	// SessionSigninProvider is "<user id>|<provider name>" of the third-party provider the session was signed in with
+	SessionSigninProvider = "signinProvider"
+	// SessionContactPending is the id of the user who still has to verify the contact a sign-in requires
+	SessionContactPending = "contactPending"
+)
+
+func GetSessionSigninProvider(value interface{}, userId string) string {
+	s, _ := value.(string)
+	sessionUserId, providerName, ok := strings.Cut(s, "|")
+	if !ok || sessionUserId != userId {
+		return ""
+	}
+	return providerName
+}
+
+// GetRequiredContact returns the contact that signing in to the application through the provider still needs
+func (application *Application) GetRequiredContact(providerName string, user *User) string {
+	if providerName == "" || user == nil {
+		return ""
+	}
+	providerItem := application.GetProviderItem(providerName)
+	if providerItem == nil || !providerItem.IsProviderVisible() || IsRequiredContactMet(providerItem.RequiredContact, user) {
+		return ""
+	}
+	return providerItem.RequiredContact
 }
 
 func (application *Application) GetProviderItem(providerName string) *ProviderItem {

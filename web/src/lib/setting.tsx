@@ -1232,6 +1232,35 @@ export const MfaRuleOptional = "Optional";
 
 export const RequiredUpdatePassword = "RequiredUpdatePassword";
 
+/** the provider of the sign-in requires a verified phone or email before the application gets a code */
+export const RequiredContact = "RequiredContact";
+
+export function goToContactPrompt(applicationName: string | undefined, requiredContact: string) {
+  // the prompt page signs in again from here once the contact is verified
+  const signinUrl = localStorage.getItem("signinUrl");
+  if (signinUrl) {
+    sessionStorage.setItem("signinUrl", signinUrl);
+  }
+  const query = `?contact=${encodeURIComponent(requiredContact ?? "")}`;
+  goToLink(applicationName ? `/prompt/${encodeURIComponent(applicationName)}${query}` : `/prompt${query}`);
+}
+
+/** whether the phone or email that requiredContact names is verified, an email or phone a code is about to verify counts too */
+export function isRequiredContactMet(requiredContact: string, hasPhone: boolean, hasEmail: boolean) {
+  switch (requiredContact) {
+  case "Phone":
+    return hasPhone;
+  case "Email":
+    return hasEmail;
+  case "Phone or Email":
+    return hasPhone || hasEmail;
+  case "Phone and Email":
+    return hasPhone && hasEmail;
+  default:
+    return true;
+  }
+}
+
 export function goToUpdatePassword(applicationName?: string) {
   // remember where the login was started from, to go back after the password is updated
   const signinUrl = localStorage.getItem("signinUrl");

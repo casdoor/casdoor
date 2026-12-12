@@ -663,26 +663,30 @@ func (c *ApiController) ResetEmailOrPhone() {
 
 		dest, countryCode = normalizedPhone, normalizedCountryCode
 
-		if object.HasUserByPhoneAndCountryCode(user.Owner, dest, countryCode) {
-			c.ResponseError(c.T("check:Phone already exists"))
-			return
-		}
+		// the code only verifies the phone the account already has, nothing is changed
+		isOwnPhone := dest == user.Phone && countryCode == user.CountryCode
+		if !isOwnPhone {
+			if object.HasUserByPhoneAndCountryCode(user.Owner, dest, countryCode) {
+				c.ResponseError(c.T("check:Phone already exists"))
+				return
+			}
 
-		phoneItem := object.GetAccountItemByName("Phone", organization)
-		if phoneItem == nil {
-			c.ResponseError(c.T("verification:Unable to get the phone modify rule."))
-			return
-		}
+			phoneItem := object.GetAccountItemByName("Phone", organization)
+			if phoneItem == nil {
+				c.ResponseError(c.T("verification:Unable to get the phone modify rule."))
+				return
+			}
 
-		if pass, errMsg := object.CheckAccountItemModifyRule(phoneItem, user.IsAdminUser(), c.GetAcceptLanguage()); !pass {
-			c.ResponseError(errMsg)
-			return
+			if pass, errMsg := object.CheckAccountItemModifyRule(phoneItem, user.IsAdminUser(), c.GetAcceptLanguage()); !pass {
+				c.ResponseError(errMsg)
+				return
+			}
 		}
 		if checkDest, ok = util.GetE164Number(dest, countryCode); !ok {
 			c.ResponseError(fmt.Sprintf(c.T("verification:Phone number is invalid in your region %s"), countryCode))
 			return
 		}
-	} else if destType == object.VerifyTypeEmail {
+	} else if destType == object.VerifyTypeEmail && dest != user.Email {
 		if object.HasUserByField(user.Owner, "email", dest) {
 			c.ResponseError(c.T("check:Email already exists"))
 			return
@@ -719,8 +723,9 @@ func (c *ApiController) ResetEmailOrPhone() {
 		_, err = object.UpdateUser(id, user, columns, false)
 	case object.VerifyTypePhone:
 		user.Phone = dest
+		user.PhoneVerified = true
 		user.CountryCode = countryCode
-		_, err = object.UpdateUser(user.GetId(), user, []string{"phone", "country_code"}, false)
+		_, err = object.UpdateUser(user.GetId(), user, []string{"phone", "phone_verified", "country_code"}, false)
 	default:
 		c.ResponseError(c.T("verification:Unknown type"))
 		return

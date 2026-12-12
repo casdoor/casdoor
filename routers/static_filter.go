@@ -205,6 +205,14 @@ func isFastAutoSigninAllowed(ctx *context.Context, user *object.User, applicatio
 		return false, nil
 	}
 
+	// the sign-in page asks for the contact that the provider of this session's sign-in requires
+	if pendingUserId, _ := ctx.Input.Session(object.SessionContactPending).(string); pendingUserId == user.GetId() {
+		return false, nil
+	}
+	if application.GetRequiredContact(object.GetSessionSigninProvider(ctx.Input.Session(object.SessionSigninProvider), user.GetId()), user) != "" {
+		return false, nil
+	}
+
 	isRestricted, err := isRestrictedClientSession(ctx)
 	if err != nil || isRestricted {
 		return false, err

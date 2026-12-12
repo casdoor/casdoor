@@ -49,6 +49,9 @@ const UserEnforcerId = "built-in/user-enforcer-built-in"
 
 const RequiredUpdatePassword = "RequiredUpdatePassword"
 
+// RequiredContact asks the user to verify the phone or email that the provider of the sign-in requires
+const RequiredContact = "RequiredContact"
+
 var userEnforcer *UserGroupEnforcer
 
 func InitUserManager() {
@@ -82,6 +85,7 @@ type User struct {
 	Email                string     `xorm:"varchar(100) index" json:"email"`
 	EmailVerified        bool       `json:"emailVerified"`
 	Phone                string     `xorm:"varchar(100) index" json:"phone"`
+	PhoneVerified        bool       `json:"phoneVerified"`
 	CountryCode          string     `xorm:"varchar(6)" json:"countryCode"`
 	Region               string     `xorm:"varchar(100)" json:"region"`
 	Location             string     `xorm:"varchar(100)" json:"location"`
@@ -953,7 +957,7 @@ func GetDefaultUserUpdateColumns(isAdmin bool) []string {
 	columns := append([]string{}, userSelfColumns...)
 	if isAdmin {
 		columns = append(columns, "name", "id", "email", "phone", "country_code", "type", "balance", "balance_credit", "balance_currency", "mfa_items", "register_type", "register_source",
-			"is_admin", "is_forbidden", "is_deleted", "uid_number", "email_verified", "is_verified")
+			"is_admin", "is_forbidden", "is_deleted", "uid_number", "email_verified", "phone_verified", "is_verified")
 		columns = append(columns, userProviderColumns...)
 	}
 	return columns

@@ -615,6 +615,7 @@ export default function LoginPage({type = "login", application: applicationProp,
 
   const interactiveResultHandlers = new Map<string, (res: any, values: any, authParams: any) => void>([
     [Setting.RequiredUpdatePassword, () => Setting.goToUpdatePassword(application?.name)],
+    [Setting.RequiredContact, (res: any) => Setting.goToContactPrompt(application?.name, res.data2)],
     [RequiredMfa, () => {
       // The reloaded account would trigger the auto sign-in, whose RequiredMfa can
       // arrive after the wizard has opened and park the wizard itself as the target.

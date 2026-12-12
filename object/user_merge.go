@@ -166,8 +166,9 @@ func MergeUser(from *User, into *User) error {
 	}
 	if into.Phone == "" && from.Phone != "" {
 		into.Phone = from.Phone
+		into.PhoneVerified = from.PhoneVerified
 		into.CountryCode = from.CountryCode
-		columns = append(columns, "phone", "country_code")
+		columns = append(columns, "phone", "phone_verified", "country_code")
 	}
 	if into.IsDefaultAvatar && !from.IsDefaultAvatar && from.Avatar != "" {
 		into.Avatar = from.Avatar

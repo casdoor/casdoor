@@ -258,11 +258,21 @@ func (c *ApiController) HandleLoggedIn(application *object.Application, user *ob
 		}
 	}
 
+	requiredContact := c.getRequiredContact(application, user)
+	if requiredContact == "" {
+		c.DelSession(object.SessionContactPending)
+	}
+
 	if user.NeedUpdatePassword {
 		// no credential may be issued here, otherwise the requirement could be bypassed
 		// by reading the credential from the response of this API directly
 		c.SetSessionUsername(userId)
 		resp = &Response{Status: "ok", Msg: "", Data: object.RequiredUpdatePassword, Data3: true}
+	} else if requiredContact != "" {
+		// the provider of this sign-in requires a verified contact first, the session can only be used to verify it
+		c.SetSessionUsername(userId)
+		c.SetSession(object.SessionContactPending, userId)
+		resp = &Response{Status: "ok", Msg: "", Data: object.RequiredContact, Data2: requiredContact, Data3: true}
 	} else if form.Type == ResponseTypeLogin {
 		c.SetSessionUsername(userId)
 		util.LogInfo(c.Ctx, "API: [%s] signed in", userId)
@@ -1094,6 +1104,14 @@ func (c *ApiController) Login() {
 			mfaSigninMethod = "Verification code"
 			if verificationCodeType == object.VerifyTypePhone {
 				verificationType = "sms"
+				if !user.PhoneVerified {
+					user.PhoneVerified = true
+					_, err = object.UpdateUser(user.GetId(), user, []string{"phone_verified"}, false)
+					if err != nil {
+						c.ResponseError(err.Error(), nil)
+						return
+					}
+				}
 			} else {
 				verificationType = "email"
 				if !user.EmailVerified {
@@ -1248,6 +1266,8 @@ func (c *ApiController) Login() {
 				return
 			}
 
+			// not a third-party sign-in, so no provider's contact requirement applies to this session
+			c.setSigninProvider(user, "")
 			if checkMfaEnableForSignin(c, user, organization, verificationType, application.IsMfaSkippedForSigninMethod(mfaSigninMethod)) {
 				return
 			}
@@ -1449,6 +1469,7 @@ func (c *ApiController) Login() {
 					return
 				}
 
+				c.setSigninProvider(user, provider.Name)
 				if checkMfaEnableForSignin(c, user, organization, verificationType, application.IsMfaSkippedForProvider(provider.Name)) {
 					return
 				}
@@ -1572,6 +1593,7 @@ func (c *ApiController) Login() {
 						Email:             userInfo.Email,
 						EmailVerified:     userInfo.EmailVerified,
 						Phone:             userInfo.Phone,
+						PhoneVerified:     userInfo.Phone != "" && userInfo.PhoneVerified,
 						CountryCode:       userInfo.CountryCode,
 						Region:            userInfo.CountryCode,
 						Language:          authForm.Language,
@@ -1652,6 +1674,7 @@ func (c *ApiController) Login() {
 					return
 				}
 
+				c.setSigninProvider(user, provider.Name)
 				if checkMfaEnableForSignin(c, user, organization, verificationType, application.IsMfaSkippedForProvider(provider.Name)) {
 					return
 				}

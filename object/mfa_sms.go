@@ -61,7 +61,8 @@ func (mfa *SmsMfa) Enable(user *User) error {
 
 	if mfa.MfaType == SmsType {
 		user.MfaPhoneEnabled = true
-		columns = append(columns, "mfa_phone_enabled", "phone", "country_code")
+		user.PhoneVerified = true
+		columns = append(columns, "mfa_phone_enabled", "phone", "phone_verified", "country_code")
 	} else if mfa.MfaType == EmailType {
 		user.MfaEmailEnabled = true
 		user.EmailVerified = true

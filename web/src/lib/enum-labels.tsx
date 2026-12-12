@@ -148,6 +148,14 @@ export const PROVIDER_CODE_RULES: EnumMap = {
 };
 
 /** which of the user's identifiers an external account may bind to */
+export const PROVIDER_REQUIRED_CONTACTS: EnumMap = {
+  "None": {i18nKey: "general:None"},
+  "Phone": {i18nKey: "general:Phone"},
+  "Email": {i18nKey: "general:Email"},
+  "Phone or Email": {i18nKey: "general:Phone or Email"},
+  "Phone and Email": {i18nKey: "general:Phone and Email"},
+};
+
 export const PROVIDER_BINDING_RULES: EnumMap = {
   "Email": {i18nKey: "general:Email"},
   "Name": {i18nKey: "general:Name"},

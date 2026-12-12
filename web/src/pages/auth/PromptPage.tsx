@@ -24,6 +24,13 @@ import * as Setting from "@/lib/setting";
  * accounts it wants bound plus the profile fields it still needs — then continues
  * the OAuth redirect it was interrupted from.
  */
+const RequiredContactMessages: Record<string, string> = {
+  "Phone": "application:Verify your phone number to continue",
+  "Email": "application:Verify your email to continue",
+  "Phone or Email": "application:Verify your phone number or email to continue",
+  "Phone and Email": "application:Verify your phone number and email to continue",
+};
+
 export default function PromptPage({application: applicationProp}: {application?: any} = {}) {
   const params = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -39,6 +46,8 @@ export default function PromptPage({application: applicationProp}: {application?
   const [saving, setSaving] = React.useState(false);
   // the new phone or email belongs to another account, which this one is merged into once it is verified
   const [mergeType, setMergeType] = React.useState("");
+  // the provider of the sign-in requires a verified phone or email before the application gets a code
+  const requiredContact = searchParams.get("contact") ?? "";
 
   React.useEffect(() => {
     // the application editor's preview hands its own object over
@@ -73,6 +82,18 @@ export default function PromptPage({application: applicationProp}: {application?
   const phoneChanged = (user?.phone ?? "") !== (savedUser?.phone ?? "");
   const defaultCountryCode = application?.organizationObj?.countryCodes?.[0] ?? "";
   const phoneCountryCode = user?.countryCode || defaultCountryCode;
+  const contactNeedsPhone = requiredContact.includes("Phone");
+  const contactNeedsEmail = requiredContact.includes("Email");
+  const phoneVerified = !phoneChanged && !!savedUser?.phone && !!savedUser?.phoneVerified;
+  const emailVerified = !emailChanged && !!savedUser?.email && !!savedUser?.emailVerified;
+  // an unverified phone or email the sign-in requires is confirmed with a code even when it is unchanged
+  const phoneNeedsCode = phoneChanged || (contactNeedsPhone && !phoneVerified && (user?.phone ?? "") !== "");
+  const emailNeedsCode = emailChanged || (contactNeedsEmail && !emailVerified && (user?.email ?? "") !== "");
+  const contactAnswered = Setting.isRequiredContactMet(
+    requiredContact,
+    phoneVerified || (phoneNeedsCode && phoneCode !== "" && Setting.isValidPhone(user?.phone ?? "", phoneCountryCode)),
+    emailVerified || (emailNeedsCode && emailCode !== "" && Setting.isValidEmail(user?.email ?? "")),
+  );
 
   React.useEffect(() => {
     setMergeType("");
@@ -95,6 +116,17 @@ export default function PromptPage({application: applicationProp}: {application?
       clearTimeout(timer);
     };
   }, [phoneChanged, emailChanged, user?.phone, user?.email, phoneCountryCode]);
+
+  // the session could not get a code before the contact was verified, the sign-in page gets it now
+  const resumeSignin = () => {
+    const signinUrl = sessionStorage.getItem("signinUrl");
+    sessionStorage.removeItem("signinUrl");
+    if (signinUrl) {
+      Setting.goToLink(`${signinUrl}${signinUrl.includes("?") ? "&" : "?"}silentSignin=1`);
+      return;
+    }
+    finishAndJump();
+  };
 
   const finishAndJump = (newCode = "") => {
     const redirectUri = searchParams.get("redirectUri");
@@ -122,7 +154,7 @@ export default function PromptPage({application: applicationProp}: {application?
   }
 
   // Nothing is prompted, so the visitor should never have landed here.
-  if (application && !Setting.hasPromptPage(application)) {
+  if (application && !Setting.hasPromptPage(application) && requiredContact === "") {
     return (
       <AuthLayout preview={!!applicationProp} application={application}>
         <div className="space-y-4">
@@ -156,6 +188,10 @@ export default function PromptPage({application: applicationProp}: {application?
       return;
     }
     Setting.showMessage("success", i18next.t("user:Accounts merged successfully"));
+    if (requiredContact !== "") {
+      resumeSignin();
+      return;
+    }
 
     const [owner, name] = String(mergeRes.data2).split("/");
     const userRes: any = await UserBackend.getUser(owner, name);
@@ -187,11 +223,12 @@ export default function PromptPage({application: applicationProp}: {application?
         Setting.showMessage("error", res.msg);
         return;
       }
-      for (const [changed, dest, destType, code] of [
-        [emailChanged, user.email, "email", emailCode],
-        [phoneChanged, user.phone, "phone", phoneCode],
+      for (const [needsCode, dest, destType, code] of [
+        [emailNeedsCode, user.email, "email", emailCode],
+        [phoneNeedsCode, user.phone, "phone", phoneCode],
       ]) {
-        if (!changed || destType === mergeType) {
+        // with "Phone or Email" the other one may be left unverified
+        if (!needsCode || code === "" || destType === mergeType) {
           continue;
         }
         const resetRes: any = await UserBackend.resetEmailOrPhone(dest, destType, code, phoneCountryCode);
@@ -205,6 +242,10 @@ export default function PromptPage({application: applicationProp}: {application?
         return;
       }
       Setting.showMessage("success", i18next.t("general:Successfully saved"));
+      if (requiredContact !== "") {
+        resumeSignin();
+        return;
+      }
       reload();
       finishAndJump();
     } catch (error) {
@@ -213,6 +254,76 @@ export default function PromptPage({application: applicationProp}: {application?
       setSaving(false);
     }
   };
+
+  const renderEmailField = (item: any) => (
+    <div key="Email" className="space-y-2">
+      <Label htmlFor="email">{item?.label || i18next.t("general:Email")}</Label>
+      <Input
+        id="email"
+        type="email"
+        autoComplete="email"
+        placeholder={item?.placeholder}
+        value={user?.email ?? ""}
+        onChange={(e) => update({email: e.target.value})}
+      />
+      {emailNeedsCode ? (
+        <SendCodeInput
+          value={emailCode}
+          onChange={setEmailCode}
+          method="reset"
+          destType="email"
+          dest={user?.email ?? ""}
+          disabled={!Setting.isValidEmail(user?.email ?? "")}
+          application={application}
+          applicationId={Setting.getApplicationName(application)}
+        />
+      ) : null}
+      {mergeType === "email" ? (
+        <p className="text-sm text-muted-foreground">{i18next.t("user:It already belongs to another account. Once it is verified, you continue with that account, and the account you are signed in with is merged into it and deleted.")}</p>
+      ) : null}
+    </div>
+  );
+
+  const renderPhoneField = (item: any) => (
+    <div key="Phone" className="space-y-2">
+      <Label htmlFor="phone">{item?.label || i18next.t("general:Phone")}</Label>
+      <div className="flex gap-2">
+        <div className="w-28 max-w-[50%] shrink-0">
+          <CountryCodeSelect
+            className="px-2"
+            value={phoneCountryCode}
+            onChange={(value) => update({countryCode: value})}
+            countryCodes={application?.organizationObj?.countryCodes}
+          />
+        </div>
+        <Input
+          id="phone"
+          className="min-w-0 flex-1"
+          autoComplete="tel"
+          placeholder={item?.placeholder}
+          value={user?.phone ?? ""}
+          // an account a provider created has no calling code yet
+          onChange={(e) => update({phone: e.target.value, countryCode: phoneCountryCode})}
+        />
+      </div>
+      {phoneNeedsCode ? (
+        <SendCodeInput
+          value={phoneCode}
+          onChange={setPhoneCode}
+          method="reset"
+          destType="phone"
+          dest={user?.phone ?? ""}
+          countryCode={phoneCountryCode}
+          disabled={!Setting.isValidPhone(user?.phone ?? "", phoneCountryCode)}
+          application={application}
+          applicationId={Setting.getApplicationName(application)}
+        />
+      ) : null}
+      {mergeType === "phone" ? (
+        <p className="text-sm text-muted-foreground">{i18next.t("user:It already belongs to another account. Once it is verified, you continue with that account, and the account you are signed in with is merged into it and deleted.")}</p>
+      ) : null}
+    </div>
+  );
 
   const promptedItems = (application?.signupItems ?? []).filter((item: any) => Setting.isSignupItemPrompted(item));
   const hasPromptedProviders = (application?.providers ?? []).some((item: any) => Setting.isProviderPrompted(item));
@@ -223,7 +334,7 @@ export default function PromptPage({application: applicationProp}: {application?
   return (
     <AuthLayout preview={!!applicationProp} application={application}>
       <div className="space-y-5">
-        {hasPromptedFields ? (
+        {hasPromptedFields || requiredContact !== "" ? (
           <div className="space-y-1 text-center">
             <h1 className="text-lg font-semibold">{i18next.t("application:Complete your account")}</h1>
             <p className="text-sm text-muted-foreground">{i18next.t("application:Fill in the information below to continue")}</p>
@@ -231,6 +342,12 @@ export default function PromptPage({application: applicationProp}: {application?
         ) : (
           <h1 className="text-center text-lg font-semibold">{i18next.t("application:Binding providers")}</h1>
         )}
+
+        {RequiredContactMessages[requiredContact] ? (
+          <Alert>
+            <AlertDescription>{i18next.t(RequiredContactMessages[requiredContact])}</AlertDescription>
+          </Alert>
+        ) : null}
 
         {hasPromptedProviders && user ? (
           <ThirdPartyLogins
@@ -299,84 +416,21 @@ export default function PromptPage({application: applicationProp}: {application?
             );
           }
           if (item.name === "Email") {
-            return (
-              <div key={item.name} className="space-y-2">
-                <Label htmlFor="email">{item.label || i18next.t("general:Email")}</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder={item.placeholder}
-                  value={user?.email ?? ""}
-                  onChange={(e) => update({email: e.target.value})}
-                />
-                {emailChanged ? (
-                  <SendCodeInput
-                    value={emailCode}
-                    onChange={setEmailCode}
-                    method="reset"
-                    destType="email"
-                    dest={user?.email ?? ""}
-                    disabled={!Setting.isValidEmail(user?.email ?? "")}
-                    application={application}
-                    applicationId={Setting.getApplicationName(application)}
-                  />
-                ) : null}
-                {mergeType === "email" ? (
-                  <p className="text-sm text-muted-foreground">{i18next.t("user:It already belongs to another account. Once it is verified, you continue with that account, and the account you are signed in with is merged into it and deleted.")}</p>
-                ) : null}
-              </div>
-            );
+            return renderEmailField(item);
           }
           if (item.name === "Phone") {
-            return (
-              <div key={item.name} className="space-y-2">
-                <Label htmlFor="phone">{item.label || i18next.t("general:Phone")}</Label>
-                <div className="flex gap-2">
-                  <div className="w-28 max-w-[50%] shrink-0">
-                    <CountryCodeSelect
-                      className="px-2"
-                      value={phoneCountryCode}
-                      onChange={(value) => update({countryCode: value})}
-                      countryCodes={application?.organizationObj?.countryCodes}
-                    />
-                  </div>
-                  <Input
-                    id="phone"
-                    className="min-w-0 flex-1"
-                    autoComplete="tel"
-                    placeholder={item.placeholder}
-                    value={user?.phone ?? ""}
-                    // an account a provider created has no calling code yet
-                    onChange={(e) => update({phone: e.target.value, countryCode: phoneCountryCode})}
-                  />
-                </div>
-                {phoneChanged ? (
-                  <SendCodeInput
-                    value={phoneCode}
-                    onChange={setPhoneCode}
-                    method="reset"
-                    destType="phone"
-                    dest={user?.phone ?? ""}
-                    countryCode={phoneCountryCode}
-                    disabled={!Setting.isValidPhone(user?.phone ?? "", phoneCountryCode)}
-                    application={application}
-                    applicationId={Setting.getApplicationName(application)}
-                  />
-                ) : null}
-                {mergeType === "phone" ? (
-                  <p className="text-sm text-muted-foreground">{i18next.t("user:It already belongs to another account. Once it is verified, you continue with that account, and the account you are signed in with is merged into it and deleted.")}</p>
-                ) : null}
-              </div>
-            );
+            return renderPhoneField(item);
           }
           return null;
         })}
 
+        {contactNeedsPhone && !promptedItems.some((item: any) => item.name === "Phone") ? renderPhoneField(undefined) : null}
+        {contactNeedsEmail && !promptedItems.some((item: any) => item.name === "Email") ? renderEmailField(undefined) : null}
+
         <Button
           className="w-full"
           loading={saving}
-          disabled={saving || !Setting.isPromptAnswered(user, application) || (emailChanged && emailCode === "") || (phoneChanged && phoneCode === "")}
+          disabled={saving || !Setting.isPromptAnswered(user, application) || !contactAnswered || (emailChanged && emailCode === "") || (phoneChanged && phoneCode === "")}
           onClick={submit}
         >
           {mergeType !== "" ? i18next.t("user:Merge accounts and continue") : i18next.t("code:Submit and complete")}

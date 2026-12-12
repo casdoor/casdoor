@@ -185,6 +185,9 @@ func (c *ApiController) MergeUser() {
 			if err == nil {
 				err = object.DisableVerificationCode(user.Owner, user, checkDest)
 			}
+			if err == nil {
+				err = markContactVerified(other, destType)
+			}
 		}
 	}
 	if err != nil {
@@ -216,6 +219,10 @@ func (c *ApiController) MergeUser() {
 		}
 	}
 
+	// deleting the merged account deletes its session too, so the requirement of the sign-in is read first
+	signinProviderName := c.getSigninProviderName(from)
+	contactPending := c.isContactPending()
+
 	err = object.MergeUser(from, into)
 	if err != nil {
 		c.ResponseError(err.Error())
@@ -230,6 +237,12 @@ func (c *ApiController) MergeUser() {
 
 	c.renewSessionIdForUser(into.GetId())
 	c.SetSessionUsername(into.GetId())
+	if signinProviderName != "" {
+		c.setSigninProvider(into, signinProviderName)
+	}
+	if contactPending {
+		c.SetSession(object.SessionContactPending, into.GetId())
+	}
 	sessionId := c.Ctx.Input.CruSession.SessionID(context.Background())
 
 	applicationName := "app-built-in"
@@ -255,6 +268,11 @@ func (c *ApiController) MergeUser() {
 	}
 
 	newCode := ""
+	if codeRequest != nil && c.getRequiredContact(codeRequest.Application, into) != "" {
+		// the kept account still lacks the contact of the sign-in, the sign-in page resumes it
+		c.SetSession(object.SessionContactPending, into.GetId())
+		codeRequest = nil
+	}
 	if codeRequest != nil {
 		code, err := object.GetOAuthCode(into.GetId(), codeRequest.Application.ClientId, codeRequest.Provider, codeRequest.SigninMethod, "code", c.Ctx.Request.Form.Get("redirectUri"), codeRequest.Scope, c.Ctx.Request.Form.Get("state"), codeRequest.Nonce, codeRequest.Challenge, codeRequest.Resource, sessionId, time.Now().Unix(), c.Ctx.Request.Host, c.GetAcceptLanguage())
 		if err != nil {
@@ -269,4 +287,25 @@ func (c *ApiController) MergeUser() {
 	}
 
 	c.ResponseOk(newCode, into.GetId())
+}
+
+// markContactVerified records that the verification code just proved the email or phone of the account
+func markContactVerified(user *object.User, destType string) error {
+	switch destType {
+	case object.VerifyTypeEmail:
+		if user.EmailVerified {
+			return nil
+		}
+		user.EmailVerified = true
+		_, err := object.UpdateUser(user.GetId(), user, []string{"email_verified"}, false)
+		return err
+	case object.VerifyTypePhone:
+		if user.PhoneVerified {
+			return nil
+		}
+		user.PhoneVerified = true
+		_, err := object.UpdateUser(user.GetId(), user, []string{"phone_verified"}, false)
+		return err
+	}
+	return nil
 }

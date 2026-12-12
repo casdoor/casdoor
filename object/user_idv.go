@@ -191,7 +191,7 @@ func InstallIdvProvider(application *Application, user *User, host string, lang 
 		items = append(items, &ProviderItem{
 			Owner: item.Owner, Name: item.Name, CanSignUp: item.CanSignUp, CanSignIn: item.CanSignIn, CanUnlink: item.CanUnlink,
 			BindingRule: item.BindingRule, CountryCodes: item.CountryCodes, Prompted: item.Prompted, SignupGroup: item.SignupGroup,
-			Rule: item.Rule, SkipMfa: item.SkipMfa,
+			Rule: item.Rule, SkipMfa: item.SkipMfa, RequiredContact: item.RequiredContact,
 		})
 	}
 	items = append(items, &ProviderItem{Name: provider.Name, CanUnlink: true})

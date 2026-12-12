@@ -431,6 +431,7 @@ func SetUserOAuthProperties(organization *Organization, user *User, providerType
 		setUserProperty(user, propertyName, userInfo.Email)
 		if user.Email == "" {
 			user.Email = userInfo.Email
+			user.EmailVerified = userInfo.EmailVerified
 		}
 	}
 	if userInfo.Phone != "" && user.Phone == "" {
@@ -445,6 +446,7 @@ func SetUserOAuthProperties(organization *Organization, user *User, providerType
 			}
 			if existingUser == nil || existingUser.GetId() == user.GetId() {
 				user.Phone = userInfo.Phone
+				user.PhoneVerified = userInfo.PhoneVerified
 				user.CountryCode = countryCode
 			}
 		}

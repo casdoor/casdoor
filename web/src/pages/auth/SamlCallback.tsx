@@ -111,6 +111,8 @@ export default function SamlCallback() {
     const checkMfa = (res: any, onDone: (res: any) => void) => {
       if (res.data === Setting.RequiredUpdatePassword) {
         Setting.goToUpdatePassword(applicationName || undefined);
+      } else if (res.data === Setting.RequiredContact) {
+        Setting.goToContactPrompt(applicationName || undefined, res.data2);
       } else if (res.data === "RequiredMfa") {
         localStorage.setItem("mfaRedirectUrl", Setting.getOriginUrl());
         Setting.goToLink(Setting.getOriginUrl());
