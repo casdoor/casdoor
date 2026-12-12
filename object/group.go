@@ -50,6 +50,8 @@ type Group struct {
 	// GidNumber is the POSIX gid published by the built-in LDAP server, 0 when unassigned.
 	GidNumber  int               `xorm:"index" json:"gidNumber"`
 	Properties map[string]string `xorm:"mediumtext" json:"properties"`
+
+	RadiusReplyAttributes []*RadiusReplyAttribute `xorm:"mediumtext" json:"radiusReplyAttributes"`
 }
 
 type GroupNode struct{}
@@ -205,6 +207,11 @@ func UpdateGroup(id string, group *Group, isGlobalAdmin bool, lang string) (bool
 		return false, err
 	}
 
+	err = checkRadiusReplyAttributes(group.RadiusReplyAttributes)
+	if err != nil {
+		return false, err
+	}
+
 	if name != group.Name {
 		err = checkGroupExists(group)
 		if err != nil {
@@ -227,6 +234,11 @@ func UpdateGroup(id string, group *Group, isGlobalAdmin bool, lang string) (bool
 
 func AddGroup(group *Group) (bool, error) {
 	err := checkGroupName(group.Name)
+	if err != nil {
+		return false, err
+	}
+
+	err = checkRadiusReplyAttributes(group.RadiusReplyAttributes)
 	if err != nil {
 		return false, err
 	}

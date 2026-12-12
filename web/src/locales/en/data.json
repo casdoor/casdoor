@@ -1378,7 +1378,10 @@
     "Parent group": "Parent group",
     "Parent group - Tooltip": "Parent group of this group",
     "Physical": "Physical",
+    "RADIUS reply attributes": "RADIUS reply attributes",
+    "RADIUS reply attributes - Tooltip": "Attributes the built-in RADIUS server adds to the Access-Accept of this group's members, e.g. vendor 2636 type 1 (Juniper-Local-User-Name) with the name of a Junos local user template. Vendor ID 0 means a standard attribute. Users in several groups get the attributes of all of them, in the order of their groups",
     "Show all": "Show all",
+    "Vendor ID": "Vendor ID",
     "Virtual": "Virtual",
     "You need to delete all subgroups first. You can view the subgroups in the left group tree of the [Organizations] -> [Groups] page": "You need to delete all subgroups first. You can view the subgroups in the left group tree of the [Organizations] -> [Groups] page"
   },
