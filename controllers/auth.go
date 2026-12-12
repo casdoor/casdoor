@@ -144,9 +144,47 @@ func (c *ApiController) getSessionAuthTime() int64 {
 // time kept in the session for a quick sign-in with the session
 func (c *ApiController) getAuthTime() int64 {
 	if c.Ctx.Input.Param("sessionSignin") != "true" {
-		return time.Now().Unix()
+		now := time.Now().Unix()
+		// a sign-in through an identity provider that reused its own session is not fresher than that session
+		upstreamAuthTime, err := strconv.ParseInt(c.Ctx.Input.Param("upstreamAuthTime"), 10, 64)
+		if err == nil && upstreamAuthTime > 0 && upstreamAuthTime < now {
+			return upstreamAuthTime
+		}
+		return now
 	}
 	return c.getSessionAuthTime()
+}
+
+// getUpstreamAuthTime reads auth_time from the ID token that the identity provider's token endpoint
+// returned, 0 if there is none. The token came straight from that endpoint over TLS, which OIDC
+// accepts in place of checking its signature, and it can only make the auth_time older
+func getUpstreamAuthTime(token *oauth2.Token) int64 {
+	if token == nil {
+		return 0
+	}
+	idToken, ok := token.Extra("id_token").(string)
+	if !ok {
+		return 0
+	}
+	parts := strings.Split(idToken, ".")
+	if len(parts) != 3 {
+		return 0
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(strings.TrimRight(parts[1], "="))
+	if err != nil {
+		return 0
+	}
+	var claims struct {
+		AuthTime json.Number `json:"auth_time"`
+	}
+	if json.Unmarshal(payload, &claims) != nil {
+		return 0
+	}
+	authTime, err := claims.AuthTime.Float64()
+	if err != nil {
+		return 0
+	}
+	return int64(authTime)
 }
 
 // HandleLoggedIn ...
@@ -1344,6 +1382,9 @@ func (c *ApiController) Login() {
 			if !token.Valid() {
 				c.ResponseError(c.T("auth:Invalid token"))
 				return
+			}
+			if upstreamAuthTime := getUpstreamAuthTime(token); upstreamAuthTime > 0 {
+				c.Ctx.Input.SetParam("upstreamAuthTime", strconv.FormatInt(upstreamAuthTime, 10))
 			}
 
 			_, userInfoSpan := c.traceStep("signin.provider.userinfo", attribute.String("casdoor.provider", provider.Name))

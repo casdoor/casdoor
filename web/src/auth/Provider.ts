@@ -473,6 +473,21 @@ export function getUpstreamPrompt(providerType: string): string {
   return prompt.split(" ").filter(value => allowed.includes(value)).join(" ");
 }
 
+// the identity providers whose authorize endpoint takes the OIDC max_age
+const MAX_AGE_PROVIDERS = ["Google", "AzureAD", "MicrosoftOnline", "Okta", "Auth0", "Casdoor", "Custom"];
+
+/**
+ * The max_age that the application sent to Casdoor's own authorize page, so that the upstream
+ * identity provider asks for credentials again instead of reusing an older session of its own
+ */
+export function getUpstreamMaxAge(providerType: string): string {
+  if (!MAX_AGE_PROVIDERS.includes(providerType)) {
+    return "";
+  }
+  const maxAge = new URLSearchParams(window.location.search).get("max_age") ?? "";
+  return /^\d+$/.test(maxAge) ? maxAge : "";
+}
+
 function appendParam(url: string, param: string, value: string) {
   if (!value || url.includes(`${param}=`)) {
     return url;
@@ -492,7 +507,8 @@ export function getAuthUrl(application: any, provider: any, method: string, code
   const type = Setting.isCustomOAuthType(provider?.type) ? "Custom" : provider?.type;
   const loginHintParam = LOGIN_HINT_PARAMS[type];
   const withHint = loginHintParam ? appendParam(url, loginHintParam, getLoginHint()) : url;
-  return appendParam(withHint, "prompt", getUpstreamPrompt(type));
+  const withPrompt = appendParam(withHint, "prompt", getUpstreamPrompt(type));
+  return appendParam(withPrompt, "max_age", getUpstreamMaxAge(type));
 }
 
 function buildAuthUrl(application: any, provider: any, method: string, code?: string) {
