@@ -22,6 +22,7 @@ import (
 	"reflect"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/casdoor/casdoor/util"
@@ -294,29 +295,47 @@ func (syncer *Syncer) setUserByKeyValue(user *User, key string, value string) {
 	}
 }
 
+var (
+	userJsonFieldIndexes     map[string]int
+	userJsonFieldIndexesOnce sync.Once
+)
+
+func getUserJsonFieldIndex(name string) (int, bool) {
+	userJsonFieldIndexesOnce.Do(func() {
+		userJsonFieldIndexes = map[string]int{}
+		userType := reflect.TypeOf(User{})
+		for i := 0; i < userType.NumField(); i++ {
+			field := userType.Field(i)
+			tag := field.Tag.Get("json")
+			if tag == "-" || !field.IsExported() {
+				continue
+			}
+
+			jsonName := strings.Split(tag, ",")[0]
+			if jsonName == "" {
+				jsonName = field.Name
+			}
+			userJsonFieldIndexes[jsonName] = i
+		}
+	})
+
+	index, ok := userJsonFieldIndexes[name]
+	return index, ok
+}
+
 func (syncer *Syncer) getUserValue(user *User, key string) string {
-	jsonData, _ := json.Marshal(user)
-	var mapData map[string]interface{}
-	if err := json.Unmarshal(jsonData, &mapData); err != nil {
-		fmt.Println("conversion failed:", err)
+	index, ok := getUserJsonFieldIndex(util.SnakeToCamel(key))
+	if !ok {
 		return user.Id
 	}
-	value := mapData[util.SnakeToCamel(key)]
 
-	if str, ok := value.(string); ok {
-		return str
-	} else {
-		if value != nil {
-			valType := reflect.TypeOf(value)
-
-			typeName := valType.Name()
-			switch typeName {
-			case "bool":
-				return strconv.FormatBool(value.(bool))
-			case "int":
-				return strconv.Itoa(value.(int))
-			}
-		}
+	value := reflect.ValueOf(user).Elem().Field(index)
+	switch value.Kind() {
+	case reflect.String:
+		return value.String()
+	case reflect.Bool:
+		return strconv.FormatBool(value.Bool())
+	default:
 		return user.Id
 	}
 }
