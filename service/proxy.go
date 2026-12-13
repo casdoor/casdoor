@@ -300,6 +300,19 @@ func isSitePublicPath(site *object.Site, u *url.URL) bool {
 		return false
 	}
 
+	// A public path of "/" is the whole site, and it is answered before the normalization
+	// guards below because none of them can widen it: there is no path it does not match.
+	// They still reject a re-encoded path (`%40` for `@`, which sets url.RawPath) for a
+	// NARROWER public path, where the comparison is what could be ambiguous — but applying
+	// that guard here refused every URL a browser re-encodes on a whole-site bypass, e.g.
+	// Jellyfin's `/web/node_modules.%40jellyfin.sdk.bundle.js`, whose login redirect made the
+	// web client unloadable.
+	for _, publicPath := range site.PublicPaths {
+		if strings.TrimSpace(publicPath) == "/" {
+			return true
+		}
+	}
+
 	urlPath := u.Path
 	if !strings.HasPrefix(urlPath, "/") || u.RawPath != "" || strings.Contains(urlPath, "\\") {
 		return false
