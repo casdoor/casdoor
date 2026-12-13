@@ -20,6 +20,11 @@ import (
 	"strings"
 )
 
+// ForwardAuthPath is the path HandleForwardAuth is mounted on (main.go). It is also the
+// prefix Envoy's ext_authz leaves on the subrequest's own path — the fallback below reads
+// the original request path from there, so the two must be the same string.
+const ForwardAuthPath = "/api/forward-auth"
+
 func getForwardedRequest(r *http.Request) (string, string, string) {
 	if originalUrl := r.Header.Get("X-Original-URL"); originalUrl != "" {
 		u, err := url.Parse(originalUrl)
@@ -38,8 +43,23 @@ func getForwardedRequest(r *http.Request) (string, string, string) {
 	}
 
 	host := strings.TrimSpace(strings.Split(r.Header.Get("X-Forwarded-Host"), ",")[0])
+	if host == "" {
+		// No proxy header naming the site: the subrequest's own Host is the original one.
+		// Envoy's ext_authz sends it that way (it forwards Host rather than rewriting it),
+		// and Envoy Gateway's SecurityPolicy cannot add X-Forwarded-Host to the subrequest.
+		host = r.Host
+	}
 
 	uri := r.Header.Get("X-Forwarded-Uri")
+	if uri == "" {
+		// Envoy's ext_authz builds the subrequest path as `<the configured path>` + the
+		// original request path, so stripping our own mount point gives the path the
+		// forward-auth endpoint would otherwise have to be told in a header. Without this,
+		// `uri` defaulted to "/" and every path-scoped decision was made against the root:
+		// publicPaths matched a whole name, and the /caswaf-handler callback — which is how
+		// a site login completes — never ran.
+		uri = strings.TrimPrefix(r.URL.RequestURI(), ForwardAuthPath)
+	}
 	if !strings.HasPrefix(uri, "/") {
 		uri = "/"
 	}
