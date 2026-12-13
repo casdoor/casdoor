@@ -20,6 +20,8 @@ import (
 	"strings"
 )
 
+const ForwardAuthPath = "/api/forward-auth"
+
 func getForwardedRequest(r *http.Request) (string, string, string) {
 	if originalUrl := r.Header.Get("X-Original-URL"); originalUrl != "" {
 		u, err := url.Parse(originalUrl)
@@ -38,8 +40,15 @@ func getForwardedRequest(r *http.Request) (string, string, string) {
 	}
 
 	host := strings.TrimSpace(strings.Split(r.Header.Get("X-Forwarded-Host"), ",")[0])
+	if host == "" {
+		host = r.Host
+	}
 
+	// Envoy ext_authz sends no X-Forwarded-Uri: it appends the original path to the configured one
 	uri := r.Header.Get("X-Forwarded-Uri")
+	if uri == "" {
+		uri = strings.TrimPrefix(r.URL.RequestURI(), ForwardAuthPath)
+	}
 	if !strings.HasPrefix(uri, "/") {
 		uri = "/"
 	}
@@ -64,7 +73,7 @@ func getRuleRequest(r *http.Request, scheme string, host string, forwardedUrl *u
 }
 
 // HandleForwardAuth answers the auth subrequest of a reverse proxy (Traefik forwardAuth, Caddy forward_auth,
-// Nginx auth_request) for the site whose domain is the forwarded host. Nginx sends X-Original-URL and gets
+// Nginx auth_request, Envoy ext_authz) for the site whose domain is the forwarded host. Nginx sends X-Original-URL and gets
 // 401 with a Location header instead of a redirect.
 func HandleForwardAuth(w http.ResponseWriter, r *http.Request) {
 	scheme, host, uri := getForwardedRequest(r)
