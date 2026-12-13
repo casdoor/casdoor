@@ -125,7 +125,7 @@ export default function SignupPage({application: applicationProp}: {application?
           }));
           // an invitation can pin the username, email or phone the account must be created with
           if (invitationCode !== "") {
-            InvitationBackend.getInvitationCodeInfo(invitationCode, `admin/${res.data.name}`).then((infoRes: any) => {
+            InvitationBackend.getInvitationCodeInfo(invitationCode, Setting.getApplicationName(res.data)).then((infoRes: any) => {
               if (infoRes.status === "error") {
                 Setting.showMessage("error", infoRes.msg);
                 return;
