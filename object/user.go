@@ -1302,8 +1302,21 @@ func AddUser(user *User, lang string) (bool, error) {
 }
 
 func AddUsers(users []*User) (bool, error) {
+	return addUsers(users, false)
+}
+
+func addUsers(users []*User, keepHash bool) (bool, error) {
 	if len(users) == 0 {
 		return false, fmt.Errorf("no users are provided")
+	}
+
+	var dbSyncerMap map[string]*Syncer
+	if !keepHash {
+		var err error
+		dbSyncerMap, err = getDbSyncerMap()
+		if err != nil {
+			return false, err
+		}
 	}
 
 	isUsernameLowered := conf.GetConfigBool("isUsernameLowered")
@@ -1321,13 +1334,16 @@ func AddUsers(users []*User) (bool, error) {
 			user.UpdatedTime = user.CreatedTime
 		}
 
-		err := user.UpdateUserHash()
-		if err != nil {
-			return false, err
+		if !keepHash {
+			user.Hash = ""
+			if syncer := dbSyncerMap[user.Owner]; syncer != nil {
+				user.Hash = syncer.calculateHash(user)
+			}
 		}
 
 		user.PreHash = user.Hash
 
+		var err error
 		user.PermanentAvatar, err = getPermanentAvatarUrl(user.Owner, user.Name, user.Avatar, true)
 		if err != nil {
 			return false, err
@@ -1357,6 +1373,10 @@ func AddUsers(users []*User) (bool, error) {
 }
 
 func AddUsersInBatch(users []*User) (bool, error) {
+	return addUsersInBatch(users, false)
+}
+
+func addUsersInBatch(users []*User, keepHash bool) (bool, error) {
 	if len(users) == 0 {
 		return false, fmt.Errorf("no users are provided")
 	}
@@ -1373,7 +1393,7 @@ func AddUsersInBatch(users []*User) (bool, error) {
 
 		tmp := users[start:end]
 		fmt.Printf("The syncer adds users: [%d - %d]\n", start, end)
-		if ok, err := AddUsers(tmp); err != nil {
+		if ok, err := addUsers(tmp, keepHash); err != nil {
 			return false, err
 		} else if ok {
 			affected = true

@@ -39,6 +39,21 @@ func getDbSyncerForUser(user *User) (*Syncer, error) {
 	return nil, nil
 }
 
+func getDbSyncerMap() (map[string]*Syncer, error) {
+	syncers, err := GetSyncers("admin")
+	if err != nil {
+		return nil, err
+	}
+
+	res := map[string]*Syncer{}
+	for _, syncer := range syncers {
+		if _, ok := res[syncer.Organization]; !ok && syncer.IsEnabled && syncer.Type == "Database" {
+			res[syncer.Organization] = syncer
+		}
+	}
+	return res, nil
+}
+
 func getEnabledSyncerForOrganization(organization string) (*Syncer, error) {
 	syncers, err := GetSyncers("admin")
 	if err != nil {
