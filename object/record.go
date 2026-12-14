@@ -264,7 +264,8 @@ func addRecord(record *Record) (int64, error) {
 
 func AddRecord(record *Record) bool {
 	if logPostOnly {
-		if record.Method == "GET" && !alwaysLoggedActions[record.Action] {
+		// an API that doesn't exist is only recorded for a caller with credentials, an integration to fix
+		if record.Method == "GET" && !alwaysLoggedActions[record.Action] && record.StatusCode != 404 {
 			return false
 		}
 	}
