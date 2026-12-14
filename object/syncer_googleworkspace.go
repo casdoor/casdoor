@@ -18,6 +18,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/casdoor/casdoor/util"
 	"golang.org/x/oauth2/google"
@@ -179,6 +180,14 @@ func (p *GoogleWorkspaceSyncerProvider) googleWorkspaceUserToOriginalUser(gwUser
 		user.DisplayName = fmt.Sprintf("%s %s", user.FirstName, user.LastName)
 	}
 
+	user.Phone = googleWorkspacePrimaryPhone(gwUser.Phones)
+	if org := googleWorkspacePrimaryOrganization(gwUser.Organizations); org != nil {
+		user.Title = org.Title
+		user.Affiliation = org.Department
+		user.Location = org.Location
+	}
+	user.Address = googleWorkspaceAddresses(gwUser.Addresses)
+
 	// Set CreatedTime from Google or current time
 	if gwUser.CreationTime != "" {
 		user.CreatedTime = gwUser.CreationTime
@@ -205,10 +214,10 @@ func (p *GoogleWorkspaceSyncerProvider) getGoogleWorkspaceOriginalUsers() ([]*Or
 
 	// Get all groups and their members to build a user-to-groups mapping
 	// This avoids N+1 queries by fetching group memberships upfront
+	// A partial membership read would strip groups (and group-based access) from users
 	userGroupsMap, err := p.buildUserGroupsMap(service)
 	if err != nil {
-		fmt.Printf("Warning: failed to fetch group memberships: %v. Users will have no groups assigned.\n", err)
-		userGroupsMap = make(map[string][]string)
+		return nil, fmt.Errorf("failed to fetch group memberships: %v", err)
 	}
 
 	// Convert Google Workspace users to Casdoor OriginalUser
@@ -244,12 +253,14 @@ func (p *GoogleWorkspaceSyncerProvider) buildUserGroupsMap(service *admin.Servic
 	for _, group := range groups {
 		members, err := p.getGroupMembers(service, group.Id)
 		if err != nil {
-			fmt.Printf("Warning: failed to get members for group %s: %v\n", group.Email, err)
-			continue
+			return nil, fmt.Errorf("failed to get members for group %s: %v", group.Email, err)
 		}
 
-		// Add this group to each member's group list
+		// Derived membership also lists the nested groups themselves
 		for _, member := range members {
+			if member.Type != "" && member.Type != "USER" {
+				continue
+			}
 			userGroupsMap[member.Email] = append(userGroupsMap[member.Email], group.Email)
 		}
 	}
@@ -263,7 +274,7 @@ func (p *GoogleWorkspaceSyncerProvider) getGroupMembers(service *admin.Service, 
 	pageToken := ""
 
 	for {
-		call := service.Members.List(groupId).MaxResults(500)
+		call := service.Members.List(groupId).MaxResults(500).IncludeDerivedMembership(true)
 		if pageToken != "" {
 			call = call.PageToken(pageToken)
 		}
@@ -388,4 +399,78 @@ func (p *GoogleWorkspaceSyncerProvider) googleWorkspaceGroupToOriginalGroup(gwGr
 	}
 
 	return group
+}
+
+// googleWorkspaceDecode converts a loosely typed admin.User field (decoded JSON) into a typed slice
+func googleWorkspaceDecode(value interface{}, target interface{}) bool {
+	if value == nil {
+		return false
+	}
+
+	data, err := json.Marshal(value)
+	if err != nil {
+		return false
+	}
+
+	return json.Unmarshal(data, target) == nil
+}
+
+func googleWorkspacePrimaryPhone(value interface{}) string {
+	phones := []admin.UserPhone{}
+	if !googleWorkspaceDecode(value, &phones) || len(phones) == 0 {
+		return ""
+	}
+
+	for _, phone := range phones {
+		if phone.Primary {
+			return phone.Value
+		}
+	}
+	return phones[0].Value
+}
+
+func googleWorkspacePrimaryOrganization(value interface{}) *admin.UserOrganization {
+	organizations := []admin.UserOrganization{}
+	if !googleWorkspaceDecode(value, &organizations) || len(organizations) == 0 {
+		return nil
+	}
+
+	for i := range organizations {
+		if organizations[i].Primary {
+			return &organizations[i]
+		}
+	}
+	return &organizations[0]
+}
+
+func googleWorkspaceAddresses(value interface{}) []string {
+	res := []string{}
+	addresses := []admin.UserAddress{}
+	if !googleWorkspaceDecode(value, &addresses) {
+		return res
+	}
+
+	for _, address := range addresses {
+		formatted := address.Formatted
+		if formatted == "" {
+			parts := []string{}
+			for _, part := range []string{address.StreetAddress, address.Locality, address.Region, address.PostalCode, address.Country} {
+				if part != "" {
+					parts = append(parts, part)
+				}
+			}
+			formatted = strings.Join(parts, ", ")
+		}
+		formatted = strings.Join(strings.Fields(strings.ReplaceAll(formatted, "\n", ", ")), " ")
+		if formatted == "" {
+			continue
+		}
+
+		if address.Primary {
+			res = append([]string{formatted}, res...)
+		} else {
+			res = append(res, formatted)
+		}
+	}
+	return res
 }

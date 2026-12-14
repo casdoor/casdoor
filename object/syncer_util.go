@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -479,6 +480,10 @@ func (syncer *Syncer) GetMapFromOriginalUser(user *OriginalUser) map[string]stri
 	m["ManagedAccounts"] = marshalToJSONString(user.ManagedAccounts)
 	m["MfaAccounts"] = marshalToJSONString(user.MfaAccounts)
 	m["MfaItems"] = marshalToJSONString(user.MfaItems)
+
+	groups := append([]string{}, user.Groups...)
+	sort.Strings(groups)
+	m["Groups"] = strings.Join(groups, ",")
 
 	m2 := map[string]string{}
 	for _, tableColumn := range syncer.TableColumns {
