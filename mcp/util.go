@@ -60,12 +60,15 @@ func GetServerTools(owner, name, url, token string) ([]*mcpsdk.Tool, error) {
 	}
 	defer session.Close()
 
-	toolResult, err := session.ListTools(ctx, nil)
-	if err != nil {
-		return nil, err
+	var tools []*mcpsdk.Tool
+	for tool, err := range session.Tools(ctx, nil) {
+		if err != nil {
+			return nil, err
+		}
+		tools = append(tools, tool)
 	}
 
-	return toolResult.Tools, nil
+	return tools, nil
 }
 
 func SanitizeScheme(scheme string) string {
