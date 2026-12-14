@@ -413,6 +413,7 @@
     "Invalid scope": "Portée non valide",
     "Redirect URI: %s doesn't exist in the allowed Redirect URI list": "URI de redirection: %s n'existe pas dans la liste des URI de redirection autorisés",
     "The nonce parameter is required for this response type": "Le paramètre nonce est obligatoire pour ce type de réponse",
+    "The sign-in has expired or was already used, please sign in again": "La connexion a expiré ou a déjà été utilisée, veuillez vous reconnecter",
     "Token not found, invalid accessToken": "Jeton non trouvé, accessToken invalide"
   },
   "user": {

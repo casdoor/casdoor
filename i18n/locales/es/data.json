@@ -413,6 +413,7 @@
     "Invalid scope": "Alcance no válido",
     "Redirect URI: %s doesn't exist in the allowed Redirect URI list": "El URI de redirección: %s no existe en la lista de URI de redirección permitidos",
     "The nonce parameter is required for this response type": "El parámetro nonce es obligatorio para este tipo de respuesta",
+    "The sign-in has expired or was already used, please sign in again": "El inicio de sesión ha caducado o ya se ha utilizado, vuelva a iniciar sesión",
     "Token not found, invalid accessToken": "Token no encontrado, accessToken inválido"
   },
   "user": {

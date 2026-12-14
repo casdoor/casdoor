@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/casdoor/casdoor/edition"
+	"github.com/casdoor/casdoor/i18n"
 	"github.com/casdoor/casdoor/idp"
 	"github.com/casdoor/casdoor/util"
 	"github.com/golang-jwt/jwt/v5"
@@ -237,11 +238,13 @@ func GetAuthorizationCodeToken(application *Application, clientSecret string, co
 		}, nil
 	}
 
+	// a reused or expired code mostly comes from the callback page being reloaded or opened twice, the client app often
+	// shows this description to the user, so it says what to do instead of naming the token (2026-12-14)
 	if token.CodeIsUsed {
 		// anti replay attacks
 		return nil, &TokenError{
 			Error:            InvalidGrant,
-			ErrorDescription: fmt.Sprintf("authorization code has been used for token: [%s]", token.GetId()),
+			ErrorDescription: i18n.Translate(lang, "token:The sign-in has expired or was already used, please sign in again"),
 		}, nil
 	}
 
@@ -294,7 +297,7 @@ func GetAuthorizationCodeToken(application *Application, clientSecret string, co
 		// code must be used within 5 minutes
 		return nil, &TokenError{
 			Error:            InvalidGrant,
-			ErrorDescription: fmt.Sprintf("authorization code has expired, nowUnix: [%s], token.CodeExpireIn: [%s]", time.Unix(nowUnix, 0).Format(time.RFC3339), time.Unix(token.CodeExpireIn, 0).Format(time.RFC3339)),
+			ErrorDescription: i18n.Translate(lang, "token:The sign-in has expired or was already used, please sign in again"),
 		}, nil
 	}
 
@@ -305,7 +308,7 @@ func GetAuthorizationCodeToken(application *Application, clientSecret string, co
 	if !claimed {
 		return nil, &TokenError{
 			Error:            InvalidGrant,
-			ErrorDescription: fmt.Sprintf("authorization code has been used for token: [%s]", token.GetId()),
+			ErrorDescription: i18n.Translate(lang, "token:The sign-in has expired or was already used, please sign in again"),
 		}, nil
 	}
 

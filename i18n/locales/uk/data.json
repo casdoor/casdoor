@@ -413,6 +413,7 @@
     "Invalid scope": "Недійсна область",
     "Redirect URI: %s doesn't exist in the allowed Redirect URI list": "Redirect URI: %s відсутній у списку дозволених",
     "The nonce parameter is required for this response type": "Для цього типу відповіді потрібен параметр nonce",
+    "The sign-in has expired or was already used, please sign in again": "Термін входу минув або його вже використано, увійдіть ще раз",
     "Token not found, invalid accessToken": "Токен не знайдено, недійсний accessToken"
   },
   "user": {

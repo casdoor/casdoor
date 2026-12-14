@@ -413,6 +413,7 @@
     "Invalid scope": "無効なスコープです",
     "Redirect URI: %s doesn't exist in the allowed Redirect URI list": "リダイレクトURI：%sは許可されたリダイレクトURIリストに存在しません",
     "The nonce parameter is required for this response type": "このレスポンスタイプには nonce パラメーターが必要です",
+    "The sign-in has expired or was already used, please sign in again": "サインインの有効期限が切れたか、すでに使用されています。もう一度サインインしてください",
     "Token not found, invalid accessToken": "トークンが見つかりません。無効なアクセストークンです"
   },
   "user": {

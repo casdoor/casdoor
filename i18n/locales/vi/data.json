@@ -413,6 +413,7 @@
     "Invalid scope": "Phạm vi không hợp lệ",
     "Redirect URI: %s doesn't exist in the allowed Redirect URI list": "Đường dẫn chuyển hướng URI: %s không tồn tại trong danh sách URI được phép chuyển hướng",
     "The nonce parameter is required for this response type": "Kiểu phản hồi này bắt buộc phải có tham số nonce",
+    "The sign-in has expired or was already used, please sign in again": "Phiên đăng nhập đã hết hạn hoặc đã được sử dụng, vui lòng đăng nhập lại",
     "Token not found, invalid accessToken": "Token không tìm thấy, accessToken không hợp lệ"
   },
   "user": {

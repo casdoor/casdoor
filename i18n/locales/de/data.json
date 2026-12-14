@@ -413,6 +413,7 @@
     "Invalid scope": "Ungültiger Scope",
     "Redirect URI: %s doesn't exist in the allowed Redirect URI list": "Weiterleitungs-URI: %s ist nicht in der Liste erlaubter Weiterleitungs-URIs vorhanden",
     "The nonce parameter is required for this response type": "Für diesen Antworttyp ist der Parameter nonce erforderlich",
+    "The sign-in has expired or was already used, please sign in again": "Die Anmeldung ist abgelaufen oder wurde bereits verwendet, bitte melden Sie sich erneut an",
     "Token not found, invalid accessToken": "Token nicht gefunden, ungültiger Zugriffs-Token"
   },
   "user": {

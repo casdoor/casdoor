@@ -413,6 +413,7 @@
     "Invalid scope": "无效的 scope",
     "Redirect URI: %s doesn't exist in the allowed Redirect URI list": "重定向 URI：%s在许可跳转列表中未找到",
     "The nonce parameter is required for this response type": "此响应类型必须提供 nonce 参数",
+    "The sign-in has expired or was already used, please sign in again": "登录已过期或已被使用，请重新登录",
     "Token not found, invalid accessToken": "未查询到对应token, accessToken无效"
   },
   "user": {

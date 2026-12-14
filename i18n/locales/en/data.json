@@ -413,6 +413,7 @@
     "Invalid scope": "Invalid scope",
     "Redirect URI: %s doesn't exist in the allowed Redirect URI list": "Redirect URI: %s doesn't exist in the allowed Redirect URI list",
     "The nonce parameter is required for this response type": "The nonce parameter is required for this response type",
+    "The sign-in has expired or was already used, please sign in again": "The sign-in has expired or was already used, please sign in again",
     "Token not found, invalid accessToken": "Token not found, invalid accessToken"
   },
   "user": {

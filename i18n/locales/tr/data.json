@@ -413,6 +413,7 @@
     "Invalid scope": "Geçersiz kapsam",
     "Redirect URI: %s doesn't exist in the allowed Redirect URI list": "Redirect URI: %s izin verilen Redirect URI listesinde yok",
     "The nonce parameter is required for this response type": "Bu yanıt türü için nonce parametresi gereklidir",
+    "The sign-in has expired or was already used, please sign in again": "Oturum açma süresi doldu veya zaten kullanıldı, lütfen tekrar oturum açın",
     "Token not found, invalid accessToken": "Token bulunamadı, geçersiz accessToken"
   },
   "user": {
