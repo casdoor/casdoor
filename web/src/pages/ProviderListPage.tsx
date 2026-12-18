@@ -1,4 +1,6 @@
+import * as React from "react";
 import i18next from "i18next";
+import {useNavigate} from "react-router-dom";
 import {CrudListPage} from "@/components/crud/CrudListPage";
 import {dateColumn, linkColumn, organizationColumn, textColumn, valueFilters} from "@/components/crud/columns";
 import type {ColumnDef} from "@/components/crud/types";
@@ -14,10 +16,43 @@ const PROVIDER_CATEGORIES = [
   "OAuth", "Payment", "SAML", "Scan", "SMS", "Storage",
 ];
 
+function canDuplicateProvider(account: any, record: any) {
+  if (!account || !Setting.isLocalAdminUser(account)) {
+    return false;
+  }
+  // Providers owned by "admin" are global. An organization admin can see them
+  // but cannot save them, so a copy would be refused too.
+  if (Setting.isAdminUser(account)) {
+    return true;
+  }
+  return record.owner !== "admin" && record.owner === account.owner;
+}
+
 export default function ProviderListPage({formItems}: {formItems?: any[]} = {}) {
   const {account} = useAccount();
+  const navigate = useNavigate();
   const organizationName = useRequestOrganization();
   const isGlobal = account ? Setting.isDefaultOrganizationSelected(account) : false;
+  const [copying, setCopying] = React.useState("");
+
+  /**
+   * Saves a copy on the server, then opens it. Secrets stay in the database:
+   * the list only has them masked, and storing that mask would wipe the copy.
+   */
+  const duplicate = (record: any) => {
+    setCopying(record.name);
+    ProviderBackend.copyProvider(record.owner, record.name)
+      .then((res: any) => {
+        if (res.status === "ok") {
+          Setting.showMessage("success", i18next.t("general:Successfully copied"));
+          navigate(`/providers/${res.data.owner}/${res.data.name}`);
+        } else {
+          Setting.showMessage("error", `${i18next.t("general:Failed to copy")}: ${res.msg}`);
+        }
+      })
+      .catch((error: any) => Setting.showMessage("error", `${i18next.t("general:Failed to connect to server")}: ${error}`))
+      .finally(() => setCopying(""));
+  };
 
   const columns: ColumnDef<any>[] = [
     linkColumn({dataIndex: "name", to: (r) => `/providers/${r.owner}/${r.name}`, width: 160}),
@@ -84,6 +119,15 @@ export default function ProviderListPage({formItems}: {formItems?: any[]} = {}) 
       }
       newRecord={account ? () => newProvider(account, organizationName) : undefined}
       editUrl={(r) => `/providers/${r.owner}/${r.name}`}
+      actionColumnWidth={260}
+      rowActions={(record) => [
+        canDuplicateProvider(account, record) ? {
+          key: "duplicate",
+          label: i18next.t("general:Duplicate"),
+          loading: copying === record.name,
+          onSelect: () => duplicate(record),
+        } : null,
+      ]}
       remove={(r) => ProviderBackend.deleteProvider(r)}
     />
   );

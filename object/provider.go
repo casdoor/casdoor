@@ -421,6 +421,73 @@ func AddProvider(provider *Provider) (bool, error) {
 	return affected != 0, nil
 }
 
+const providerNameMaxLen = 100
+
+// providerCopyName keeps the copy inside the name column and distinct from the source.
+func providerCopyName(name string) string {
+	suffix := "_" + util.GetRandomName()
+	maxBase := providerNameMaxLen - len(suffix)
+	if len(name) > maxBase {
+		name = name[:maxBase]
+	}
+	return name + suffix
+}
+
+func providerCopyDisplayName(name string) string {
+	displayName := "Copy Provider - " + name
+	if len(displayName) > providerNameMaxLen {
+		return displayName[:providerNameMaxLen]
+	}
+	return displayName
+}
+
+func cloneStringMap(src map[string]string) map[string]string {
+	if src == nil {
+		return nil
+	}
+	dst := make(map[string]string, len(src))
+	for key, value := range src {
+		dst[key] = value
+	}
+	return dst
+}
+
+func cloneProvider(src *Provider) *Provider {
+	copied := *src
+	copied.UserMapping = cloneStringMap(src.UserMapping)
+	copied.HttpHeaders = cloneStringMap(src.HttpHeaders)
+	return &copied
+}
+
+// CopyProvider inserts a new provider with the source configuration, including
+// secrets that the list API masks. The copy gets its own name so it can be edited.
+func CopyProvider(src *Provider) (*Provider, error) {
+	if src == nil {
+		return nil, errors.New("provider doesn't exist")
+	}
+
+	var lastErr error
+	for i := 0; i < 5; i++ {
+		copied := cloneProvider(src)
+		copied.Name = providerCopyName(src.Name)
+		copied.CreatedTime = util.GetCurrentTime()
+		copied.DisplayName = providerCopyDisplayName(copied.Name)
+		affected, err := AddProvider(copied)
+		if err != nil {
+			if strings.Contains(err.Error(), "already exists") {
+				lastErr = err
+				continue
+			}
+			return nil, err
+		}
+		if !affected {
+			return nil, errors.New("failed to add provider")
+		}
+		return copied, nil
+	}
+	return nil, lastErr
+}
+
 func DeleteProvider(provider *Provider) (bool, error) {
 	affected, err := ormer.Engine.ID(core.PK{provider.Owner, provider.Name}).Delete(&Provider{})
 	if err != nil {

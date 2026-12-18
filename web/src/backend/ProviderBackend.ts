@@ -67,6 +67,16 @@ export function updateProvider(owner, name, provider) {
   }).then(res => res.json());
 }
 
+export function copyProvider(owner, name) {
+  return fetch(`${Setting.ServerUrl}/api/copy-provider?id=${owner}/${encodeURIComponent(name)}`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Accept-Language": Setting.getAcceptLanguage(),
+    },
+  }).then(res => res.json());
+}
+
 export function addProvider(provider) {
   const newProvider = Setting.deepCopy(provider);
   return fetch(`${Setting.ServerUrl}/api/add-provider`, {

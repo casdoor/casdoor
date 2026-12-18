@@ -16,6 +16,7 @@ package controllers
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/beego/beego/v2/core/utils/pagination"
 	"github.com/casdoor/casdoor/conf"
@@ -297,6 +298,49 @@ func (c *ApiController) AddProvider() {
 
 	c.Data["json"] = WrapActionResponse(object.AddProvider(&provider))
 	c.ServeJSON()
+}
+
+// CopyProvider
+// @Title CopyProvider
+// @Tag Provider API
+// @Description copy a provider so its configuration can be edited as a new provider
+// @Param   id     query    string  true        "The id ( owner/name ) of the provider"
+// @Success 200 {object} controllers.Response The Response object
+// @router /copy-provider [post]
+func (c *ApiController) CopyProvider() {
+	id := c.Ctx.Input.Query("id")
+
+	provider, err := object.GetProvider(id)
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+	if provider == nil {
+		c.ResponseError(fmt.Sprintf(c.T("auth:The provider: %s does not exist"), id))
+		return
+	}
+
+	if !c.requireProviderSavePermission(provider) {
+		return
+	}
+
+	count, err := object.GetProviderCount("", "", "")
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+	if err = checkQuotaForProvider(int(count)); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	copied, err := object.CopyProvider(provider)
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	c.ResponseOk(c.getMaskedProvider(copied, true))
 }
 
 // DeleteProvider

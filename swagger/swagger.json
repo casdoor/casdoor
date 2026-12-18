@@ -1138,6 +1138,32 @@
                 }
             }
         },
+        "/api/copy-provider": {
+            "post": {
+                "tags": [
+                    "Provider API"
+                ],
+                "description": "copy a provider so its configuration can be edited as a new provider",
+                "operationId": "ApiController.CopyProvider",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "id",
+                        "description": "The id ( owner/name ) of the provider",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The Response object",
+                        "schema": {
+                            "$ref": "#/definitions/controllers.Response"
+                        }
+                    }
+                }
+            }
+        },
         "/api/buy-product": {
             "post": {
                 "tags": [
