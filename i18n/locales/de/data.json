@@ -1,6 +1,6 @@
 {
   "account": {
-    "Failed to add user": "Konnte den Benutzer nicht hinzufügen",
+    "Failed to add user": "Failed to add user",
     "Get init score failed, error: %w": "Init-Score konnte nicht abgerufen werden, Fehler: %w",
     "The application does not allow to sign up new account": "Die Anwendung erlaubt es nicht, sich für ein neues Konto anzumelden"
   },
@@ -79,7 +79,7 @@
   },
   "cert": {
     "Only a global admin can choose a key in the HSM": "Nur ein globaler Administrator kann einen Schlüssel im HSM auswählen",
-    "The cert does not exist": "The cert does not exist",
+    "The cert does not exist": "Das Zertifikat existiert nicht",
     "The cert name: %s is already used by another organization": "Der Zertifikatsname: %s wird bereits von einer anderen Organisation verwendet"
   },
   "check": {
@@ -115,7 +115,7 @@
     "Please register using the phone  corresponding to the invitation code": "Bitte registrieren Sie sich mit der Telefonnummer, die zum Einladungscode gehört",
     "Please register using the username corresponding to the invitation code": "Bitte registrieren Sie sich mit dem Benutzernamen, der zum Einladungscode gehört",
     "Session outdated, please login again": "Sitzung abgelaufen, bitte erneut anmelden",
-    "The account has already linked another %s account": "The account has already linked another %s account",
+    "The account has already linked another %s account": "Das Konto ist bereits mit einem anderen %s-Konto verknüpft",
     "The email domain: %s is not allowed to sign up": "Die E-Mail-Domain: %s ist für die Registrierung nicht zugelassen",
     "The invitation code has already been used": "Der Einladungscode wurde bereits verwendet",
     "The password is not allowed: %s": "Dieses Passwort ist nicht erlaubt: %s",
@@ -153,7 +153,7 @@
     "Adaptive risk policy": "Adaptive Risikorichtlinie",
     "Attribute-based access control (ABAC)": "Attributbasierte Zugriffskontrolle (ABAC)",
     "CEF and LEEF audit log formats": "Audit-Logs im CEF- und LEEF-Format",
-    "CNSA 2.0 crypto policy": "CNSA 2.0 crypto policy",
+    "CNSA 2.0 crypto policy": "CNSA-2.0-Kryptorichtlinie",
     "Certificate and UKey login": "Anmeldung mit Zertifikat und UKey",
     "Chinese SM cryptographic algorithms": "Chinesische Kryptoalgorithmen (SM2, SM3, SM4)",
     "Consent log": "Einwilligungsprotokoll",
@@ -175,7 +175,7 @@
     "More than one syncer": "Mehr als ein Synchronisierer",
     "OpenTelemetry tracing": "OpenTelemetry-Tracing",
     "Paid integrations": "Kostenpflichtige Integrationen",
-    "Post-quantum key migration": "Post-quantum key migration",
+    "Post-quantum key migration": "Migration auf Post-Quantum-Schlüssel",
     "Privileged account management": "Verwaltung privilegierter Konten",
     "Provisioning to legacy databases": "Bereitstellung in Altsystem-Datenbanken",
     "Push notification MFA": "MFA per Push-Benachrichtigung",
@@ -211,7 +211,7 @@
     "No user matches the certificate: %s": "Kein Benutzer passt zum Zertifikat: %s",
     "Only the audit admin can view the audit records": "Nur der Audit-Administrator kann die Audit-Protokolle ansehen",
     "Only the security admin can manage permissions, roles, certs and security settings": "Nur der Sicherheitsadministrator kann Berechtigungen, Rollen, Zertifikate und Sicherheitseinstellungen verwalten",
-    "Only the x509 certs that sign tokens can be migrated, the cert: %s is %s": "Only the x509 certs that sign tokens can be migrated, the cert: %s is %s",
+    "Only the x509 certs that sign tokens can be migrated, the cert: %s is %s": "Nur x509-Zertifikate, die Tokens signieren, können migriert werden, das Zertifikat: %s ist %s",
     "Separation of duties: the user %s would hold the roles %s together, which the rule %s keeps apart": "Funktionstrennung: Der Benutzer %s hätte die Rollen %s gleichzeitig, was die Regel %s verbietet",
     "Set the configuration fieldEncryptionKey before encrypting personal fields": "Legen Sie vor dem Verschlüsseln personenbezogener Felder die Konfiguration fieldEncryptionKey fest",
     "The URL: %s is invalid": "Die URL: %s ist ungültig",
@@ -220,14 +220,14 @@
     "The access review: %s doesn't exist": "Die Zugriffsüberprüfung %s existiert nicht",
     "The application: %s doesn't belong to the organization": "Die Anwendung %s gehört nicht zur Organisation",
     "The audit admin can only view, not change anything": "Der Audit-Administrator kann nur ansehen, nichts ändern",
-    "The cert: %s already uses %s": "The cert: %s already uses %s",
+    "The cert: %s already uses %s": "Das Zertifikat: %s verwendet bereits %s",
     "The certificate has been revoked": "Das Zertifikat wurde widerrufen",
     "The certificate has expired or is not valid yet": "Das Zertifikat ist abgelaufen oder noch nicht gültig",
     "The certificate has no %s": "Das Zertifikat hat kein %s",
     "The certificate is invalid: %s": "Das Zertifikat ist ungültig: %s",
     "The certificate is not issued by a trusted CA: %s": "Das Zertifikat wurde nicht von einer vertrauenswürdigen CA ausgestellt: %s",
     "The certificate sign-in has expired or was already used, please try again": "Die Zertifikatsanmeldung ist abgelaufen oder wurde bereits verwendet, bitte versuchen Sie es erneut",
-    "The crypto policy %s of the organization does not allow %s, use one of: %s": "The crypto policy %s of the organization does not allow %s, use one of: %s",
+    "The crypto policy %s of the organization does not allow %s, use one of: %s": "Die Kryptorichtlinie %s der Organisation erlaubt %s nicht, verwenden Sie eine der folgenden Optionen: %s",
     "The delegated admin: %s needs at least one group or application": "Der delegierte Administrator %s braucht mindestens eine Gruppe oder Anwendung",
     "The device: %s doesn't exist": "Das Gerät: %s existiert nicht",
     "The enrollment code is wrong or has expired": "Der Registrierungscode ist falsch oder abgelaufen",
@@ -235,7 +235,7 @@
     "The flow: %s doesn't exist": "Der Ablauf: %s existiert nicht",
     "The group: %s doesn't exist": "Die Gruppe %s existiert nicht",
     "The login method: login with certificate is not enabled for the application": "Die Anmeldemethode: Anmeldung mit Zertifikat ist für die Anwendung nicht aktiviert",
-    "The private key of the cert: %s is in the HSM and cannot be migrated": "The private key of the cert: %s is in the HSM and cannot be migrated",
+    "The private key of the cert: %s is in the HSM and cannot be migrated": "Der private Schlüssel des Zertifikats: %s befindet sich im HSM und kann nicht migriert werden",
     "The recurrence must be longer than the review period": "Die Wiederholung muss länger als der Prüfzeitraum sein",
     "The return URL is not a sign-in page of this site": "Die Rücksprung-URL ist keine Anmeldeseite dieser Website",
     "The review period must be between 1 and 365 days": "Der Prüfzeitraum muss zwischen 1 und 365 Tagen liegen",
@@ -248,8 +248,8 @@
     "The user: %s is already an admin of the organization": "Der Benutzer %s ist bereits Administrator der Organisation",
     "The user: %s is listed twice as a delegated admin": "Der Benutzer %s ist zweimal als delegierter Administrator eingetragen",
     "Unknown approval of agent changes: %s": "Unbekannte Freigabe von Agentenänderungen: %s",
-    "Unknown crypto policy: %s": "Unknown crypto policy: %s",
-    "Unsupported algorithm: %s": "Unsupported algorithm: %s",
+    "Unknown crypto policy: %s": "Unbekannte Kryptorichtlinie: %s",
+    "Unsupported algorithm: %s": "Nicht unterstützter Algorithmus: %s",
     "You cannot review your own access": "Sie können Ihren eigenen Zugriff nicht überprüfen",
     "You have %d access items to review by %s. Open My access reviews in the console to keep or revoke them.": "Sie haben bis %[2]s noch %[1]d Zugriffe zu prüfen. Öffnen Sie „Meine Zugriffsüberprüfungen“ in der Konsole, um sie zu behalten oder zu entziehen."
   },
@@ -329,7 +329,7 @@
     "The %s password obfuscator key should be %d hexadecimal characters": "Der Schlüssel des %s-Passwortverschleierers muss aus %d Hexadezimalzeichen bestehen",
     "Unknown modify rule %s.": "Unbekannte Änderungsregel %s.",
     "Unsupported password obfuscator: %s": "Nicht unterstützter Passwortverschleierer: %s",
-    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "Das Hinzufügen eines neuen Benutzers zur 'eingebauten' Organisation ist derzeit deaktiviert. Bitte beachten Sie: Alle Benutzer in der 'eingebauten' Organisation sind globale Administratoren in Casdoor. Siehe die Docs: https://casdoor.org/docs/basic/core-concepts#how  -does-casdoor-manage-sich selbst. Wenn Sie immer noch einen Benutzer für die 'eingebaute' Organisation erstellen möchten, gehen Sie auf die Einstellungsseite der Organisation und aktivieren Sie die Option 'Habt Berechtigungszustimmung'."
+    "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option.": "adding a new user to the 'built-in' organization is currently disabled. Please note: all users in the 'built-in' organization are global administrators in Casdoor. Refer to the docs: https://casdoor.ai/docs/basic/core-concepts#how-does-casdoor-manage-itself. If you still wish to create a user for the 'built-in' organization, go to the organization's settings page and enable the 'Has privilege consent' option."
   },
   "pam": {
     "%s requests access to %s": "%s fordert Zugriff auf %s an",
