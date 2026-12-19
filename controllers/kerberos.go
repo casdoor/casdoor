@@ -91,6 +91,7 @@ func (c *ApiController) KerberosLogin() {
 
 	application.OrganizationObj = organization
 
+	c.addAuthMethods("wia")
 	if checkMfaEnable(c, user, organization, "") {
 		return
 	}

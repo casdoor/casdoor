@@ -274,7 +274,7 @@ func (c *ApiController) MergeUser() {
 		codeRequest = nil
 	}
 	if codeRequest != nil {
-		code, err := object.GetOAuthCode(into.GetId(), codeRequest.Application.ClientId, codeRequest.Provider, codeRequest.SigninMethod, "code", c.Ctx.Request.Form.Get("redirectUri"), codeRequest.Scope, c.Ctx.Request.Form.Get("state"), codeRequest.Nonce, codeRequest.Challenge, codeRequest.Resource, sessionId, time.Now().Unix(), c.Ctx.Request.Host, c.GetAcceptLanguage())
+		code, err := object.GetOAuthCode(into.GetId(), codeRequest.Application.ClientId, codeRequest.Provider, codeRequest.SigninMethod, "code", c.Ctx.Request.Form.Get("redirectUri"), codeRequest.Scope, c.Ctx.Request.Form.Get("state"), codeRequest.Nonce, codeRequest.Challenge, codeRequest.Resource, sessionId, time.Now().Unix(), nil, c.Ctx.Request.Host, c.GetAcceptLanguage())
 		if err != nil {
 			c.ResponseError(err.Error())
 			return

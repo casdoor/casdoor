@@ -231,6 +231,11 @@ func (c *ApiController) WebAuthnSigninFinish() {
 		return
 	}
 
+	c.addAuthMethods("hwk")
+	if credential.Flags.UserVerified {
+		// the authenticator verified the user (PIN or biometrics) on top of possessing the key
+		c.addAuthMethods("mfa")
+	}
 	if !credential.Flags.UserVerified && c.checkWebAuthnSigninMfa(user) {
 		return
 	}

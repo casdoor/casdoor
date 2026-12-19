@@ -433,6 +433,18 @@ func (c *ApiController) SetSessionData(s *SessionData) {
 
 func (c *ApiController) setMfaUserSession(userId string) {
 	c.SetSession(object.MfaSessionUserId, userId)
+	// the MFA step that follows adds its own methods to those of the first factor
+	if methods, _ := c.Ctx.Input.GetData("authMethods").([]string); userId != "" && len(methods) != 0 {
+		c.SetSession("mfaAuthMethods", strings.Join(methods, " "))
+	} else {
+		c.DelSession("mfaAuthMethods")
+	}
+}
+
+// getMfaSessionAuthMethods returns the "amr" values of the first factor of the sign-in that asked for MFA
+func (c *ApiController) getMfaSessionAuthMethods() []string {
+	methods, _ := c.GetSession("mfaAuthMethods").(string)
+	return strings.Fields(methods)
 }
 
 func (c *ApiController) GetMfaUserSession() string {

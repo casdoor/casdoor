@@ -453,7 +453,7 @@ func checkOAuthCodeUser(user *User, application *Application, lang string) (stri
 	return "", nil
 }
 
-func GetOAuthCode(userId string, clientId string, provider string, signinMethod string, responseType string, redirectUri string, scope string, state string, nonce string, challenge string, resource string, sessionId string, authTime int64, host string, lang string) (*Code, error) {
+func GetOAuthCode(userId string, clientId string, provider string, signinMethod string, responseType string, redirectUri string, scope string, state string, nonce string, challenge string, resource string, sessionId string, authTime int64, amr []string, host string, lang string) (*Code, error) {
 	user, err := GetUser(userId)
 	if err != nil {
 		return nil, err
@@ -530,7 +530,7 @@ func GetOAuthCode(userId string, clientId string, provider string, signinMethod 
 	// the code is generated first: an ID token returned together with it carries its c_hash
 	rt, _ := ParseResponseType(responseType)
 	code := util.GenerateAuthorizationCode()
-	options := jwtTokenOptions{AuthTime: authTime, WithAtHash: rt.IsCodeOnly() || rt.Token, SessionId: sessionId}
+	options := jwtTokenOptions{AuthTime: authTime, Amr: amr, WithAtHash: rt.IsCodeOnly() || rt.Token, SessionId: sessionId}
 	if rt.IdToken {
 		options.Code = code
 	}
@@ -659,6 +659,8 @@ func RefreshToken(application *Application, grantType string, refreshToken strin
 
 	var oldTokenScope string
 	var oldTokenSubject string
+	// the refreshed ID token keeps when and how the user originally authenticated
+	var oldTokenAuth OidcIdTokenClaims
 	if application.TokenFormat == "JWT-Standard" {
 		oldToken, err := parseStandardJwtTokenOfApplication(refreshToken, application, cert)
 		if err != nil {
@@ -669,6 +671,7 @@ func RefreshToken(application *Application, grantType string, refreshToken strin
 		}
 		oldTokenScope = oldToken.Scope
 		oldTokenSubject = oldToken.Subject
+		oldTokenAuth = oldToken.OidcIdTokenClaims
 	} else {
 		oldToken, err := parseJwtTokenOfApplication(refreshToken, application, cert)
 		if err != nil {
@@ -679,6 +682,7 @@ func RefreshToken(application *Application, grantType string, refreshToken strin
 		}
 		oldTokenScope = oldToken.Scope
 		oldTokenSubject = oldToken.Subject
+		oldTokenAuth = oldToken.OidcIdTokenClaims
 	}
 
 	if scope == "" {
@@ -738,7 +742,7 @@ func RefreshToken(application *Application, grantType string, refreshToken strin
 		return nil, err
 	}
 
-	newAccessToken, newRefreshToken, newIdToken, tokenName, err := generateJwtTokenWithOptions(application, user, "", "", "", scope, resource, host, jwtTokenOptions{RefreshScope: oldTokenScope, SessionId: token.SessionId, Actor: token.GetActor(), DPoPJkt: dpopJkt})
+	newAccessToken, newRefreshToken, newIdToken, tokenName, err := generateJwtTokenWithOptions(application, user, "", "", "", scope, resource, host, jwtTokenOptions{AuthTime: getNumericDateUnix(oldTokenAuth.AuthTime), Amr: oldTokenAuth.Amr, RefreshScope: oldTokenScope, SessionId: token.SessionId, Actor: token.GetActor(), DPoPJkt: dpopJkt})
 	if err != nil {
 		return &TokenError{
 			Error:            EndpointError,
@@ -950,7 +954,7 @@ func mintTokenForUser(application *Application, user *User, scope string, nonce 
 		}, nil
 	}
 
-	token, err := GetTokenByUserWithAuth(application, user, scope, nonce, "", host, 0, false, resource)
+	token, err := GetTokenByUserWithAuth(application, user, scope, nonce, "", host, 0, nil, false, resource)
 	if err != nil {
 		return nil, nil, err
 	}

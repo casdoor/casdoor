@@ -243,7 +243,8 @@ func VerifyStepUpWithLimit(user *User, remoteAddr string, verify func() error, l
 	return nil
 }
 
-func getStepUpAmr(mfaType string) []string {
+// GetMfaAmr returns the RFC 8176 "amr" values of a passed MFA check of the type
+func GetMfaAmr(mfaType string) []string {
 	switch mfaType {
 	case TotpType, RadiusType:
 		return []string{"mfa", "otp"}
@@ -251,8 +252,12 @@ func getStepUpAmr(mfaType string) []string {
 		return []string{"mfa", "sms", "otp"}
 	case EmailType:
 		return []string{"mfa", "email", "otp"}
-	default:
+	case PushType:
+		return []string{"mfa", "mca"}
+	case RecoveryCodeType:
 		return []string{"mfa", RecoveryCodeType}
+	default:
+		return []string{"mfa"}
 	}
 }
 
@@ -280,7 +285,7 @@ func IssueStepUpToken(host string, application *Application, user *User, mfaType
 		TokenType: StepUpTokenType,
 		Owner:     user.Owner,
 		Name:      user.Name,
-		Amr:       getStepUpAmr(mfaType),
+		Amr:       GetMfaAmr(mfaType),
 		AuthTime:  now.Unix(),
 		MfaType:   mfaType,
 		Action:    action,

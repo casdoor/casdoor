@@ -241,6 +241,7 @@ func (c *ApiController) GrantConsent() {
 		request.Resource,
 		c.Ctx.Input.CruSession.SessionID(context.Background()),
 		c.getSessionAuthTime(),
+		c.getSessionAuthMethods(),
 		c.Ctx.Request.Host,
 		c.GetAcceptLanguage(),
 	)

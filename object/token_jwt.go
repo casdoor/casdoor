@@ -44,6 +44,8 @@ type OidcIdTokenClaims struct {
 	CHash    string           `json:"c_hash,omitempty"`
 	// the hashed Casdoor session id, the same "sid" as in the Back-Channel Logout token
 	Sid string `json:"sid,omitempty"`
+	// the RFC 8176 methods the user authenticated with at auth_time, see https://www.rfc-editor.org/rfc/rfc8176
+	Amr []string `json:"amr,omitempty"`
 }
 
 // ActClaim is the RFC 8693 "act" claim: the party (such as an AI agent) acting for the token's subject, with the
@@ -80,7 +82,7 @@ type Claims struct {
 var casdoorClaimNames = map[string]bool{
 	"iss": true, "sub": true, "aud": true, "exp": true, "nbf": true, "iat": true, "jti": true,
 	"tokenType": true, "nonce": true, "tag": true, "scope": true, "azp": true, "provider": true, "act": true, "cnf": true, "authorization_details": true,
-	"signinMethod": true, "auth_time": true, "at_hash": true, "c_hash": true, "sid": true,
+	"signinMethod": true, "auth_time": true, "amr": true, "at_hash": true, "c_hash": true, "sid": true,
 }
 
 // UnmarshalJSON accepts JWT-Custom tokens whose custom claims use the name of a user field with another type, such as
@@ -613,6 +615,16 @@ func getClaimsCustom(claims Claims, tokenField []string, tokenAttributes []*JwtI
 		res[name] = value
 	}
 
+	// how and when the user authenticated comes from the sign-in, no configured claim replaces it
+	delete(res, "auth_time")
+	delete(res, "amr")
+	if claims.AuthTime != nil {
+		res["auth_time"] = claims.AuthTime
+	}
+	if len(claims.Amr) != 0 {
+		res["amr"] = claims.Amr
+	}
+
 	return res
 }
 
@@ -714,6 +726,8 @@ func getTokenUser(application *Application, user *User) (*User, error) {
 type jwtTokenOptions struct {
 	// AuthTime is when the user last entered credentials, 0 if unknown
 	AuthTime int64
+	// Amr is the RFC 8176 methods the user authenticated with at AuthTime, empty if unknown
+	Amr []string
 	// Code is the authorization code returned together with the ID token, for its c_hash
 	Code string
 	// WithAtHash adds the at_hash of the access token issued together with the ID token
@@ -730,6 +744,14 @@ type jwtTokenOptions struct {
 	AuthorizationDetails json.RawMessage
 	// ExpiresIn shortens the lifetime of the access token to this many seconds, 0 for the lifetime of the application
 	ExpiresIn int
+}
+
+// getNumericDateUnix returns the Unix time of a claim, 0 if it is absent
+func getNumericDateUnix(date *jwt.NumericDate) int64 {
+	if date == nil {
+		return 0
+	}
+	return date.Unix()
 }
 
 // getOidcHash returns the left-most half of the hash of value, base64url encoded, using the hash
@@ -808,6 +830,7 @@ func generateJwtTokenWithOptions(application *Application, user *User, provider 
 	if options.AuthTime > 0 {
 		claims.AuthTime = jwt.NewNumericDate(time.Unix(options.AuthTime, 0))
 	}
+	claims.Amr = options.Amr
 
 	// a URL client_id is kept as it is, the client checks it
 	if application.IsShared && !IsClientIdMetadataUrl(application.ClientId) {

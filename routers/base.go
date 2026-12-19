@@ -86,6 +86,12 @@ func responseError(ctx *context.Context, error string, data ...interface{}) {
 	}
 }
 
+// getSessionAuthMethods returns the RFC 8176 "amr" values of the sign-in the session keeps the time of
+func getSessionAuthMethods(ctx *context.Context) []string {
+	methods, _ := ctx.Input.Session("authMethods").(string)
+	return strings.Fields(methods)
+}
+
 func getAcceptLanguage(ctx *context.Context) string {
 	return conf.GetAcceptLanguage(ctx.Request.Header.Get("Accept-Language"))
 }
