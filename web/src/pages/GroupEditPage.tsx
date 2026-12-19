@@ -9,6 +9,7 @@ import {Badge} from "@/components/ui/badge";
 import {SimpleEditPage, type EditField} from "@/components/crud/SimpleEditPage";
 import {useAccount} from "@/hooks/use-account";
 import {useGroupOptions, useOrganizationOptions, useUserNameOptions} from "@/hooks/use-options";
+import {withRemoteSearch} from "@/hooks/use-remote-search";
 import * as GroupBackend from "@/backend/GroupBackend";
 import * as Setting from "@/lib/setting";
 import {isDelegatedAdmin, isDelegatedRootGroup} from "@/ee/lib/delegated-admin";
@@ -19,6 +20,7 @@ export default function GroupEditPage() {
   const organizations = useOrganizationOptions();
   const groups = useGroupOptions(organizationName);
   const users = useUserNameOptions(organizationName);
+  const managerOptions = React.useMemo(() => withRemoteSearch([{value: "", label: "-"}, ...users], users.search!), [users]);
   // a delegated admin keeps their own top groups where they are and puts the others under the groups they administer
   const delegated = isDelegatedAdmin(account);
   const location = useLocation();
@@ -64,7 +66,7 @@ export default function GroupEditPage() {
       type: "select",
       name: "manager",
       labelKey: "group:Manager",
-      options: () => [{value: "", label: "-"}, ...users],
+      options: () => managerOptions,
     },
     {
       // read-only: membership is edited from the user page, as in the antd frontend

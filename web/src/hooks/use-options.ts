@@ -13,6 +13,7 @@ import * as ProviderBackend from "@/backend/ProviderBackend";
 import * as RuleBackend from "@/backend/RuleBackend";
 import * as RoleBackend from "@/backend/RoleBackend";
 import * as UserBackend from "@/backend/UserBackend";
+import {type RemoteSearchOptions, withRemoteSearch} from "@/hooks/use-remote-search";
 
 // The option lists feed comboboxes that filter client-side, so one large page is
 // requested instead of paginating like the antd PaginateSelect did.
@@ -72,14 +73,40 @@ export function useOrganizationOptions(): SearchableOption[] {
   return React.useMemo(() => toNameOptions(items), [items]);
 }
 
-export function useUserOptions(organizationName: string): SearchableOption[] {
-  const items = useList(() => (organizationName ? UserBackend.getUsers(organizationName, 1, PAGE_SIZE) : null), [organizationName]);
-  return React.useMemo(() => toIdOptions(items), [items]);
+// Organizations can have far more users than one page, so the user pickers also
+// ask the backend for the typed name or display name.
+const USER_SEARCH_PAGE_SIZE = 50;
+
+function searchUsers(organizationName: string, query: string): Promise<any[]> {
+  return Promise.all(
+    ["name", "displayName"].map((field) => UserBackend.getUsers(organizationName, 1, USER_SEARCH_PAGE_SIZE, field, query)),
+  ).then((results) => {
+    const users = new Map<string, any>();
+    for (const res of results) {
+      if (res?.status === "ok") {
+        for (const user of res.data ?? []) {
+          users.set(user.name, user);
+        }
+      }
+    }
+    return [...users.values()];
+  });
 }
 
-export function useUserNameOptions(organizationName: string): SearchableOption[] {
+export function useUserOptions(organizationName: string): RemoteSearchOptions<SearchableOption> {
   const items = useList(() => (organizationName ? UserBackend.getUsers(organizationName, 1, PAGE_SIZE) : null), [organizationName]);
-  return React.useMemo(() => toNameOptions(items), [items]);
+  return React.useMemo(
+    () => withRemoteSearch(toIdOptions(items), (query) => searchUsers(organizationName, query).then(toIdOptions)),
+    [items, organizationName],
+  );
+}
+
+export function useUserNameOptions(organizationName: string): RemoteSearchOptions<SearchableOption> {
+  const items = useList(() => (organizationName ? UserBackend.getUsers(organizationName, 1, PAGE_SIZE) : null), [organizationName]);
+  return React.useMemo(
+    () => withRemoteSearch(toNameOptions(items), (query) => searchUsers(organizationName, query).then(toNameOptions)),
+    [items, organizationName],
+  );
 }
 
 /**

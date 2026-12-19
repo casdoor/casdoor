@@ -12,6 +12,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
+import {useRemoteSearch} from "@/hooks/use-remote-search";
 import {cn} from "@/lib/utils";
 
 export interface MultiSelectOption {
@@ -38,7 +39,7 @@ interface MultiSelectProps {
 export function MultiSelect({
   value,
   onChange,
-  options,
+  options: givenOptions,
   placeholder,
   disabled,
   className,
@@ -47,6 +48,8 @@ export function MultiSelect({
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
+  // the given options plus what the backend found for the search term, if it can search
+  const options = useRemoteSearch(givenOptions, search);
   const [expanded, setExpanded] = React.useState(false);
   const selected = value ?? [];
   const shown = expanded ? selected : selected.slice(0, maxDisplay);

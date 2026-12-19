@@ -11,6 +11,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover";
+import {useRemoteSearch} from "@/hooks/use-remote-search";
 import {cn} from "@/lib/utils";
 
 export interface SearchableOption {
@@ -49,13 +50,15 @@ export function SearchableSelect({
   allowUnknownValue = true,
 }: SearchableSelectProps) {
   const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState("");
+  const allOptions = useRemoteSearch(options, search);
 
   const items = React.useMemo(() => {
-    if (allowUnknownValue && value && !options.some((o) => o.value === value)) {
-      return [{value, label: value}, ...options];
+    if (allowUnknownValue && value && !allOptions.some((o) => o.value === value)) {
+      return [{value, label: value}, ...allOptions];
     }
-    return options;
-  }, [options, value, allowUnknownValue]);
+    return allOptions;
+  }, [allOptions, value, allowUnknownValue]);
 
   const selected = items.find((o) => o.value === value);
 
@@ -85,7 +88,7 @@ export function SearchableSelect({
             return haystack.includes(search.toLowerCase()) ? 1 : 0;
           }}
         >
-          <CommandInput placeholder={i18next.t("general:Search")} />
+          <CommandInput placeholder={i18next.t("general:Search")} value={search} onValueChange={setSearch} />
           <CommandList>
             <CommandEmpty>{i18next.t("general:No data")}</CommandEmpty>
             <CommandGroup>
