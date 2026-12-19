@@ -1,6 +1,6 @@
 import * as React from "react";
 import i18next from "i18next";
-import {Check, ChevronsUpDown, X} from "lucide-react";
+import {Check, ChevronUp, ChevronsUpDown, X} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
 import {
@@ -47,7 +47,19 @@ export function MultiSelect({
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
+  const [expanded, setExpanded] = React.useState(false);
   const selected = value ?? [];
+  const shown = expanded ? selected : selected.slice(0, maxDisplay);
+
+  const listOptions = React.useMemo(() => {
+    const known = new Set(options.map((o) => o.value));
+    const missing = selected.filter((v) => !known.has(v)).map((v) => ({value: v, label: v} as MultiSelectOption));
+    const chosen = options.filter((o) => selected.includes(o.value));
+    const rest = options.filter((o) => !selected.includes(o.value));
+    return [...missing, ...chosen, ...rest];
+    // only reorder when the list is opened, so items do not jump while being toggled
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [options, open]);
 
   const labelOf = React.useCallback(
     (v: string) => options.find((o) => o.value === v)?.label ?? v,
@@ -78,12 +90,12 @@ export function MultiSelect({
             className,
           )}
         >
-          <span className="flex flex-1 flex-wrap gap-1">
+          <span className={cn("flex flex-1 flex-wrap gap-1", expanded && "max-h-60 overflow-y-auto")}>
             {selected.length === 0 ? (
               <span className="text-muted-foreground">{placeholder ?? ""}</span>
             ) : (
               <>
-                {selected.slice(0, maxDisplay).map((v) => (
+                {shown.map((v) => (
                   <Badge key={v} variant="secondary" className="gap-1 py-0.5">
                     {labelOf(v)}
                     <span
@@ -100,7 +112,18 @@ export function MultiSelect({
                   </Badge>
                 ))}
                 {selected.length > maxDisplay && (
-                  <Badge variant="outline">+{selected.length - maxDisplay}</Badge>
+                  <Badge
+                    variant="outline"
+                    role="button"
+                    className="cursor-pointer hover:bg-accent"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setExpanded(!expanded);
+                    }}
+                  >
+                    {expanded ? <ChevronUp className="h-3 w-3" /> : `+${selected.length - maxDisplay}`}
+                  </Badge>
                 )}
               </>
             )}
@@ -132,7 +155,7 @@ export function MultiSelect({
                   {search.trim()}
                 </CommandItem>
               )}
-              {options.map((option) => (
+              {listOptions.map((option) => (
                 <CommandItem
                   key={option.value}
                   value={option.value}
