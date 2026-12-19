@@ -293,21 +293,9 @@ func checkSiteRules(w http.ResponseWriter, site *object.Site, r *http.Request) b
 	return isAllowed
 }
 
-// isSitePublicPath reports whether the path is one of the site's public paths or under one of them,
-// paths that aren't in the canonical form never count as public.
+// isSitePublicPath reports whether the path is one of the site's public paths or under one of them.
+// A public path of "/" is the whole site, any other one must contain both the decoded and the escaped path.
 func isSitePublicPath(site *object.Site, u *url.URL) bool {
-	if len(site.PublicPaths) == 0 {
-		return false
-	}
-
-	urlPath := u.Path
-	if !strings.HasPrefix(urlPath, "/") || u.RawPath != "" || strings.Contains(urlPath, "\\") {
-		return false
-	}
-	if cleanPath := path.Clean(urlPath); cleanPath != urlPath && cleanPath+"/" != urlPath {
-		return false
-	}
-
 	for _, publicPath := range site.PublicPaths {
 		publicPath = strings.TrimSpace(publicPath)
 		if !strings.HasPrefix(publicPath, "/") {
@@ -315,11 +303,22 @@ func isSitePublicPath(site *object.Site, u *url.URL) bool {
 		}
 
 		publicPath = strings.TrimSuffix(publicPath, "/")
-		if publicPath == "" || urlPath == publicPath || strings.HasPrefix(urlPath, publicPath+"/") {
+		if publicPath == "" || isPathUnder(u.Path, publicPath) && isPathUnder(u.EscapedPath(), publicPath) {
 			return true
 		}
 	}
 	return false
+}
+
+// isPathUnder reports whether the path is in the canonical form and is the public path or under it.
+func isPathUnder(urlPath string, publicPath string) bool {
+	if !strings.HasPrefix(urlPath, "/") || strings.Contains(urlPath, "\\") {
+		return false
+	}
+	if cleanPath := path.Clean(urlPath); cleanPath != urlPath && cleanPath+"/" != urlPath {
+		return false
+	}
+	return urlPath == publicPath || strings.HasPrefix(urlPath, publicPath+"/")
 }
 
 func nextHandle(w http.ResponseWriter, r *http.Request) {
