@@ -18,8 +18,6 @@ import {CertLoginPanel, CertLoginParams} from "@/ee/components/auth/CertLoginPan
 import {TrustedDeviceSignin} from "@/components/auth/TrustedDeviceSignin";
 import {enableDeviceAgent} from "@/lib/device-agent";
 import {GoogleOneTap} from "@/components/auth/GoogleOneTap";
-import {FaceRecognitionCommonModal} from "@/components/common/FaceRecognitionCommonModal";
-import {FaceRecognitionModal} from "@/components/common/FaceRecognitionModal";
 import {ProviderButtons, getVisibleProviders} from "@/components/auth/ProviderButtons";
 import {WeChatLoginPanel} from "@/components/auth/WeChatLoginPanel";
 import {QrCornerSwitch, WeChatQrConnectPanel} from "@/components/auth/WeChatQrConnectPanel";
@@ -44,6 +42,9 @@ import * as AuthBackend from "@/backend/AuthBackend";
 import * as UserBackend from "@/backend/UserBackend";
 import * as OrganizationBackend from "@/backend/OrganizationBackend";
 import * as Setting from "@/lib/setting";
+
+const FaceRecognitionCommonModal = React.lazy(() => import("@/components/common/FaceRecognitionCommonModal").then((m) => ({default: m.FaceRecognitionCommonModal})));
+const FaceRecognitionModal = React.lazy(() => import("@/components/common/FaceRecognitionModal").then((m) => ({default: m.FaceRecognitionModal})));
 
 type LoginType = "login" | "code" | "cas" | "saml" | "device";
 type LoginMethod = "password" | "verificationCode" | "verificationCodeEmail" | "verificationCodePhone" | "ldap" | "webAuthn" | "wechat" | "faceId" | "magicLink" | "device" | "certificate";
@@ -1930,31 +1931,33 @@ export default function LoginPage({type = "login", application: applicationProp,
         {preview === "auto" || preview === "theme" ? null : <GoogleOneTap application={application} />}
 
         {faceValues !== null ? (
-          hasFaceIdProvider ? (
-            <FaceRecognitionCommonModal
-              visible={true}
-              onOk={(faceIdImage) => {
-                doLogin({...faceValues, faceIdImage});
-                setFaceValues(null);
-              }}
-              onCancel={() => {
-                setFaceValues(null);
-                setLoading(false);
-              }}
-            />
-          ) : (
-            <FaceRecognitionModal
-              visible={true}
-              onOk={(faceId) => {
-                doLogin({...faceValues, faceId});
-                setFaceValues(null);
-              }}
-              onCancel={() => {
-                setFaceValues(null);
-                setLoading(false);
-              }}
-            />
-          )
+          <React.Suspense fallback={null}>
+            {hasFaceIdProvider ? (
+              <FaceRecognitionCommonModal
+                visible={true}
+                onOk={(faceIdImage) => {
+                  doLogin({...faceValues, faceIdImage});
+                  setFaceValues(null);
+                }}
+                onCancel={() => {
+                  setFaceValues(null);
+                  setLoading(false);
+                }}
+              />
+            ) : (
+              <FaceRecognitionModal
+                visible={true}
+                onOk={(faceId) => {
+                  doLogin({...faceValues, faceId});
+                  setFaceValues(null);
+                }}
+                onCancel={() => {
+                  setFaceValues(null);
+                  setLoading(false);
+                }}
+              />
+            )}
+          </React.Suspense>
         ) : null}
 
         {captchaProvider && !Setting.isInlineCaptchaEnabled(application) ? (
