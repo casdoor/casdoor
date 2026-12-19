@@ -18,6 +18,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/casdoor/casdoor/util"
 	"golang.org/x/oauth2/google"
@@ -179,6 +180,17 @@ func (p *GoogleWorkspaceSyncerProvider) googleWorkspaceUserToOriginalUser(gwUser
 		user.DisplayName = fmt.Sprintf("%s %s", user.FirstName, user.LastName)
 	}
 
+	user.Phone, user.CountryCode = googleWorkspacePrimaryPhone(gwUser.Phones)
+	if organization := googleWorkspacePrimaryOrganization(gwUser.Organizations); organization != nil {
+		user.Title = organization.Title
+		user.Affiliation = organization.Department
+		user.Location = organization.Location
+	}
+	user.Address, user.Addresses = googleWorkspaceAddresses(gwUser.Addresses)
+	if user.Location == "" && len(user.Addresses) > 0 {
+		user.Location = user.Addresses[0].City
+	}
+
 	// Set CreatedTime from Google or current time
 	if gwUser.CreationTime != "" {
 		user.CreatedTime = gwUser.CreationTime
@@ -205,10 +217,10 @@ func (p *GoogleWorkspaceSyncerProvider) getGoogleWorkspaceOriginalUsers() ([]*Or
 
 	// Get all groups and their members to build a user-to-groups mapping
 	// This avoids N+1 queries by fetching group memberships upfront
+	// Syncing users with a partial membership would take groups, and the access they grant, away from them
 	userGroupsMap, err := p.buildUserGroupsMap(service)
 	if err != nil {
-		fmt.Printf("Warning: failed to fetch group memberships: %v. Users will have no groups assigned.\n", err)
-		userGroupsMap = make(map[string][]string)
+		return nil, fmt.Errorf("failed to fetch group memberships: %v", err)
 	}
 
 	// Convert Google Workspace users to Casdoor OriginalUser
@@ -217,7 +229,7 @@ func (p *GoogleWorkspaceSyncerProvider) getGoogleWorkspaceOriginalUsers() ([]*Or
 		originalUser := p.googleWorkspaceUserToOriginalUser(gwUser)
 
 		// Assign groups from the pre-built map
-		if groups, exists := userGroupsMap[gwUser.PrimaryEmail]; exists {
+		if groups, exists := userGroupsMap[strings.ToLower(gwUser.PrimaryEmail)]; exists {
 			originalUser.Groups = groups
 		} else {
 			originalUser.Groups = []string{}
@@ -244,13 +256,20 @@ func (p *GoogleWorkspaceSyncerProvider) buildUserGroupsMap(service *admin.Servic
 	for _, group := range groups {
 		members, err := p.getGroupMembers(service, group.Id)
 		if err != nil {
-			fmt.Printf("Warning: failed to get members for group %s: %v\n", group.Email, err)
-			continue
+			return nil, fmt.Errorf("failed to get members for group %s: %v", group.Email, err)
 		}
 
-		// Add this group to each member's group list
+		groupId := util.GetId(p.Syncer.Organization, group.Email)
 		for _, member := range members {
-			userGroupsMap[member.Email] = append(userGroupsMap[member.Email], group.Email)
+			// The derived membership also lists the nested groups themselves
+			if member.Type != "USER" || member.Email == "" {
+				continue
+			}
+
+			email := strings.ToLower(member.Email)
+			if !util.InSlice(userGroupsMap[email], groupId) {
+				userGroupsMap[email] = append(userGroupsMap[email], groupId)
+			}
 		}
 	}
 
@@ -263,7 +282,7 @@ func (p *GoogleWorkspaceSyncerProvider) getGroupMembers(service *admin.Service, 
 	pageToken := ""
 
 	for {
-		call := service.Members.List(groupId).MaxResults(500)
+		call := service.Members.List(groupId).MaxResults(200).IncludeDerivedMembership(true)
 		if pageToken != "" {
 			call = call.PageToken(pageToken)
 		}
@@ -388,4 +407,113 @@ func (p *GoogleWorkspaceSyncerProvider) googleWorkspaceGroupToOriginalGroup(gwGr
 	}
 
 	return group
+}
+
+// googleWorkspaceDecode decodes a field that the Admin SDK leaves as untyped JSON
+func googleWorkspaceDecode(value interface{}, target interface{}) bool {
+	if value == nil {
+		return false
+	}
+
+	data, err := json.Marshal(value)
+	if err != nil {
+		return false
+	}
+
+	return json.Unmarshal(data, target) == nil
+}
+
+func googleWorkspacePrimaryPhone(value interface{}) (string, string) {
+	phones := []admin.UserPhone{}
+	if !googleWorkspaceDecode(value, &phones) || len(phones) == 0 {
+		return "", ""
+	}
+
+	phone := phones[0].Value
+	for _, item := range phones {
+		if item.Primary {
+			phone = item.Value
+			break
+		}
+	}
+
+	phone = strings.TrimSpace(phone)
+	if strings.HasPrefix(phone, "+") {
+		nationalNumber, regionCode := util.ParseE164Phone(phone)
+		if regionCode != "" {
+			return nationalNumber, regionCode
+		}
+	}
+	return phone, ""
+}
+
+func googleWorkspacePrimaryOrganization(value interface{}) *admin.UserOrganization {
+	organizations := []admin.UserOrganization{}
+	if !googleWorkspaceDecode(value, &organizations) || len(organizations) == 0 {
+		return nil
+	}
+
+	for i := range organizations {
+		if organizations[i].Primary {
+			return &organizations[i]
+		}
+	}
+	return &organizations[0]
+}
+
+// googleWorkspaceAddresses returns the lines of the primary address and all the addresses, primary first
+func googleWorkspaceAddresses(value interface{}) ([]string, []*Address) {
+	gwAddresses := []admin.UserAddress{}
+	if !googleWorkspaceDecode(value, &gwAddresses) {
+		return []string{}, []*Address{}
+	}
+
+	lines := []string{}
+	addresses := []*Address{}
+	for _, gwAddress := range gwAddresses {
+		address := &Address{
+			Tag:     gwAddress.Type,
+			Line1:   gwAddress.StreetAddress,
+			Line2:   gwAddress.ExtendedAddress,
+			City:    gwAddress.Locality,
+			State:   gwAddress.Region,
+			ZipCode: gwAddress.PostalCode,
+			Region:  gwAddress.CountryCode,
+		}
+		if address.Tag == "custom" {
+			address.Tag = gwAddress.CustomType
+		}
+
+		// An address entered as free text only has the formatted form
+		if address.Line1 == "" && address.City == "" && gwAddress.Formatted != "" {
+			formatted := strings.Split(strings.TrimSpace(gwAddress.Formatted), "\n")
+			address.Line1 = strings.TrimSpace(formatted[0])
+			address.Line2 = strings.TrimSpace(strings.Join(formatted[1:], ", "))
+		}
+		if address.Line1 == "" && address.Line2 == "" && address.City == "" && address.ZipCode == "" && address.Region == "" {
+			continue
+		}
+
+		if gwAddress.Primary {
+			addresses = append([]*Address{address}, addresses...)
+		} else {
+			addresses = append(addresses, address)
+		}
+	}
+
+	if len(addresses) > 0 {
+		primary := addresses[0]
+		parts := []string{}
+		for _, part := range []string{primary.Line2, primary.City, primary.State, primary.ZipCode, primary.Region} {
+			if part != "" {
+				parts = append(parts, part)
+			}
+		}
+		for _, line := range []string{primary.Line1, strings.Join(parts, ", ")} {
+			if line != "" {
+				lines = append(lines, line)
+			}
+		}
+	}
+	return lines, addresses
 }

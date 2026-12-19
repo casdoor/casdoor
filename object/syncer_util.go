@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -292,6 +293,15 @@ func (syncer *Syncer) setUserByKeyValue(user *User, key string, value string) {
 		_ = unmarshalJSON(value, &user.MfaAccounts)
 	case "MfaItems":
 		_ = unmarshalJSON(value, &user.MfaItems)
+	case "Addresses":
+		_ = unmarshalJSON(value, &user.Addresses)
+	case "Groups":
+		user.Groups = []string{}
+		for _, group := range strings.Split(value, ",") {
+			if group = strings.TrimSpace(group); group != "" {
+				user.Groups = append(user.Groups, group)
+			}
+		}
 	}
 }
 
@@ -479,6 +489,12 @@ func (syncer *Syncer) GetMapFromOriginalUser(user *OriginalUser) map[string]stri
 	m["ManagedAccounts"] = marshalToJSONString(user.ManagedAccounts)
 	m["MfaAccounts"] = marshalToJSONString(user.MfaAccounts)
 	m["MfaItems"] = marshalToJSONString(user.MfaItems)
+	m["Addresses"] = marshalToJSONString(user.Addresses)
+
+	// Sorted so that only a change of the membership changes the hash
+	groups := append([]string{}, user.Groups...)
+	sort.Strings(groups)
+	m["Groups"] = strings.Join(groups, ",")
 
 	m2 := map[string]string{}
 	for _, tableColumn := range syncer.TableColumns {

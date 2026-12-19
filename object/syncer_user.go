@@ -122,12 +122,24 @@ func (syncer *Syncer) updateUserForOriginalFields(user *User, key string) (bool,
 		columns = append(columns, "is_forbidden")
 	}
 
+	// syncUserGroups() updates the groups of these syncers, keeping the groups assigned in Casdoor
+	if syncer.syncsUserGroups() {
+		columns = util.DeleteVal(columns, "groups")
+	}
+
 	affected, err := ormer.Engine.Where(key+" = ? and owner = ?", syncer.getUserValue(&oldUser, key), oldUser.Owner).Cols(columns...).Update(user)
 	if err != nil {
 		return false, err
 	}
 
 	if affected != 0 {
+		if util.InSlice(columns, "groups") {
+			_, err = userEnforcer.UpdateGroupsForUser(user.GetId(), user.Groups)
+			if err != nil {
+				return true, err
+			}
+		}
+
 		triggerUserForbiddenWebhook(&oldUser, user, columns)
 		triggerUserDeletedWebhook(&oldUser, user, columns)
 
