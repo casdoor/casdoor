@@ -141,6 +141,7 @@ func InitAPI() {
 	web.Router("/api/get-idp-discovery", &controllers.ApiController{}, "GET:GetIdpDiscovery")
 	web.Router("/api/update-provider", &controllers.ApiController{}, "POST:UpdateProvider")
 	web.Router("/api/add-provider", &controllers.ApiController{}, "POST:AddProvider")
+	web.Router("/api/copy-provider", &controllers.ApiController{}, "POST:CopyProvider")
 	web.Router("/api/delete-provider", &controllers.ApiController{}, "POST:DeleteProvider")
 
 	web.Router("/api/get-marketplace-index", &controllers.ApiController{}, "GET:GetMarketplaceIndex")

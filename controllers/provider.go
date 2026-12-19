@@ -16,6 +16,7 @@ package controllers
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/beego/beego/v2/core/utils/pagination"
 	"github.com/casdoor/casdoor/conf"
@@ -297,6 +298,56 @@ func (c *ApiController) AddProvider() {
 
 	c.Data["json"] = WrapActionResponse(object.AddProvider(&provider))
 	c.ServeJSON()
+}
+
+// CopyProvider
+// @Title CopyProvider
+// @Tag Provider API
+// @Description copy a provider, keeping its secrets, under a new name
+// @Param   id     query    string  true        "The id ( owner/name ) of the provider"
+// @Success 200 {object} object.Provider The Response object
+// @router /copy-provider [post]
+func (c *ApiController) CopyProvider() {
+	id := c.Ctx.Input.Query("id")
+
+	provider, err := object.GetProvider(id)
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+	if provider == nil {
+		c.ResponseError(fmt.Sprintf(c.T("auth:The provider: %s does not exist"), id))
+		return
+	}
+
+	ok := c.requireProviderSavePermission(provider)
+	if !ok {
+		return
+	}
+
+	count, err := object.GetProviderCount("", "", "")
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	err = checkQuotaForProvider(int(count))
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	provider.Name = fmt.Sprintf("%s_%s", provider.Name, util.GetRandomName())
+	provider.CreatedTime = util.GetCurrentTime()
+	provider.DisplayName = fmt.Sprintf("Copy Provider - %s", provider.Name)
+
+	_, err = object.AddProvider(provider)
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	c.ResponseOk(c.getMaskedProvider(provider, true))
 }
 
 // DeleteProvider
