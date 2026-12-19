@@ -81,6 +81,22 @@ func GetConfigBool(key string) bool {
 	}
 }
 
+// GetListenAddress reads a server port config item, e.g. "1812" (all interfaces), "127.0.0.1:1812",
+// or "" / "0" / a negative number to disable the server, in which case it returns "".
+func GetListenAddress(key string) string {
+	value := strings.TrimSpace(GetConfigString(key))
+	if strings.Contains(value, ":") {
+		return value
+	}
+
+	port, err := strconv.Atoi(value)
+	if err != nil || port <= 0 {
+		return ""
+	}
+
+	return fmt.Sprintf("0.0.0.0:%d", port)
+}
+
 func GetConfigInt64(key string) (int64, error) {
 	value := GetConfigString(key)
 	num, err := strconv.ParseInt(value, 10, 64)

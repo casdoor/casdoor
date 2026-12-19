@@ -124,9 +124,14 @@ func getClientOrganization(client *object.RadiusClient, organization string) (st
 }
 
 func StartRadiusServer() {
+	address := conf.GetListenAddress("radiusServerPort")
+	if address == "" {
+		return
+	}
+
 	secret := conf.GetConfigString("radiusSecret")
 	server := radius.PacketServer{
-		Addr:         "0.0.0.0:" + conf.GetConfigString("radiusServerPort"),
+		Addr:         address,
 		Handler:      radius.HandlerFunc(handlerRadius),
 		SecretSource: &radiusSecretSource{globalSecret: []byte(secret)},
 	}
