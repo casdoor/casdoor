@@ -27,8 +27,6 @@ import (
 
 // apiAliases are APIs that integrations often guess, with the API that does the same
 var apiAliases = map[string]string{
-	"/api/get-user-by-email":    "/api/get-user?owner=<organization>&email=<email>",
-	"/api/get-user-by-phone":    "/api/get-user?owner=<organization>&phone=<phone>",
 	"/api/get-user-by-id":       "/api/get-user?owner=<organization>&userId=<id>",
 	"/api/get-user-by-name":     "/api/get-user?id=<organization>/<name>",
 	"/api/get-user-by-username": "/api/get-user?id=<organization>/<name>",

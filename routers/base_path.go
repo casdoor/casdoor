@@ -49,8 +49,19 @@ func RequestPathMiddleware(next http.Handler) http.Handler {
 			}
 			r.RequestURI = r.URL.RequestURI()
 		}
+		if api, ok := apiPathAliases[r.URL.Path]; ok {
+			r.URL.Path = api
+			r.URL.RawPath = ""
+		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// apiPathAliases are APIs that integrations often guess and that take the same parameters as an existing API; they are
+// served by it, with its authorization. The record keeps the path that was called.
+var apiPathAliases = map[string]string{
+	"/api/get-user-by-email": "/api/get-user",
+	"/api/get-user-by-phone": "/api/get-user",
 }
 
 func cleanRequestPath(r *http.Request) {
