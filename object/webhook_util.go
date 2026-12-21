@@ -64,7 +64,7 @@ func sendWebhook(webhook *Webhook, record *Record, extendedUser *User) (int, str
 	} else {
 		type RecordEx struct {
 			Record
-			ExtendedUser *User `xorm:"-" json:"extendedUser"`
+			ExtendedUser *User `xorm:"-" json:"extendedUser,omitempty"`
 		}
 		recordEx := &RecordEx{
 			Record:       *record,
