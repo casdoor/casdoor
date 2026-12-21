@@ -78,6 +78,21 @@ func getSimilarApi(urlPath string) string {
 	return best
 }
 
+// getApiMethods are the methods the API at the request's path accepts, none when the path is not an API
+func getApiMethods(ctx *context.Context) []string {
+	method := ctx.Request.Method
+	defer func() { ctx.Request.Method = method }()
+
+	var methods []string
+	for _, m := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete} {
+		ctx.Request.Method = m
+		if _, ok := web.BeeApp.Handlers.FindRouter(ctx); ok {
+			methods = append(methods, m)
+		}
+	}
+	return methods
+}
+
 // NotFoundApiFilter answers an API that doesn't exist with a JSON error instead of the HTML 404 page, and names the API
 // that was likely meant. It runs before the authorization, so that a caller without the right to the path learns that
 // it does not exist instead of "Unauthorized operation". The calls with credentials are recorded: they come from an
@@ -92,13 +107,33 @@ func NotFoundApiFilter(ctx *context.Context) {
 		return
 	}
 
-	msg := fmt.Sprintf("the API: %s %s does not exist", ctx.Request.Method, urlPath)
-	if similar := getSimilarApi(urlPath); similar != "" {
-		msg += fmt.Sprintf(", did you mean %s", similar)
+	statusCode := http.StatusNotFound
+	var msg string
+	if methods := getApiMethods(ctx); len(methods) != 0 {
+		if ctx.Request.Method == http.MethodOptions {
+			return
+		}
+		// e.g. the Streamable HTTP transport of MCP requires 405 for GET /api/mcp
+		statusCode = http.StatusMethodNotAllowed
+		ctx.Output.Header("Allow", strings.Join(methods, ", "))
+		msg = fmt.Sprintf("the API: %s only accepts %s, not %s", urlPath, strings.Join(methods, ", "), ctx.Request.Method)
+	} else {
+		msg = fmt.Sprintf("the API: %s %s does not exist", ctx.Request.Method, urlPath)
+		if similar := getSimilarApi(urlPath); similar != "" {
+			msg += fmt.Sprintf(", did you mean %s", similar)
+		}
+		msg += ", see /swagger for the list of APIs"
 	}
-	msg += ", see /swagger for the list of APIs"
-	ctx.Output.SetStatus(http.StatusNotFound)
-	responseError(ctx, msg)
+	ctx.Output.SetStatus(statusCode)
+	if statusCode == http.StatusMethodNotAllowed {
+		// not through responseError, which turns errors of MCP paths into an authentication challenge
+		err := ctx.Output.JSON(Response{Status: "error", Msg: msg}, true, false)
+		if err != nil {
+			panic(err)
+		}
+	} else {
+		responseError(ctx, msg)
+	}
 
 	username := getUsername(ctx)
 	if username == "" {
@@ -112,7 +147,7 @@ func NotFoundApiFilter(ctx *context.Context) {
 	if err != nil {
 		return
 	}
-	record.StatusCode = http.StatusNotFound
+	record.StatusCode = statusCode
 	record.Response = fmt.Sprintf("{status:\"error\", msg:\"%s\"}", msg)
 	util.SafeGoroutine(func() {
 		object.AddRecord(record)
