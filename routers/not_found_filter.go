@@ -134,7 +134,8 @@ func NotFoundApiFilter(ctx *context.Context) {
 	}
 
 	username := getUsername(ctx)
-	if username == "" {
+	// MCP clients probe GET /api/mcp as the protocol asks, it is not an error of the integration
+	if username == "" || (statusCode == http.StatusMethodNotAllowed && isMcpRequest(urlPath)) {
 		return
 	}
 	record, err := object.NewRecord(ctx)
