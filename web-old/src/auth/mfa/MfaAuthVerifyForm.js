@@ -16,7 +16,7 @@ import React, {Fragment, useState} from "react";
 import i18next from "i18next";
 import {Button, Input} from "antd";
 import * as AuthBackend from "../AuthBackend";
-import {EmailMfaType, PushMfaType, RecoveryMfaType, SmsMfaType, TotpMfaType} from "../MfaSetupPage";
+import {EmailMfaType, PushMfaType, RadiusMfaType, RecoveryMfaType, SmsMfaType, TotpMfaType} from "../MfaSetupPage";
 import {mfaAuth} from "./MfaVerifyForm";
 import MfaVerifySmsForm from "./MfaVerifySmsForm";
 import MfaVerifyTotpForm from "./MfaVerifyTotpForm";
@@ -25,6 +25,18 @@ import MfaVerifyPushForm from "./MfaVerifyPushForm";
 
 export const NextMfa = "NextMfa";
 export const RequiredMfa = "RequiredMfa";
+
+/** The link back from the recovery step returns to this factor, so it must name that factor. */
+function getBackLabel(mfaType) {
+  switch (mfaType) {
+  case SmsMfaType: return i18next.t("mfa:Use SMS");
+  case TotpMfaType: return i18next.t("mfa:Use Authenticator App");
+  case EmailMfaType: return i18next.t("mfa:Use Email");
+  case PushMfaType: return i18next.t("mfa:Use Push Notification");
+  case RadiusMfaType: return i18next.t("mfa:Use Radius");
+  default: return i18next.t("general:Back");
+  }
+}
 
 export function MfaAuthVerifyForm({formValues, authParams, mfaProps, application, onSuccess, onFail}) {
   formValues.password = "";
@@ -150,11 +162,10 @@ export function MfaAuthVerifyForm({formValues, authParams, mfaProps, application
           }}>{i18next.t("forget:Verify")}
         </Button>
         <span style={{float: "right"}}>
-          {i18next.t("mfa:Have problems?")}
           <a onClick={() => {
             setMfaType(mfaProps.mfaType);
           }}>
-            {i18next.t("mfa:Use SMS verification code")}
+            {getBackLabel(mfaProps.mfaType)}
           </a>
         </span>
       </div>
