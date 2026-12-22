@@ -1638,7 +1638,7 @@
     "Have problems?": "Có vấn đề?",
     "Multi-factor authentication": "Xác thực đa yếu tố",
     "Multi-factor recover": "Khôi phục đa yếu tố",
-    "Multi-factor recover description": "Mô tả khôi phục đa yếu tố",
+    "Multi-factor recover description": "Nếu bạn không thể truy cập thiết bị của mình, hãy nhập mã khôi phục xác thực đa yếu tố để xác nhận danh tính của bạn",
     "Or copy the secret to your Authenticator App": "Hoặc sao chép bí mật vào ứng dụng xác thực của bạn",
     "Please bind your email first, the system will automatically uses the mail for multi-factor authentication": "Vui lòng liên kết email trước, hệ thống sẽ tự động sử dụng email cho xác thực đa yếu tố",
     "Please bind your phone first, the system automatically uses the phone for multi-factor authentication": "Vui lòng liên kết điện thoại trước, hệ thống sẽ tự động sử dụng điện thoại cho xác thực đa yếu tố",

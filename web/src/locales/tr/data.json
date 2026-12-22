@@ -1638,7 +1638,7 @@
     "Have problems?": "Sorun mu var?",
     "Multi-factor authentication": "Çok faktörlü kimlik doğrulama",
     "Multi-factor recover": "Çok faktörlü kurtarma",
-    "Multi-factor recover description": "Çok faktörlü kurtarma açıklaması",
+    "Multi-factor recover description": "Cihazınıza erişemiyorsanız, kimliğinizi doğrulamak için çok faktörlü kimlik doğrulama kurtarma kodunuzu girin",
     "Or copy the secret to your Authenticator App": "Veya gizli anahtarı Authenticator uygulamanıza kopyalayın",
     "Please bind your email first, the system will automatically uses the mail for multi-factor authentication": "Lütfen önce e-postanızı bağlayın, sistem çok faktörlü kimlik doğrulama için otomatik olarak e-postayı kullanacaktır",
     "Please bind your phone first, the system automatically uses the phone for multi-factor authentication": "Lütfen önce telefonunuzu bağlayın, sistem çok faktörlü kimlik doğrulama için otomatik olarak telefonu kullanacaktır",

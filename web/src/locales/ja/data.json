@@ -1638,7 +1638,7 @@
     "Have problems?": "問題がありますか？",
     "Multi-factor authentication": "多要素認証",
     "Multi-factor recover": "多要素リカバリー",
-    "Multi-factor recover description": "多要素リカバリー説明",
+    "Multi-factor recover description": "デバイスにアクセスできない場合は、多要素認証のリカバリーコードを入力して本人確認を行ってください",
     "Or copy the secret to your Authenticator App": "またはシークレットを認証アプリにコピーしてください",
     "Please bind your email first, the system will automatically uses the mail for multi-factor authentication": "最初にメールをバインドしてください。システムは自動的にメールを多要素認証に使用します",
     "Please bind your phone first, the system automatically uses the phone for multi-factor authentication": "最初に電話をバインドしてください。システムは自動的に電話を多要素認証に使用します",

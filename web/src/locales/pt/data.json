@@ -1638,7 +1638,7 @@
     "Have problems?": "Está com problemas?",
     "Multi-factor authentication": "Autenticação multifator",
     "Multi-factor recover": "Recuperação de autenticação multifator",
-    "Multi-factor recover description": "Descrição da recuperação de autenticação multifator",
+    "Multi-factor recover description": "Se você não consegue acessar o seu dispositivo, insira o código de recuperação da autenticação multifator para confirmar a sua identidade",
     "Or copy the secret to your Authenticator App": "Ou copie o segredo para seu aplicativo autenticador",
     "Please bind your email first, the system will automatically uses the mail for multi-factor authentication": "Por favor, vincule seu e-mail primeiro. O sistema usará automaticamente o e-mail para autenticação multifator",
     "Please bind your phone first, the system automatically uses the phone for multi-factor authentication": "Por favor, vincule seu telefone primeiro. O sistema usará automaticamente o telefone para autenticação multifator",

@@ -1638,7 +1638,7 @@
     "Have problems?": "Є проблеми?",
     "Multi-factor authentication": "Багатофакторна автентифікація",
     "Multi-factor recover": "Багатофакторне відновлення",
-    "Multi-factor recover description": "Опис багатофакторного відновлення",
+    "Multi-factor recover description": "Якщо ви не маєте доступу до свого пристрою, введіть код відновлення багатофакторної автентифікації, щоб підтвердити свою особу",
     "Or copy the secret to your Authenticator App": "Або скопіюйте секрет у застосунок-автентифікатор",
     "Please bind your email first, the system will automatically uses the mail for multi-factor authentication": "Спочатку прив’яжіть свою електронну адресу, система автоматично використовуватиме її для багатофакторної автентифікації",
     "Please bind your phone first, the system automatically uses the phone for multi-factor authentication": "Спочатку прив’яжіть свій телефон, система автоматично використовує телефон для багатофакторної автентифікації",
