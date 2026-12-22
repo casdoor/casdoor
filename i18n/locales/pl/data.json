@@ -135,7 +135,7 @@
     "Username cannot be an email address": "Nazwa użytkownika nie może być adresem email",
     "Username cannot contain white spaces": "Nazwa użytkownika nie może zawierać spacji",
     "Username cannot start with a digit": "Nazwa użytkownika nie może zaczynać się od cyfry",
-    "Username is too long (maximum is 255 characters).": "Nazwa użytkownika jest za długa (maksymalnie 255 znaków).",
+    "Username is too long (maximum is 100 characters).": "Nazwa użytkownika jest za długa (maksymalnie 100 znaków).",
     "Username must have at least 2 characters": "Nazwa użytkownika musi mieć co najmniej 2 znaki",
     "Username supports email format. Also The username may only contain alphanumeric characters, underlines or hyphens, cannot have consecutive hyphens or underlines, and cannot begin or end with a hyphen or underline. Also pay attention to the email format.": "Nazwa użytkownika obsługuje format email. Również nazwa użytkownika może zawierać tylko znaki alfanumeryczne, podkreślenia lub myślniki, nie może mieć kolejnych myślników lub podkreśleń i nie może zaczynać się ani kończyć myślnikiem lub podkreśleniem. Zwróć też uwagę na format email.",
     "You have entered the wrong password or code too many times, please wait for %d minutes and try again": "Wprowadziłeś złe hasło lub kod zbyt wiele razy, poczekaj %d minut i spróbuj ponownie",
