@@ -199,6 +199,16 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 	authorizationEndpoint := fmt.Sprintf("%s/login/oauth/authorize", originFrontend)
 	dcrOrg := "built-in"
 	cimdOrg := ""
+	if applicationName == "" {
+		// the origin-root documents stand for the organization set by dcrDefaultOrganization, so that a client that only
+		// knows the global issuer finds where to register
+		defaultOrg := GetDcrDefaultOrganization()
+		if defaultOrg != "built-in" {
+			registrationEndpoint, authorizationEndpoint = getOrganizationEndpoints(registrationEndpoint, authorizationEndpoint, defaultOrg)
+			dcrOrg = defaultOrg
+			cimdOrg = defaultOrg
+		}
+	}
 	requirePar := false
 	var authorizationDetailsTypes []string
 
@@ -301,8 +311,8 @@ func GetOidcDiscoveryByOrganization(host string, organizationName string) (*Oidc
 
 	oidcDiscovery := GetOidcDiscovery(host, "")
 	oidcDiscovery.Issuer = GetOrganizationIssuer(host, organization.Name)
-	_, originBackend := GetOriginFromHost(host)
-	oidcDiscovery.RegistrationEndpoint, oidcDiscovery.AuthorizationEndpoint = getOrganizationEndpoints(fmt.Sprintf("%s/api/oauth/register", originBackend), oidcDiscovery.AuthorizationEndpoint, organization.Name)
+	originFrontend, originBackend := GetOriginFromHost(host)
+	oidcDiscovery.RegistrationEndpoint, oidcDiscovery.AuthorizationEndpoint = getOrganizationEndpoints(fmt.Sprintf("%s/api/oauth/register", originBackend), fmt.Sprintf("%s/login/oauth/authorize", originFrontend), organization.Name)
 	if !IsDynamicClientRegistrationEnabled(organization.Name) {
 		oidcDiscovery.RegistrationEndpoint = ""
 	}
