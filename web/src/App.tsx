@@ -217,8 +217,9 @@ function RequireAuth({children}: {children: React.ReactNode}) {
   }
   if (account === null) {
     const lastOrg = localStorage.getItem("lastLoginOrg");
-    const to = lastOrg && lastOrg !== "built-in" ? `/login/${lastOrg}` : "/login";
-    return <Navigate to={to} replace state={{from: location.pathname + location.search}} />;
+    const remembered = Boolean(lastOrg && lastOrg !== "built-in");
+    const to = remembered ? `/login/${lastOrg}` : "/login";
+    return <Navigate to={to} replace state={{from: location.pathname + location.search, lastLoginOrg: remembered}} />;
   }
   // the console stays closed until a flagged account has picked a new password
   if (account.needUpdatePassword) {

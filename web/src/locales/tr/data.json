@@ -1602,6 +1602,7 @@
     "Set the password of the administrator admin to finish the setup": "Kurulumu tamamlamak için yönetici admin parolasını belirleyin",
     "Sign In": "Oturum aç",
     "Sign in again": "Tekrar giriş yap",
+    "Sign in to another organization": "Başka bir kuruluşta oturum açın",
     "Sign in with Face ID": "Face ID ile oturum aç",
     "Sign in with Telegram": "Telegram ile giriş yap",
     "Sign in with UKey or certificate": "UKey veya sertifikayla giriş yap",

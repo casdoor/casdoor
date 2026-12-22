@@ -1605,6 +1605,7 @@
     "Set the password of the administrator admin to finish the setup": "设置管理员 admin 的密码以完成安装",
     "Sign In": "登录",
     "Sign in again": "重新登录",
+    "Sign in to another organization": "登录其他组织",
     "Sign in with Face ID": "人脸登录",
     "Sign in with Telegram": "使用Telegram登录",
     "Sign in with UKey or certificate": "使用 UKey 或证书登录",

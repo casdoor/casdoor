@@ -769,6 +769,14 @@ export default function LoginPage({type = "login", application: applicationProp,
   const clearError = (field: string) =>
     setSigninErrors((prev) => (prev[field] ? {...prev, [field]: false} : prev));
 
+  // The console sends a signed-out visitor to the last organization signed in to in this
+  // browser, which may not be the visitor's own (built-in/admin after testing an app's users).
+  const showOtherOrganizationLink = type === "login" && !!owner && (location.state as any)?.lastLoginOrg === true;
+  const signInToOtherOrganization = () => {
+    localStorage.removeItem("lastLoginOrg");
+    navigate("/login", {replace: true, state: {from: (location.state as any)?.from}});
+  };
+
   /** the organization is encoded in the client id or the path, so keep the query string */
   const switchLoginOrganization = (name: string) => {
     const searchParams = new URLSearchParams(window.location.search);
@@ -898,6 +906,7 @@ export default function LoginPage({type = "login", application: applicationProp,
         if (res.status === "ok" && res.data === NextSignup) {
           goToCodeSignup(res.data2, values.code);
         } else if (res.status === "ok") {
+          localStorage.setItem("lastLoginOrg", values?.organization || "");
           checkMfa(res, values, oAuthParams, (ok) => handleLoginResult(ok, values, oAuthParams));
         } else if (values.signinMethod === "Magic link" && !values.username) {
           setMagicLinkError(res.msg);
@@ -909,10 +918,7 @@ export default function LoginPage({type = "login", application: applicationProp,
           onRejected();
         }
       })
-      .finally(() => {
-        localStorage.setItem("lastLoginOrg", values?.organization || "");
-        stopLoading();
-      });
+      .finally(stopLoading);
   };
 
   /**
@@ -1913,6 +1919,18 @@ export default function LoginPage({type = "login", application: applicationProp,
               .map(renderSigninItem)}
           </div>
         )}
+
+        {showOtherOrganizationLink ? (
+          <p className="text-center text-sm">
+            <button
+              type="button"
+              className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              onClick={signInToOtherOrganization}
+            >
+              {i18next.t("login:Sign in to another organization")}
+            </button>
+          </p>
+        ) : null}
 
         {wechatOnLoginPage ? (
           <div className="space-y-4">
