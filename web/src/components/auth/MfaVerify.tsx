@@ -127,7 +127,7 @@ export function MfaVerify({formValues, authParams, mfaProps, application, onSucc
           {i18next.t("forget:Verify")}
         </Button>
         <Button variant="link" className="w-full" onClick={() => setUseRecovery(false)}>
-          {i18next.t("mfa:Have problems?")} {i18next.t("mfa:Use SMS verification code")}
+          {getSwitchLabel(selected?.mfaType) || i18next.t("general:Back")}
         </Button>
       </div>
     );
