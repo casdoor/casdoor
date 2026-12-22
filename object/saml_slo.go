@@ -43,16 +43,32 @@ const (
 
 	samlLogoutRequestPrefix = "logout_request:"
 	samlLogoutRequestTtl    = time.Hour
+	samlLogoutMaxClockSkew  = 5 * time.Minute
 )
 
 type SamlLogoutRequest struct {
-	XMLName        xml.Name `xml:"urn:oasis:names:tc:SAML:2.0:protocol LogoutRequest"`
-	ID             string   `xml:"ID,attr"`
-	Issuer         string   `xml:"urn:oasis:names:tc:SAML:2.0:assertion Issuer"`
-	NameId         string   `xml:"urn:oasis:names:tc:SAML:2.0:assertion NameID"`
-	SessionIndexes []string `xml:"urn:oasis:names:tc:SAML:2.0:protocol SessionIndex"`
+	XMLName        xml.Name  `xml:"urn:oasis:names:tc:SAML:2.0:protocol LogoutRequest"`
+	ID             string    `xml:"ID,attr"`
+	IssueInstant   time.Time `xml:"IssueInstant,attr"`
+	NotOnOrAfter   time.Time `xml:"NotOnOrAfter,attr"`
+	Issuer         string    `xml:"urn:oasis:names:tc:SAML:2.0:assertion Issuer"`
+	NameId         string    `xml:"urn:oasis:names:tc:SAML:2.0:assertion NameID"`
+	SessionIndexes []string  `xml:"urn:oasis:names:tc:SAML:2.0:protocol SessionIndex"`
 
 	IsSigned bool `xml:"-"`
+}
+
+// checkSamlLogoutMessageTime rejects logout messages that expired or were issued too long ago,
+// tolerating a small clock skew between the sender and Casdoor
+func checkSamlLogoutMessageTime(issueInstant time.Time, notOnOrAfter time.Time) error {
+	now := time.Now()
+	if !issueInstant.IsZero() && now.Sub(issueInstant) > samlLogoutMaxClockSkew {
+		return fmt.Errorf("err: the SAML logout message was issued at %s, which is too long ago", issueInstant.Format(time.RFC3339))
+	}
+	if !notOnOrAfter.IsZero() && now.After(notOnOrAfter.Add(samlLogoutMaxClockSkew)) {
+		return fmt.Errorf("err: the SAML logout message expired at %s", notOnOrAfter.Format(time.RFC3339))
+	}
+	return nil
 }
 
 func getSamlSingleLogoutLocation(application *Application, host string) string {
@@ -84,6 +100,10 @@ func ParseSamlLogoutRequest(application *Application, samlRequest string, rawQue
 	if request.NameId == "" {
 		return nil, fmt.Errorf("err: SAML request doesn't have <saml:NameID> in <samlp:LogoutRequest>")
 	}
+	err = checkSamlLogoutMessageTime(request.IssueInstant, request.NotOnOrAfter)
+	if err != nil {
+		return nil, err
+	}
 
 	request.IsSigned = isSigned
 	return &request, nil
@@ -112,6 +132,11 @@ func CheckSamlLogoutResponse(application *Application, samlResponse string, rawQ
 	}
 	if response.Status == nil || response.Status.StatusCode == nil || response.Status.StatusCode.Value != samlStatusSuccess {
 		return fmt.Errorf("err: the SP failed to log out")
+	}
+	// An expired response must not consume the pending LogoutRequest it names
+	err = checkSamlLogoutMessageTime(response.IssueInstant, time.Time{})
+	if err != nil {
+		return err
 	}
 
 	// It must answer a LogoutRequest Casdoor sent to this application, and only once
