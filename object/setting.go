@@ -58,6 +58,10 @@ type Setting struct {
 	// a global (admin-owned) Storage provider used by the applications that do not list a Storage provider of their own
 	DefaultStorageProvider string `xorm:"varchar(100)" json:"defaultStorageProvider"`
 
+	// the organization that a dynamic client registration without an organization goes to and that the discovery
+	// documents at the origin root stand for, built-in when empty
+	DcrDefaultOrganization string `xorm:"varchar(100)" json:"dcrDefaultOrganization"`
+
 	// the elements (e.g. iframe, video) and the URL prefixes of the files they load that organization admins may use
 	// in the custom HTML of applications, besides the built-in layout and text elements and file hosts
 	CustomHtmlAllowedTags []string `xorm:"mediumtext" json:"customHtmlAllowedTags"`
@@ -165,6 +169,17 @@ func (setting *Setting) check() error {
 		}
 	}
 
+	setting.DcrDefaultOrganization = strings.TrimSpace(setting.DcrDefaultOrganization)
+	if setting.DcrDefaultOrganization != "" {
+		organization, err := getOrganization("admin", setting.DcrDefaultOrganization)
+		if err != nil {
+			return err
+		}
+		if organization == nil {
+			return fmt.Errorf("the organization: %s does not exist", setting.DcrDefaultOrganization)
+		}
+	}
+
 	tags := []string{}
 	for _, tag := range setting.CustomHtmlAllowedTags {
 		tag = strings.ToLower(strings.Trim(strings.TrimSpace(tag), "<>/ "))
@@ -216,6 +231,7 @@ func (setting *Setting) apply() {
 	conf.SetShowCloudPromotion(setting.ShowCloudPromotion)
 	conf.SetHasDefaultEmailProvider(setting.DefaultEmailProvider != "")
 	conf.SetCustomHtmlAllowed(setting.CustomHtmlAllowedTags, setting.CustomHtmlAllowedUrls)
+	dcrDefaultOrganization.Store(setting.DcrDefaultOrganization)
 
 	updatedTime, _ := time.Parse(time.RFC3339, setting.UpdatedTime)
 	currentHeadHtml.Store(&headHtmlState{html: setting.HeadHtml, updatedTime: updatedTime})

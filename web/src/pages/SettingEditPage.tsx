@@ -1,6 +1,7 @@
 import * as React from "react";
 import i18next from "i18next";
 import {SimpleEditPage, type EditField} from "@/components/crud/SimpleEditPage";
+import * as OrganizationBackend from "@/backend/OrganizationBackend";
 import * as ProviderBackend from "@/backend/ProviderBackend";
 import * as SettingBackend from "@/backend/SettingBackend";
 import * as Conf from "@/Conf";
@@ -10,12 +11,18 @@ export default function SettingEditPage() {
   const {account, setAccount} = useAccount();
   const [emailProviders, setEmailProviders] = React.useState<any[]>([]);
   const [storageProviders, setStorageProviders] = React.useState<any[]>([]);
+  const [organizations, setOrganizations] = React.useState<{name: string; displayName: string}[]>([]);
 
   React.useEffect(() => {
     ProviderBackend.getProviders("admin").then((res) => {
       if (res.status === "ok") {
         setEmailProviders((res.data ?? []).filter((provider) => provider.owner === "admin" && provider.category === "Email"));
         setStorageProviders((res.data ?? []).filter((provider) => provider.owner === "admin" && provider.category === "Storage"));
+      }
+    });
+    OrganizationBackend.getOrganizationNames("admin").then((res: any) => {
+      if (res.status === "ok") {
+        setOrganizations(res.data ?? []);
       }
     });
   }, []);
@@ -84,6 +91,15 @@ export default function SettingEditPage() {
       options: () => [
         {value: "", label: i18next.t("general:None")},
         ...storageProviders.map((provider) => ({value: provider.name, label: provider.displayName ? `${provider.displayName} (${provider.name})` : provider.name})),
+      ],
+    },
+    {
+      type: "select",
+      name: "dcrDefaultOrganization",
+      labelKey: "setting:Default DCR organization",
+      options: () => [
+        {value: "", label: "built-in"},
+        ...organizations.filter((organization) => organization.name !== "built-in").map((organization) => ({value: organization.name, label: organization.displayName ? `${organization.displayName} (${organization.name})` : organization.name})),
       ],
     },
     {type: "tags", name: "customHtmlAllowedTags", labelKey: "setting:Allowed custom HTML elements", placeholder: "iframe, video, source"},

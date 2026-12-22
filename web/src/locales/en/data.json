@@ -2550,6 +2550,8 @@
     "Connection max idle time - Tooltip": "Close a connection that has been idle this long, behind a proxy such as Pgpool or PgBouncer set it to at most half of the proxy's idle limit, 0 means no limit",
     "Connection max lifetime": "Connection max lifetime",
     "Connection max lifetime - Tooltip": "Maximum time a connection is reused before it is closed, 0 means no limit",
+    "Default DCR organization": "Default DCR organization",
+    "Default DCR organization - Tooltip": "The organization that a dynamic client registration without the organization parameter goes to. The global discovery documents (/.well-known/openid-configuration, /.well-known/oauth-authorization-server) show its registration endpoint, authorization endpoint and support of client ID metadata documents, while the issuer and the JWKS stay the global ones. Defaults to built-in",
     "Default Email provider": "Default Email provider",
     "Default Email provider - Tooltip": "A global Email provider used by the applications that do not list an Email provider of their own, e.g. for their verification codes. An application's own Email provider always comes first",
     "Default Storage provider": "Default Storage provider",

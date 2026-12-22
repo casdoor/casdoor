@@ -43,7 +43,7 @@ func (c *ApiController) getBearerToken() string {
 // @Title DynamicClientRegister
 // @Tag OAuth API
 // @Description Register a new OAuth 2.0 client dynamically (RFC 7591)
-// @Param   organization     query    string  false        "The organization name (defaults to dcrDefaultOrganization in app.conf, built-in when not set)"
+// @Param   organization     query    string  false        "The organization name (defaults to the default DCR organization of the global setting, built-in when not set)"
 // @Param   body    body   object.DynamicClientRegistrationRequest  true        "Client registration request"
 // @Success 201 {object} object.DynamicClientRegistrationResponse
 // @Failure 400 {object} object.DcrError

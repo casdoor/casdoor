@@ -2451,6 +2451,8 @@
     "Connection max idle time - Tooltip": "この時間アイドル状態の接続を閉じます。Pgpool や PgBouncer などのプロキシ経由ではプロキシのアイドル切断時間の半分以下にしてください。0は無制限",
     "Connection max lifetime": "接続の最大有効期間",
     "Connection max lifetime - Tooltip": "接続を閉じるまでに再利用できる最大時間。0は無制限",
+    "Default DCR organization": "デフォルトの DCR 組織",
+    "Default DCR organization - Tooltip": "organization パラメーターなしの動的クライアント登録の登録先となる組織です。グローバルなディスカバリードキュメント（/.well-known/openid-configuration、/.well-known/oauth-authorization-server）はこの組織の登録エンドポイント、認可エンドポイント、クライアント ID メタデータドキュメントのサポートを示し、issuer と JWKS はグローバルのままです。デフォルトは built-in",
     "Default Email provider": "デフォルトのメールプロバイダー",
     "Default Email provider - Tooltip": "独自のメールプロバイダーを設定していないアプリケーションが、確認コードなどの送信に使うグローバルなメールプロバイダー。アプリケーション自身のメールプロバイダーが常に優先されます",
     "Default Storage provider": "デフォルトのストレージプロバイダー",

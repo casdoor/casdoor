@@ -2451,6 +2451,8 @@
     "Connection max idle time - Tooltip": "Ferme une connexion inactive depuis cette durée ; derrière un proxy comme Pgpool ou PgBouncer, au plus la moitié de sa limite d'inactivité, 0 signifie sans limite",
     "Connection max lifetime": "Durée de vie max. d'une connexion",
     "Connection max lifetime - Tooltip": "Durée maximale de réutilisation d'une connexion avant sa fermeture, 0 signifie sans limite",
+    "Default DCR organization": "Organisation DCR par défaut",
+    "Default DCR organization - Tooltip": "L’organisation dans laquelle est créé un enregistrement dynamique de client sans le paramètre organization. Les documents de découverte globaux (/.well-known/openid-configuration, /.well-known/oauth-authorization-server) affichent son point de terminaison d’enregistrement, son point de terminaison d’autorisation et sa prise en charge des documents de métadonnées d’ID client, tandis que l’émetteur et le JWKS restent les globaux. Par défaut built-in",
     "Default Email provider": "Fournisseur d'e-mail par défaut",
     "Default Email provider - Tooltip": "Fournisseur d'e-mail global utilisé par les applications qui n'ont pas leur propre fournisseur d'e-mail, par exemple pour les codes de vérification. Le fournisseur d'e-mail propre à une application est toujours prioritaire",
     "Default Storage provider": "Fournisseur de stockage par défaut",

@@ -2451,6 +2451,8 @@
     "Connection max idle time - Tooltip": "Schließt eine Verbindung, die so lange ungenutzt war; hinter einem Proxy wie Pgpool oder PgBouncer höchstens die Hälfte seines Leerlauflimits, 0 bedeutet unbegrenzt",
     "Connection max lifetime": "Maximale Verbindungslebensdauer",
     "Connection max lifetime - Tooltip": "Maximale Zeit, die eine Verbindung wiederverwendet wird, bevor sie geschlossen wird, 0 bedeutet unbegrenzt",
+    "Default DCR organization": "Standard-DCR-Organisation",
+    "Default DCR organization - Tooltip": "Die Organisation, in der eine dynamische Client-Registrierung ohne den Parameter organization erfolgt. Die globalen Discovery-Dokumente (/.well-known/openid-configuration, /.well-known/oauth-authorization-server) zeigen ihren Registrierungs-Endpunkt, ihren Autorisierungs-Endpunkt und ihre Unterstützung von Client-ID-Metadatendokumenten, Issuer und JWKS bleiben global. Standard ist built-in",
     "Default Email provider": "Standard-E-Mail-Anbieter",
     "Default Email provider - Tooltip": "Ein globaler E-Mail-Anbieter für Anwendungen, die keinen eigenen E-Mail-Anbieter haben, z. B. für Bestätigungscodes. Der eigene E-Mail-Anbieter einer Anwendung hat immer Vorrang",
     "Default Storage provider": "Standard-Speicheranbieter",

@@ -200,7 +200,7 @@ func GetOidcDiscovery(host string, applicationName string) OidcDiscovery {
 	dcrOrg := "built-in"
 	cimdOrg := ""
 	if applicationName == "" {
-		// the origin-root documents stand for the organization set by dcrDefaultOrganization, so that a client that only
+		// the origin-root documents stand for the default DCR organization of the global setting, so that a client that only
 		// knows the global issuer finds where to register
 		defaultOrg := GetDcrDefaultOrganization()
 		if defaultOrg != "built-in" {

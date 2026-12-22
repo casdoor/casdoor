@@ -2456,6 +2456,8 @@
     "Connection max idle time - Tooltip": "连接空闲超过这么久就关闭，经Pgpool、PgBouncer等代理连接数据库时设成代理空闲断开时间的一半以下，0表示不限",
     "Connection max lifetime": "连接最长使用时间",
     "Connection max lifetime - Tooltip": "一条连接最多复用多久就关闭重连，0表示不限",
+    "Default DCR organization": "默认DCR组织",
+    "Default DCR organization - Tooltip": "不带organization参数的动态客户端注册所注册到的组织。全局发现文档（/.well-known/openid-configuration、/.well-known/oauth-authorization-server）给出这个组织的注册地址、授权地址和是否支持客户端ID元数据文档，issuer和JWKS仍是全局的。默认为built-in",
     "Default Email provider": "默认邮件提供商",
     "Default Email provider - Tooltip": "没有配置自己邮件提供商的应用用这个全局邮件提供商发验证码等邮件，应用自己配置的邮件提供商始终优先",
     "Default Storage provider": "默认存储提供商",
