@@ -344,6 +344,11 @@ func (c *ApiController) AddApplication() {
 		return
 	}
 
+	if err = object.CheckApplicationFooterEdition(&application, ""); err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
 	if err = object.CheckApplicationCryptoPolicy(&application, c.GetAcceptLanguage()); err != nil {
 		c.ResponseError(err.Error())
 		return

@@ -576,6 +576,8 @@
     "Consent records - Description": "Cada consentimiento y revocación a una aplicación se guarda con su hora, alcances e IP.",
     "Credential stuffing defense": "Defensa contra credential stuffing",
     "Credential stuffing defense - Description": "Una IP que falla en demasiadas cuentas en 10 minutos se bloquea durante un tiempo.",
+    "Custom footer": "Pie de página personalizado",
+    "Custom footer - Description": "Las páginas de inicio de sesión, registro y demás páginas de entrada muestran tu propio pie de página en lugar de \"Powered by Casdoor\".",
     "Data export and account deletion": "Exportación de datos y eliminación de cuenta",
     "Data export and account deletion - Description": "Los usuarios exportan sus datos personales y eliminan sus cuentas por sí mismos.",
     "Delegated administration": "Administración delegada",

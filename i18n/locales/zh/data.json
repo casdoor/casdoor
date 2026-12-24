@@ -157,6 +157,7 @@
     "Certificate and UKey login": "UKey 和数字证书登录",
     "Chinese SM cryptographic algorithms": "国密算法（SM2、SM3、SM4）",
     "Consent log": "授权同意留痕",
+    "Custom footer": "自定义页脚",
     "Delegated administration": "分级管理",
     "Encrypted personal fields": "敏感字段加密",
     "Exclusive sign-in": "互斥登录",

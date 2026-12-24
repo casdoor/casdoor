@@ -80,6 +80,7 @@ const (
 	FeatureCloudSignin      = "Casdoor Cloud console sign-in"
 	FeaturePqcMigration     = "Post-quantum key migration"
 	FeatureCryptoPolicy     = "CNSA 2.0 crypto policy"
+	FeatureCustomFooter     = "Custom footer"
 )
 
 const (
@@ -102,9 +103,10 @@ func getKind() string {
 // "features", e.g. a community edition license with "features": ["abac"], or a commercial edition license
 // with "features": ["form-fill"]
 var featureKeys = map[string]string{
-	FeatureAbac:        "abac",
-	FeatureFormFill:    "form-fill",
-	FeatureCloudSignin: "cloud-signin",
+	FeatureAbac:         "abac",
+	FeatureFormFill:     "form-fill",
+	FeatureCloudSignin:  "cloud-signin",
+	FeatureCustomFooter: "custom-footer",
 }
 
 var ranks = map[string]int{
@@ -163,6 +165,7 @@ func init() {
 	conf.SetEditionGetter(Get)
 	conf.SetHideUpgradesGetter(HidesUpgrades)
 	conf.SetUpgradeUrlGetter(UpgradeUrl)
+	conf.SetCustomFooterGetter(AllowsCustomFooter)
 }
 
 func mustDecodeBase64(s string) []byte {
@@ -439,6 +442,11 @@ func Allows(edition string, feature string) bool {
 		}
 	}
 	return false
+}
+
+// AllowsCustomFooter tells whether the entry pages may show the footer of the application instead of the default one
+func AllowsCustomFooter() bool {
+	return Allows(Commercial, FeatureCustomFooter)
 }
 
 // Require returns the error to show when a feature needs a higher edition than the license gives

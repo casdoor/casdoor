@@ -576,6 +576,8 @@
     "Consent records - Description": "Bir uygulamaya verilen her onay ve geri çekme; zaman, kapsam ve IP ile saklanır.",
     "Credential stuffing defense": "Kimlik bilgisi doldurma savunması",
     "Credential stuffing defense - Description": "10 dakika içinde çok fazla hesapta başarısız olan bir IP bir süre engellenir.",
+    "Custom footer": "Özel alt bilgi",
+    "Custom footer - Description": "Giriş, kayıt ve diğer giriş sayfaları \"Powered by Casdoor\" yerine kendi alt bilginizi gösterir.",
     "Data export and account deletion": "Veri dışa aktarma ve hesap silme",
     "Data export and account deletion - Description": "Kullanıcılar kişisel verilerini kendileri dışa aktarır ve hesaplarını kendileri siler.",
     "Delegated administration": "Devredilmiş yönetim",

@@ -138,6 +138,8 @@ func (c *ApiController) getEditionFeatureName(feature string) string {
 		return c.T("edition:Trusted organizations")
 	case edition.FeatureAdaptiveRisk:
 		return c.T("edition:Adaptive risk policy")
+	case edition.FeatureCustomFooter:
+		return c.T("edition:Custom footer")
 	default:
 		return feature
 	}

@@ -12,6 +12,7 @@ import {GithubCorner} from "@/components/common/GithubCorner";
 import {ThemeShowcaseBar} from "@/components/common/ThemeShowcaseBar";
 import {Loading} from "@/components/common/Loading";
 import {Header} from "@/components/layout/Header";
+import * as Conf from "@/Conf";
 import {PoweredBy} from "@/components/layout/PoweredBy";
 import {AppSidebar} from "@/components/layout/Sidebar";
 import {useAccount} from "@/hooks/use-account";
@@ -66,7 +67,9 @@ function useFooterHtml(organizationName: string | undefined): string {
 
 export function AppLayout() {
   const {account} = useAccount();
-  const footerHtml = useFooterHtml(account?.organization?.name);
+  const organizationFooterHtml = useFooterHtml(account?.organization?.name);
+  // the same footer as the entry pages: the default one unless the license allows the application's own
+  const footerHtml = Conf.AllowCustomFooter ? organizationFooterHtml : "";
   const palette = useCommandPalette();
   // the console follows the signed-in user's organization theme, title and favicon, or on
   // a demo site the Marketplace theme on show

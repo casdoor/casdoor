@@ -576,6 +576,8 @@
     "Consent records - Description": "アプリへの同意と取り消しを、時刻、スコープ、IP とともに毎回記録します。",
     "Credential stuffing defense": "クレデンシャルスタッフィング対策",
     "Credential stuffing defense - Description": "10 分以内に多数のアカウントでサインインに失敗した IP は一定時間ブロックされます。",
+    "Custom footer": "カスタムフッター",
+    "Custom footer - Description": "ログイン、登録などの入口ページに「Powered by Casdoor」の代わりに独自のフッターを表示します。",
     "Data export and account deletion": "データのエクスポートとアカウント削除",
     "Data export and account deletion - Description": "ユーザーは自分で個人データをエクスポートし、アカウントを削除できます。",
     "Delegated administration": "委任管理",

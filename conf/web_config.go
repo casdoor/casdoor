@@ -40,6 +40,13 @@ func SetUpgradeUrlGetter(getter func() string) {
 	getUpgradeUrl = getter
 }
 
+// getAllowCustomFooter is set by the edition package too
+var getAllowCustomFooter func() bool
+
+func SetCustomFooterGetter(getter func() bool) {
+	getAllowCustomFooter = getter
+}
+
 func SetShowCloudPromotion(show bool) {
 	showCloudPromotion.Store(show)
 }
@@ -101,6 +108,7 @@ type WebConfig struct {
 	Edition             string `json:"edition"`
 	HideUpgrades        bool   `json:"hideUpgrades"`
 	UpgradeUrl          string `json:"upgradeUrl"`
+	AllowCustomFooter   bool   `json:"allowCustomFooter"`
 
 	HasDefaultEmailProvider bool `json:"hasDefaultEmailProvider"`
 
@@ -153,6 +161,9 @@ func GetWebConfig() *WebConfig {
 	if !config.ThemeShowcase && getUpgradeUrl != nil {
 		config.UpgradeUrl = getUpgradeUrl()
 	}
+
+	// the entry pages show the default footer unless the license allows the application's own, the demo sites show the themes' footers
+	config.AllowCustomFooter = config.ThemeShowcase || (getAllowCustomFooter != nil && getAllowCustomFooter())
 
 	config.CustomHtmlAllowedTags = GetCustomHtmlAllowedTags()
 	config.HasDefaultEmailProvider = hasDefaultEmailProvider.Load()

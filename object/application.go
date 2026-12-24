@@ -574,6 +574,13 @@ func UpdateApplication(id string, application *Application, isGlobalAdmin bool, 
 		}
 	}
 
+	if len(columns) == 0 || util.InSlice(columns, "footer_html") {
+		err = CheckApplicationFooterEdition(application, oldApplication.FooterHtml)
+		if err != nil {
+			return false, err
+		}
+	}
+
 	application.Owner = owner
 
 	if name == "app-built-in" {

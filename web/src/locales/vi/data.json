@@ -576,6 +576,8 @@
     "Consent records - Description": "Mỗi lần người dùng đồng ý và thu hồi với ứng dụng được lưu cùng thời gian, phạm vi và IP.",
     "Credential stuffing defense": "Chống tấn công nhồi thông tin đăng nhập",
     "Credential stuffing defense - Description": "IP đăng nhập thất bại trên quá nhiều tài khoản trong 10 phút sẽ bị chặn một thời gian.",
+    "Custom footer": "Chân trang tùy chỉnh",
+    "Custom footer - Description": "Trang đăng nhập, đăng ký và các trang truy cập khác hiển thị chân trang của bạn thay cho \"Powered by Casdoor\".",
     "Data export and account deletion": "Xuất dữ liệu và xóa tài khoản",
     "Data export and account deletion - Description": "Người dùng tự xuất dữ liệu cá nhân và tự xóa tài khoản.",
     "Delegated administration": "Quản trị phân cấp",

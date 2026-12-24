@@ -576,6 +576,8 @@
     "Consent records - Description": "Кожна згода та відкликання для застосунку зберігаються з часом, областями доступу та IP.",
     "Credential stuffing defense": "Захист від credential stuffing",
     "Credential stuffing defense - Description": "IP, з якого за 10 хвилин невдало входили в забагато облікових записів, блокується на деякий час.",
+    "Custom footer": "Власний нижній колонтитул",
+    "Custom footer - Description": "Сторінки входу, реєстрації та інші вхідні сторінки показують ваш власний нижній колонтитул замість «Powered by Casdoor».",
     "Data export and account deletion": "Експорт даних і видалення облікового запису",
     "Data export and account deletion - Description": "Користувачі самі експортують свої персональні дані та видаляють облікові записи.",
     "Delegated administration": "Делеговане адміністрування",

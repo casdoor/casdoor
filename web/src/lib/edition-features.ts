@@ -54,6 +54,8 @@ export const EditionFeatures: EditionFeature[] = [
     stop: app("oidc-oauth", "OIDC/OAuth", "application:Grant types")},
   {id: "push-mfa", edition: "Commercial", category: "edition:Sign-in and sessions", name: "edition:Push MFA", description: "edition:Push MFA - Description",
     stop: org("password", "general:Password type", "general:MFA items")},
+  {id: "custom-footer", edition: "Commercial", category: "edition:Sign-in and sessions", name: "edition:Custom footer", description: "edition:Custom footer - Description",
+    stop: app("ui-customization", "application:UI Customization", "application:Footer HTML")},
 
   {id: "password-check", edition: "Commercial", category: "edition:Passwords and attacks", name: "edition:Weak and leaked password checks", description: "edition:Weak and leaked password checks - Description",
     stop: org("security", "application:Security", "organization:Password check plugins")},

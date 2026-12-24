@@ -222,6 +222,10 @@ func UploadApplications(path string, organization string, lang string, checkQuot
 			res.Errors = append(res.Errors, fmt.Sprintf("line %d: %s: %s", line, name, err.Error()))
 			continue
 		}
+		if err = CheckApplicationFooterEdition(application, ""); err != nil {
+			res.Errors = append(res.Errors, fmt.Sprintf("line %d: %s: %s", line, name, err.Error()))
+			continue
+		}
 		if _, err = AddApplication(application, lang); err != nil {
 			res.Errors = append(res.Errors, fmt.Sprintf("line %d: %s: %s", line, name, err.Error()))
 			continue

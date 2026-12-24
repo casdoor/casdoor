@@ -75,6 +75,9 @@ export function isUpgradeHidden(required: string): boolean {
   return HideUpgrades && Editions.indexOf(Edition) < Editions.indexOf(required);
 }
 
+// The entry pages show the application's own footer only when the license allows it, otherwise the default one
+export let AllowCustomFooter = false;
+
 // the links to Casdoor Cloud in the console, which a global admin can turn off in the global settings
 export let ShowCloudPromotion = true;
 
@@ -127,6 +130,9 @@ export function setConfig(config: Record<string, any>) {
   }
   if (config.upgradeUrl !== undefined) {
     UpgradeUrl = config.upgradeUrl;
+  }
+  if (config.allowCustomFooter !== undefined) {
+    AllowCustomFooter = config.allowCustomFooter;
   }
   if (Array.isArray(config.customHtmlAllowedTags)) {
     CustomHtmlAllowedTags = config.customHtmlAllowedTags;

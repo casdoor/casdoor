@@ -1017,6 +1017,10 @@ func installThemeIntegration(integration *Integration, item *MarketplaceIntegrat
 		backup = string(data)
 	}
 
+	// without a license the entry pages keep the default footer, so the theme leaves the application's footer as it is
+	if !edition.AllowsCustomFooter() {
+		theme.FooterHtml = application.FooterHtml
+	}
 	setApplicationTheme(application, &theme)
 	_, err = UpdateApplication(application.GetId(), application, isGlobalAdmin, lang, themeColumns)
 	if err != nil {

@@ -2,7 +2,7 @@ import * as React from "react";
 import i18next from "i18next";
 import * as Conf from "@/Conf";
 import {AlertCircle, ArrowLeft} from "lucide-react";
-import {PoweredBy} from "@/components/layout/PoweredBy";
+import {PoweredBy, pinVisible} from "@/components/layout/PoweredBy";
 import {Button} from "@/components/ui/button";
 import {LanguageSelect} from "@/components/common/LanguageSelect";
 import {ThemeToggle} from "@/components/common/ThemeToggle";
@@ -277,7 +277,8 @@ export function AuthLayout({
     application?.logoDark || cookieChrome.logoDark,
     [isDark && !panelIsLight ? "dark" : "light"],
   );
-  const footerHtml = application?.footerHtml;
+  // the community edition shows the default footer on the entry pages, the application's own needs a license
+  const footerHtml = Conf.AllowCustomFooter ? application?.footerHtml : "";
   const footerClassName = cn(
     "shrink-0 text-center text-xs text-muted-foreground",
     backgroundUrl ? "mx-auto mb-4 w-fit max-w-full rounded-full bg-background/80 px-4 py-1.5 backdrop-blur" : "py-6",
@@ -401,7 +402,7 @@ export function AuthLayout({
           dangerouslySetInnerHTML={{__html: getSafeHtml(footerHtml, trusted)}}
         />
       ) : (
-        <footer id="footer" className={footerClassName}>
+        <footer id="footer" ref={pinVisible("block")} className={footerClassName}>
           <PoweredBy dark={darkBackdrop} />
         </footer>
       )}

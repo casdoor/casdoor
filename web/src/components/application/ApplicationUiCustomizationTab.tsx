@@ -20,6 +20,8 @@ import {enumSelectOptions, type EnumMap} from "@/lib/enum-labels";
 import {SigninTableDefaultCssMap} from "@/lib/signin-css";
 import {SignupTableDefaultCssMap} from "@/lib/signup-css";
 import * as Setting from "@/lib/setting";
+import * as Conf from "@/Conf";
+import {EditionNotice} from "@/components/common/EditionNotice";
 
 /**
  * A signin method's "Rule" also depends on the method, as in the antd
@@ -685,15 +687,20 @@ export function ApplicationUiCustomizationTab({application, updateField}: Applic
           language="html"
           value={application.footerHtml ?? ""}
           onChange={(v) => updateField("footerHtml", v)}
+          readOnly={!Conf.AllowCustomFooter}
         />
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={() => updateField("footerHtml", Setting.getDefaultFooterContent())}>
-            {i18next.t("general:Reset to Default")}
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => updateField("footerHtml", Setting.getEmptyFooterContent())}>
-            {i18next.t("application:Reset to Empty")}
-          </Button>
-        </div>
+        {Conf.AllowCustomFooter ? (
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => updateField("footerHtml", Setting.getDefaultFooterContent())}>
+              {i18next.t("general:Reset to Default")}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => updateField("footerHtml", Setting.getEmptyFooterContent())}>
+              {i18next.t("application:Reset to Empty")}
+            </Button>
+          </div>
+        ) : (
+          <EditionNotice />
+        )}
       </FormRow>
       {Setting.hasPromptPage(application) ? (
         <FormRow labelKey="general:Preview" block>

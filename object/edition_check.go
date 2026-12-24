@@ -16,6 +16,7 @@ package object
 
 import (
 	"encoding/json"
+	"strings"
 
 	"github.com/casdoor/casdoor/edition"
 	"github.com/casdoor/casdoor/ee/gm"
@@ -60,6 +61,15 @@ func CheckApplicationEdition(application *Application) error {
 		return edition.Require(edition.Commercial, edition.FeatureMobileOneClick)
 	}
 	return nil
+}
+
+// CheckApplicationFooterEdition refuses a new footer for the entry pages without a license. An application that
+// already has one can still be saved with it unchanged, the entry pages then show the default footer instead.
+func CheckApplicationFooterEdition(application *Application, oldFooterHtml string) error {
+	if application == nil || strings.TrimSpace(application.FooterHtml) == "" || application.FooterHtml == oldFooterHtml {
+		return nil
+	}
+	return edition.Require(edition.Commercial, edition.FeatureCustomFooter)
 }
 
 func CheckOrganizationEdition(organization *Organization) error {

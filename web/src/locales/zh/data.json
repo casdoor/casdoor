@@ -578,6 +578,8 @@
     "Consent records - Description": "记录用户对应用的每次授权和撤销，含时间、范围和 IP。",
     "Credential stuffing defense": "防撞库",
     "Credential stuffing defense - Description": "同一 IP 在 10 分钟内登录失败的账号数达到阈值就被临时封禁。",
+    "Custom footer": "自定义页脚",
+    "Custom footer - Description": "登录、注册等入口页显示你自己的页脚，替换“Powered by Casdoor”。",
     "Data export and account deletion": "个人数据导出和账号注销",
     "Data export and account deletion - Description": "用户可以自助导出个人数据、注销账号。",
     "Delegated administration": "分级管理",

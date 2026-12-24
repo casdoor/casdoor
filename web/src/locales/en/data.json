@@ -608,6 +608,8 @@
     "Consent records - Description": "Each consent and revocation of a user to an application is kept with its time, scopes and IP.",
     "Credential stuffing defense": "Credential stuffing defense",
     "Credential stuffing defense - Description": "An IP that fails on too many accounts within 10 minutes is blocked for a while.",
+    "Custom footer": "Custom footer",
+    "Custom footer - Description": "The sign-in, sign-up and other entry pages show your own footer instead of \"Powered by Casdoor\".",
     "Data export and account deletion": "Data export and account deletion",
     "Data export and account deletion - Description": "Users export their personal data and delete their accounts themselves.",
     "Delegated administration": "Delegated administration",

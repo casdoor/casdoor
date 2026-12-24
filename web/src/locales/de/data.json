@@ -576,6 +576,8 @@
     "Consent records - Description": "Jede Einwilligung und jeder Widerruf gegenüber einer Anwendung wird mit Zeit, Scopes und IP gespeichert.",
     "Credential stuffing defense": "Schutz vor Credential Stuffing",
     "Credential stuffing defense - Description": "Eine IP, die innerhalb von 10 Minuten bei zu vielen Konten scheitert, wird eine Zeit lang gesperrt.",
+    "Custom footer": "Eigene Fußzeile",
+    "Custom footer - Description": "Anmelde-, Registrierungs- und andere Einstiegsseiten zeigen Ihre eigene Fußzeile statt „Powered by Casdoor“.",
     "Data export and account deletion": "Datenexport und Kontolöschung",
     "Data export and account deletion - Description": "Benutzer exportieren ihre persönlichen Daten und löschen ihre Konten selbst.",
     "Delegated administration": "Delegierte Verwaltung",
