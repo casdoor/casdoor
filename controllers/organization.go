@@ -239,7 +239,22 @@ func (c *ApiController) AddOrganization() {
 		organization.Languages = []string{"en", "es", "fr", "de", "ja", "zh", "vi", "pt", "tr", "pl", "uk"}
 	}
 
-	c.Data["json"] = WrapActionResponse(object.AddOrganization(&organization))
+	affected, err := object.AddOrganization(&organization)
+	if err != nil {
+		c.ResponseError(err.Error())
+		return
+	}
+
+	// an organization without applications cannot take users
+	if affected {
+		err = object.AddDefaultApplication(&organization, c.GetAcceptLanguage())
+		if err != nil {
+			c.ResponseError(err.Error())
+			return
+		}
+	}
+
+	c.Data["json"] = WrapActionResponse(affected)
 	c.ServeJSON()
 }
 

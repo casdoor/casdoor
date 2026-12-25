@@ -428,6 +428,75 @@ func AddOrganization(organization *Organization) (bool, error) {
 	return affected != 0, nil
 }
 
+// AddDefaultApplication gives a new organization its first application, so that users can be added to it right away
+// and it has a sign-in page to send them to
+func AddDefaultApplication(organization *Organization, lang string) error {
+	count, err := GetOrganizationApplicationCount("admin", organization.Name, "", "")
+	if err != nil || count > 0 {
+		return err
+	}
+
+	name := fmt.Sprintf("app-%s", organization.Name)
+	existing, err := getApplication("admin", name)
+	if err != nil {
+		return err
+	}
+	if existing != nil {
+		name = fmt.Sprintf("app-%s-%s", organization.Name, util.GetRandomName())
+	}
+
+	displayName := organization.DisplayName
+	if displayName == "" {
+		displayName = organization.Name
+	}
+	logo := organization.Logo
+	if logo == "" {
+		logo = fmt.Sprintf("%s/img/casdoor-logo_1185x256.png", conf.GetConfigString("staticBaseUrl"))
+	}
+
+	application := &Application{
+		Owner:          "admin",
+		Name:           name,
+		CreatedTime:    util.GetCurrentTime(),
+		DisplayName:    displayName,
+		Category:       "Default",
+		Type:           "All",
+		Logo:           logo,
+		Organization:   organization.Name,
+		Cert:           "cert-built-in",
+		EnablePassword: true,
+		EnableSignUp:   true,
+		Scopes:         []*ScopeItem{},
+		Providers: []*ProviderItem{
+			{Name: "provider_captcha_default", CanSignUp: false, CanSignIn: false, CanUnlink: false, Prompted: false, SignupGroup: "", Rule: ""},
+		},
+		SigninMethods: []*SigninMethod{
+			{Name: "Password", DisplayName: "Password", Rule: "All"},
+			{Name: "Verification code", DisplayName: "Verification code", Rule: "All"},
+			{Name: "WebAuthn", DisplayName: "WebAuthn", Rule: "None"},
+			{Name: "Face ID", DisplayName: "Face ID", Rule: "None"},
+		},
+		GrantTypes:           []string{"authorization_code", "password", "client_credentials", "token", "id_token", "refresh_token"},
+		Tags:                 []string{},
+		RedirectUris:         []string{"http://localhost:9000/callback"},
+		TokenFields:          []string{},
+		ExpireInHours:        24 * 7,
+		RefreshExpireInHours: 24 * 7,
+		CookieExpireInHours:  24 * 30,
+		FormOffset:           2,
+	}
+	_, err = AddApplication(application, lang)
+	if err != nil {
+		return err
+	}
+
+	if organization.DefaultApplication == "" {
+		organization.DefaultApplication = name
+		_, err = ormer.Engine.ID(core.PK{organization.Owner, organization.Name}).Cols("default_application").Update(organization)
+	}
+	return err
+}
+
 func deleteOrganization(organization *Organization) (bool, error) {
 	affected, err := ormer.Engine.ID(core.PK{organization.Owner, organization.Name}).Delete(&Organization{})
 	if err != nil {
