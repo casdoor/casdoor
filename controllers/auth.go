@@ -986,7 +986,7 @@ func (c *ApiController) Login() {
 	var authForm form.AuthForm
 	err := json.Unmarshal(c.Ctx.Input.RequestBody, &authForm)
 	if err != nil {
-		c.ResponseError(err.Error())
+		c.responseBodyError(err)
 		return
 	}
 	authForm.Username = strings.TrimSpace(authForm.Username)

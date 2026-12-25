@@ -1311,6 +1311,8 @@ func StringArrayToStruct[T any](stringArray [][]string) ([]*T, error) {
 	var err error
 
 	for idx, m := range excelMap {
+		// the row in the sheet: the first one holds the column names
+		row := idx + 2
 		instance := new(T)
 		reflectedInstance := reflect.ValueOf(instance).Elem()
 
@@ -1338,7 +1340,7 @@ func StringArrayToStruct[T any](stringArray [][]string) ([]*T, error) {
 			case reflect.Int:
 				intVal, err := strconv.Atoi(v)
 				if err != nil {
-					return nil, fmt.Errorf("line %d - column %s: %s", idx+1, fName, err.Error())
+					return nil, fmt.Errorf("line %d, column %s: %q is not a whole number", row, k, v)
 				}
 				fv.SetInt(int64(intVal))
 				continue
@@ -1346,6 +1348,11 @@ func StringArrayToStruct[T any](stringArray [][]string) ([]*T, error) {
 
 			switch fv.Type() {
 			case reflect.TypeOf([]string{}):
+				// a list typed into a cell as text, such as "org/admins, org/staff", not as JSON
+				if !strings.HasPrefix(strings.TrimSpace(v), "[") {
+					fv.Set(reflect.ValueOf(splitCellList(v)))
+					continue
+				}
 				err = setReflectAttr[[]string](&fv, v)
 			case reflect.TypeOf([]*string{}):
 				err = setReflectAttr[[]*string](&fv, v)
@@ -1368,7 +1375,7 @@ func StringArrayToStruct[T any](stringArray [][]string) ([]*T, error) {
 			}
 
 			if err != nil {
-				return nil, fmt.Errorf("line %d: %s", idx, err.Error())
+				return nil, fmt.Errorf("line %d, column %s: %q is not valid JSON (%s), write it like %s or leave the cell empty", row, k, truncateCell(v), err.Error(), getCellJsonExample(fv.Type()))
 			}
 		}
 		instances = append(instances, instance)
@@ -1448,4 +1455,32 @@ func TriggerWebhookForUser(action string, user *User) {
 	util.SafeGoroutine(func() {
 		AddRecord(record)
 	})
+}
+
+// splitCellList is the list typed into a cell, its items separated by commas, semicolons or new lines
+func splitCellList(cell string) []string {
+	items := []string{}
+	for _, item := range strings.FieldsFunc(cell, func(r rune) bool { return r == ',' || r == ';' || r == '\n' || r == '\r' }) {
+		if item = strings.TrimSpace(item); item != "" {
+			items = append(items, item)
+		}
+	}
+	return items
+}
+
+func truncateCell(cell string) string {
+	if len([]rune(cell)) > 50 {
+		return string([]rune(cell)[:50]) + "..."
+	}
+	return cell
+}
+
+func getCellJsonExample(t reflect.Type) string {
+	if t.Kind() == reflect.Map {
+		return `{"key": "value"}`
+	}
+	if t.Kind() == reflect.Slice && t.Elem().Kind() == reflect.String {
+		return `["a", "b"]`
+	}
+	return `[{...}]`
 }

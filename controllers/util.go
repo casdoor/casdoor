@@ -473,3 +473,20 @@ func getInvalidSmsReceivers(smsForm SmsForm) []string {
 	}
 	return invalidReceivers
 }
+
+// responseBodyError answers a request body that is not the JSON the API takes, in words the caller can act on
+// instead of the decoder's "invalid character 'o' looking for beginning of value"
+func (c *ApiController) responseBodyError(err error) {
+	var syntaxErr *json.SyntaxError
+	var typeErr *json.UnmarshalTypeError
+	switch {
+	case len(strings.TrimSpace(string(c.Ctx.Input.RequestBody))) == 0:
+		c.ResponseError("the request body is empty, send the fields as a JSON object with Content-Type: application/json")
+	case errors.As(err, &syntaxErr):
+		c.ResponseError(fmt.Sprintf("the request body is not valid JSON at byte %d (%s), send the fields as a JSON object with Content-Type: application/json, not as a form", syntaxErr.Offset, err.Error()))
+	case errors.As(err, &typeErr):
+		c.ResponseError(fmt.Sprintf("the field %q of the request body must be a %s, not a %s", typeErr.Field, typeErr.Type.Kind().String(), typeErr.Value))
+	default:
+		c.ResponseError(err.Error())
+	}
+}
