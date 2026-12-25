@@ -133,6 +133,7 @@ func UpdateSetting(setting *Setting) (bool, error) {
 	}
 
 	setting.apply()
+	NotifyCluster("setting", "")
 	return affected != 0, nil
 }
 
@@ -290,6 +291,15 @@ func initBuiltInSetting() *Setting {
 
 // InitSetting applies the setting at startup, then rereads it every minute so that a change saved on
 // another Casdoor instance sharing the same database also takes effect here
+func init() {
+	RegisterClusterEvent("setting", func(string) {
+		setting, err := GetSetting()
+		if err == nil && setting != nil {
+			setting.apply()
+		}
+	})
+}
+
 func InitSetting() {
 	initBuiltInSetting().apply()
 	initLicenseReporter()

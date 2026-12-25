@@ -81,6 +81,7 @@ const (
 	FeaturePqcMigration     = "Post-quantum key migration"
 	FeatureCryptoPolicy     = "CNSA 2.0 crypto policy"
 	FeatureCustomFooter     = "Custom footer"
+	FeatureCluster          = "High-availability cluster"
 )
 
 const (

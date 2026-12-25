@@ -38,6 +38,10 @@ var (
 	webhookDelivering   = map[string]bool{}
 )
 
+func init() {
+	RegisterClusterEvent("webhook", func(id string) { StartWebhookDeliveryWorker() })
+}
+
 // StartWebhookDeliveryWorker starts the background worker for webhook delivery
 func StartWebhookDeliveryWorker() {
 	has, err := HasAnyWebhooks()
@@ -106,6 +110,10 @@ func StopWebhookDeliveryWorker() {
 // processWebhookEvents processes pending webhook events, a slow or dead endpoint only delays its own events:
 // each webhook is delivered to by its own goroutine, and the webhooks still being delivered to are skipped
 func processWebhookEvents() {
+	if !ShouldRunScheduledJob() {
+		return
+	}
+
 	webhookDeliveringMu.Lock()
 	deliveringWebhooks := []string{}
 	for webhook := range webhookDelivering {

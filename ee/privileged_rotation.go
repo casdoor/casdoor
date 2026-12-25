@@ -645,7 +645,7 @@ func RotateDuePrivilegedAccounts() error {
 var pamJobRunning sync.Mutex
 
 func runPamJobs() {
-	if !pamJobRunning.TryLock() {
+	if !object.ShouldRunScheduledJob() || !pamJobRunning.TryLock() {
 		return
 	}
 	defer pamJobRunning.Unlock()

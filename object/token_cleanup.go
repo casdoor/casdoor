@@ -138,6 +138,9 @@ func InitCleanupTokens() {
 	schedule := "0 0 * * *"
 
 	go func() {
+		if !ShouldRunScheduledJob() {
+			return
+		}
 		if err := CleanupTokens(); err != nil {
 			fmt.Printf("Error cleaning up tokens at startup: %v\n", err)
 		}
@@ -145,6 +148,9 @@ func InitCleanupTokens() {
 
 	cronJob := cron.New()
 	_, err := cronJob.AddFunc(schedule, func() {
+		if !ShouldRunScheduledJob() {
+			return
+		}
 		if err := CleanupTokens(); err != nil {
 			fmt.Printf("Error cleaning up tokens: %v\n", err)
 		}

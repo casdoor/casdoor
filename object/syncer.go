@@ -218,6 +218,10 @@ func UpdateSyncer(id string, syncer *Syncer, isGlobalAdmin bool, lang string) (b
 	}
 
 	if affected == 1 {
+		if id != syncer.GetId() {
+			NotifyCluster("syncer", id)
+		}
+		NotifyCluster("syncer", syncer.GetId())
 		err = addSyncerJob(syncer)
 		if err != nil {
 			return false, err
@@ -271,6 +275,7 @@ func AddSyncer(syncer *Syncer) (bool, error) {
 	}
 
 	if affected == 1 {
+		NotifyCluster("syncer", syncer.GetId())
 		err = addSyncerJob(syncer)
 		if err != nil {
 			return false, err
@@ -288,6 +293,7 @@ func DeleteSyncer(syncer *Syncer) (bool, error) {
 
 	if affected == 1 {
 		deleteSyncerJob(syncer)
+		NotifyCluster("syncer", syncer.GetId())
 	}
 
 	return affected != 0, nil

@@ -207,6 +207,9 @@ func InitCleanupRecords() {
 	schedule := "0 0 * * *"
 
 	go func() {
+		if !ShouldRunScheduledJob() {
+			return
+		}
 		if err := CleanupRecords(); err != nil {
 			fmt.Printf("Error cleaning up records at startup: %v\n", err)
 		}
@@ -217,6 +220,9 @@ func InitCleanupRecords() {
 
 	cronJob := cron.New()
 	_, err := cronJob.AddFunc(schedule, func() {
+		if !ShouldRunScheduledJob() {
+			return
+		}
 		if err := CleanupRecords(); err != nil {
 			fmt.Printf("Error cleaning up records: %v\n", err)
 		}

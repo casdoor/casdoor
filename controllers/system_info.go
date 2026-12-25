@@ -18,10 +18,12 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"net/http"
 	"os"
 	"strings"
 
 	"github.com/casdoor/casdoor/edition"
+	"github.com/casdoor/casdoor/object"
 	"github.com/casdoor/casdoor/upgrade"
 	"github.com/casdoor/casdoor/util"
 	"github.com/go-git/go-git/v5"
@@ -201,5 +203,11 @@ func (c *ApiController) UploadUpgradePackage() {
 // @Success 200 {object} controllers.Response The Response object
 // @router /health [get]
 func (c *ApiController) Health() {
+	// a node of a cluster that is being drained or lost the database answers 503, for the load balancer to take it out
+	if err := object.GetNodeHealth(); err != nil {
+		c.Ctx.Output.SetStatus(http.StatusServiceUnavailable)
+		c.ResponseError(err.Error())
+		return
+	}
 	c.ResponseOk()
 }

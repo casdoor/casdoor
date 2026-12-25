@@ -186,6 +186,9 @@ func UpdateSubscriptionStates() error {
 
 func InitUpdateSubscriptionStates() {
 	go func() {
+		if !ShouldRunScheduledJob() {
+			return
+		}
 		if err := UpdateSubscriptionStates(); err != nil {
 			fmt.Printf("Error updating subscription states at startup: %v\n", err)
 		}
@@ -193,6 +196,9 @@ func InitUpdateSubscriptionStates() {
 
 	cronJob := cron.New()
 	_, err := cronJob.AddFunc("0 * * * *", func() {
+		if !ShouldRunScheduledJob() {
+			return
+		}
 		if err := UpdateSubscriptionStates(); err != nil {
 			fmt.Printf("Error updating subscription states: %v\n", err)
 		}

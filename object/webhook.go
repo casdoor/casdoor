@@ -175,6 +175,7 @@ func AddWebhook(webhook *Webhook) (bool, error) {
 	// the worker is only started at boot when a webhook already exists
 	if affected != 0 {
 		StartWebhookDeliveryWorker()
+		NotifyCluster("webhook", webhook.GetId())
 	}
 
 	return affected != 0, nil

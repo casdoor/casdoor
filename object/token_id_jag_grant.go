@@ -18,17 +18,13 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/casdoor/casdoor/util"
 	"github.com/golang-jwt/jwt/v5"
 )
 
-var (
-	idJagUsedJtis      = map[string]time.Time{}
-	idJagUsedJtisMutex sync.Mutex
-)
+var idJagUsedJtis = newSharedMap[bool]("id_jag_jti")
 
 // IsIdJag reports whether a JWT bearer assertion is an ID-JAG, by its "typ" header
 func IsIdJag(assertion string) bool {
@@ -223,19 +219,9 @@ func getIdJagUser(organization *Organization, credential *FederatedCredential, c
 
 // useIdJagJti marks the jti of an ID-JAG as used, so that an ID-JAG is redeemed only once
 func useIdJagJti(jti string, expiresAt time.Time) bool {
-	idJagUsedJtisMutex.Lock()
-	defer idJagUsedJtisMutex.Unlock()
-
-	now := time.Now()
-	for key, value := range idJagUsedJtis {
-		if now.After(value) {
-			delete(idJagUsedJtis, key)
-		}
+	ttl := time.Until(expiresAt)
+	if ttl < time.Minute {
+		ttl = time.Minute
 	}
-
-	if _, ok := idJagUsedJtis[jti]; ok {
-		return false
-	}
-	idJagUsedJtis[jti] = expiresAt
-	return true
+	return idJagUsedJtis.StoreIfAbsent(jti, true, ttl)
 }

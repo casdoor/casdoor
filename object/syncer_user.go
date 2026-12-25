@@ -185,7 +185,11 @@ func RunSyncUsersJob() {
 
 	// A failing syncer must not stop the others; its error is already in its error text
 	for _, syncer := range syncers {
-		err = addSyncerJob(syncer)
+		if ShouldRunScheduledJob() {
+			err = addSyncerJob(syncer)
+		} else {
+			err = scheduleSyncerJob(syncer)
+		}
 		if err != nil {
 			fmt.Printf("RunSyncUsersJob() failed to start syncer [%s]: %s\n", syncer.GetId(), err.Error())
 		}

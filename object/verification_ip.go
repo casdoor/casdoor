@@ -33,7 +33,7 @@ const (
 )
 
 var (
-	verifyCodeIpErrorMap     = map[string]*verifyCodeErrorInfo{}
+	verifyCodeIpErrorMap     = newSharedMap[*verifyCodeErrorInfo]("verify_code_ip_error")
 	verifyCodeIpErrorMapLock sync.Mutex
 )
 
@@ -51,21 +51,21 @@ func checkVerifyCodeIpErrorTimes(remoteAddr, dest, lang string) error {
 	verifyCodeIpErrorMapLock.Lock()
 	defer verifyCodeIpErrorMapLock.Unlock()
 
-	errorInfo, ok := verifyCodeIpErrorMap[key]
+	errorInfo, ok := verifyCodeIpErrorMap.Load(key)
 	if !ok || errorInfo == nil {
 		return nil
 	}
 
-	if errorInfo.wrongTimes < defaultVerifyCodeIpLimit {
+	if errorInfo.WrongTimes < defaultVerifyCodeIpLimit {
 		return nil
 	}
 
-	minutesLeft := int64(defaultVerifyCodeIpFrozenMinute) - int64(time.Now().UTC().Sub(errorInfo.lastWrongTime).Minutes())
+	minutesLeft := int64(defaultVerifyCodeIpFrozenMinute) - int64(time.Now().UTC().Sub(errorInfo.LastWrongTime).Minutes())
 	if minutesLeft > 0 {
 		return fmt.Errorf(i18n.Translate(lang, "check:You have entered the wrong password or code too many times, please wait for %d minutes and try again"), minutesLeft)
 	}
 
-	delete(verifyCodeIpErrorMap, key)
+	verifyCodeIpErrorMap.Delete(key)
 	return nil
 }
 
@@ -80,21 +80,21 @@ func recordVerifyCodeIpErrorInfo(remoteAddr, dest, lang string) error {
 	verifyCodeIpErrorMapLock.Lock()
 	defer verifyCodeIpErrorMapLock.Unlock()
 
-	errorInfo, ok := verifyCodeIpErrorMap[key]
+	errorInfo, ok := verifyCodeIpErrorMap.Load(key)
 	if !ok || errorInfo == nil {
 		errorInfo = &verifyCodeErrorInfo{}
-		verifyCodeIpErrorMap[key] = errorInfo
 	}
 
-	if errorInfo.wrongTimes < defaultVerifyCodeIpLimit {
-		errorInfo.wrongTimes++
+	if errorInfo.WrongTimes < defaultVerifyCodeIpLimit {
+		errorInfo.WrongTimes++
 	}
 
-	if errorInfo.wrongTimes >= defaultVerifyCodeIpLimit {
-		errorInfo.lastWrongTime = time.Now().UTC()
+	if errorInfo.WrongTimes >= defaultVerifyCodeIpLimit {
+		errorInfo.LastWrongTime = time.Now().UTC()
 	}
+	verifyCodeIpErrorMap.Store(key, errorInfo, verifyCodeErrorLifetime)
 
-	leftChances := defaultVerifyCodeIpLimit - errorInfo.wrongTimes
+	leftChances := defaultVerifyCodeIpLimit - errorInfo.WrongTimes
 	if leftChances >= 0 {
 		return fmt.Errorf(i18n.Translate(lang, "check:password or code is incorrect, you have %s remaining chances"), strconv.Itoa(leftChances))
 	}
@@ -112,7 +112,7 @@ func resetVerifyCodeIpErrorTimes(remoteAddr, dest string) {
 	verifyCodeIpErrorMapLock.Lock()
 	defer verifyCodeIpErrorMapLock.Unlock()
 
-	delete(verifyCodeIpErrorMap, key)
+	verifyCodeIpErrorMap.Delete(key)
 }
 
 // CheckVerifyCodeWithLimitAndIp enforces both per-user and per-IP attempt limits for verification codes.

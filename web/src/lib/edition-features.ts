@@ -164,6 +164,8 @@ export const EditionFeatures: EditionFeature[] = [
     stop: {path: "/compliance", tab: "security", tabLabel: "enterprise:Security overview", target: "[data-tour='security-screen']"}},
   {id: "security-report-word", edition: "Enterprise", category: "edition:Governance and compliance", name: "edition:Security report in Word", description: "edition:Security report in Word - Description",
     stop: {path: "/compliance", tab: "security", tabLabel: "enterprise:Security overview", target: "[data-tour='security-report-word']"}},
+  {id: "cluster", edition: "Enterprise", category: "edition:Operations", name: "edition:High-availability cluster", description: "edition:High-availability cluster - Description",
+    stop: {path: "/cluster"}, config: "clusterMode"},
   {id: "posture-score", edition: "Enterprise", category: "edition:Governance and compliance", name: "edition:Security score", description: "edition:Security score - Description",
     stop: {path: "/", target: "[data-tour='edition-hero']"}},
 

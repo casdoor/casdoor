@@ -20,7 +20,6 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/casdoor/casdoor/util"
@@ -45,9 +44,8 @@ type pushedAuthRequest struct {
 }
 
 var (
-	parMutex          sync.Mutex
-	pushedAuthReqs    = map[string]*pushedAuthRequest{}
-	parAuthorizations = map[string]time.Time{}
+	pushedAuthReqs    = newSharedMap[*pushedAuthRequest]("par_request")
+	parAuthorizations = newSharedMap[bool]("par_authorization")
 )
 
 // parClientParams are the client authentication parameters, which never go into the authorization request
@@ -125,17 +123,11 @@ func PushAuthorizationRequest(application *Application, params url.Values, isPub
 	}
 
 	requestUri := ParRequestUriPrefix + util.GenerateClientSecret()
-
-	parMutex.Lock()
-	defer parMutex.Unlock()
-
-	now := time.Now()
-	removeExpiredParEntries(now)
-	pushedAuthReqs[requestUri] = &pushedAuthRequest{
+	pushedAuthReqs.Store(requestUri, &pushedAuthRequest{
 		ClientId:   application.ClientId,
 		Query:      query,
-		ExpireTime: now.Add(ParExpiresIn * time.Second),
-	}
+		ExpireTime: time.Now().Add(ParExpiresIn * time.Second),
+	}, ParExpiresIn*time.Second)
 
 	return &ParResponse{RequestUri: requestUri, ExpiresIn: ParExpiresIn}, nil, nil
 }
@@ -152,60 +144,35 @@ func ResolvePushedAuthorizationRequest(query url.Values) (url.Values, error) {
 		return nil, fmt.Errorf("request_uri: %s was not issued by the pushed authorization request endpoint", requestUri)
 	}
 
-	parMutex.Lock()
-	defer parMutex.Unlock()
-
-	now := time.Now()
-	removeExpiredParEntries(now)
-
-	pushed, ok := pushedAuthReqs[requestUri]
-	if !ok {
+	pushed, ok := pushedAuthReqs.Load(requestUri)
+	if !ok || time.Now().After(pushed.ExpireTime) {
 		return nil, fmt.Errorf("request_uri is invalid, expired or already used")
 	}
 	if pushed.ClientId != clientId {
 		return nil, fmt.Errorf("the client_id does not match the pushed authorization request")
 	}
-	delete(pushedAuthReqs, requestUri)
+	// another request with the same request_uri, on this node or another one, may have taken it in the meantime
+	if _, ok = pushedAuthReqs.LoadAndDelete(requestUri); !ok {
+		return nil, fmt.Errorf("request_uri is invalid, expired or already used")
+	}
 
 	res := url.Values{}
 	for key, values := range pushed.Query {
 		res[key] = values
 	}
 
-	parAuthorizations[getParAuthorizationKey(clientId, res.Get("redirect_uri"), res.Get("state"), res.Get("nonce"), res.Get("code_challenge"))] = now.Add(parAuthorizationLifetime)
+	parAuthorizations.Store(getParAuthorizationKey(clientId, res.Get("redirect_uri"), res.Get("state"), res.Get("nonce"), res.Get("code_challenge")), true, parAuthorizationLifetime)
 	return res, nil
 }
 
 // consumeParAuthorization tells whether an authorization request came through the PAR endpoint, for an
 // application that accepts no other authorization requests
 func consumeParAuthorization(clientId string, redirectUri string, state string, nonce string, challenge string) bool {
-	key := getParAuthorizationKey(clientId, redirectUri, state, nonce, challenge)
-
-	parMutex.Lock()
-	defer parMutex.Unlock()
-
-	expireTime, ok := parAuthorizations[key]
-	if !ok {
-		return false
-	}
-	delete(parAuthorizations, key)
-	return time.Now().Before(expireTime)
+	_, ok := parAuthorizations.LoadAndDelete(getParAuthorizationKey(clientId, redirectUri, state, nonce, challenge))
+	return ok
 }
 
 func getParAuthorizationKey(clientId string, redirectUri string, state string, nonce string, challenge string) string {
 	sum := sha256.Sum256([]byte(strings.Join([]string{clientId, redirectUri, state, nonce, challenge}, "\n")))
 	return hex.EncodeToString(sum[:])
-}
-
-func removeExpiredParEntries(now time.Time) {
-	for key, pushed := range pushedAuthReqs {
-		if now.After(pushed.ExpireTime) {
-			delete(pushedAuthReqs, key)
-		}
-	}
-	for key, expireTime := range parAuthorizations {
-		if now.After(expireTime) {
-			delete(parAuthorizations, key)
-		}
-	}
 }

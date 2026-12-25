@@ -17,17 +17,43 @@ package object
 import (
 	"errors"
 	"fmt"
+	"sync"
 
+	"github.com/beego/beego/v2/core/logs"
+	"github.com/casdoor/casdoor/util"
 	"github.com/robfig/cron/v3"
 )
 
-var cronMap map[string]*cron.Cron
+var (
+	cronMap   = map[string]*cron.Cron{}
+	cronMapMu sync.Mutex
+)
 
 func init() {
-	cronMap = map[string]*cron.Cron{}
+	RegisterClusterEvent("syncer", func(id string) {
+		owner, name, err := util.GetOwnerAndNameFromIdWithError(id)
+		if err != nil {
+			return
+		}
+		syncer, err := getSyncer(owner, name)
+		if err != nil {
+			logs.Error("the syncer %s is not rescheduled: %s", id, err.Error())
+			return
+		}
+		if syncer == nil {
+			clearCron(name)
+			return
+		}
+		err = scheduleSyncerJob(syncer)
+		if err != nil {
+			logs.Error("the syncer %s is not rescheduled: %s", id, err.Error())
+		}
+	})
 }
 
 func getCronMap(name string) *cron.Cron {
+	cronMapMu.Lock()
+	defer cronMapMu.Unlock()
 	m, ok := cronMap[name]
 	if !ok {
 		m = cron.New(cron.WithChain(cron.SkipIfStillRunning(cron.DefaultLogger)))
@@ -37,15 +63,18 @@ func getCronMap(name string) *cron.Cron {
 }
 
 func clearCron(name string) {
+	cronMapMu.Lock()
 	c, ok := cronMap[name]
+	delete(cronMap, name)
+	cronMapMu.Unlock()
 	if ok {
 		ctx := c.Stop()
 		<-ctx.Done()
-		delete(cronMap, name)
 	}
 }
 
-func addSyncerJob(syncer *Syncer) error {
+// scheduleSyncerJob runs the syncer every interval, on the leader node only in a cluster
+func scheduleSyncerJob(syncer *Syncer) error {
 	deleteSyncerJob(syncer)
 
 	if !syncer.IsEnabled {
@@ -55,9 +84,21 @@ func addSyncerJob(syncer *Syncer) error {
 	schedule := fmt.Sprintf("@every %ds", syncer.SyncInterval)
 	cron := getCronMap(syncer.Name)
 	_, err := cron.AddFunc(schedule, func() {
-		runSyncerNoError(syncer)
+		if ShouldRunScheduledJob() {
+			runSyncerNoError(syncer)
+		}
 	})
 	if err != nil {
+		return err
+	}
+
+	cron.Start()
+	return nil
+}
+
+func addSyncerJob(syncer *Syncer) error {
+	err := scheduleSyncerJob(syncer)
+	if err != nil || !syncer.IsEnabled {
 		return err
 	}
 
@@ -68,8 +109,6 @@ func addSyncerJob(syncer *Syncer) error {
 	} else if err != nil {
 		recordSyncerError(syncer, err)
 	}
-
-	cron.Start()
 	return err
 }
 

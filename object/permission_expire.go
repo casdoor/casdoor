@@ -85,6 +85,9 @@ func InitExpirePermissions() {
 	schedule := "* * * * *"
 
 	go func() {
+		if !ShouldRunScheduledJob() {
+			return
+		}
 		if err := ExpirePermissions(); err != nil {
 			fmt.Printf("Error revoking expired permissions at startup: %v\n", err)
 		}
@@ -92,6 +95,9 @@ func InitExpirePermissions() {
 
 	cronJob := cron.New()
 	_, err := cronJob.AddFunc(schedule, func() {
+		if !ShouldRunScheduledJob() {
+			return
+		}
 		if err := ExpirePermissions(); err != nil {
 			fmt.Printf("Error revoking expired permissions: %v\n", err)
 		}

@@ -964,6 +964,9 @@ func RunAccessReviewJob() error {
 func InitAccessReviewJobs() {
 	cronJob := cron.New()
 	_, err := cronJob.AddFunc("*/10 * * * *", func() {
+		if !object.ShouldRunScheduledJob() {
+			return
+		}
 		if err := RunAccessReviewJob(); err != nil {
 			logs.Error("the access review job failed: %v", err)
 		}

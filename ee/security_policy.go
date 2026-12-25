@@ -145,7 +145,7 @@ func DisableInactiveUsers() error {
 }
 
 func runSecurityJob(name string, job func() error) {
-	if !edition.Has(edition.Commercial) {
+	if !edition.Has(edition.Commercial) || !object.ShouldRunScheduledJob() {
 		return
 	}
 	if err := job(); err != nil {

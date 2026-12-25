@@ -39,13 +39,15 @@ type VerifyResult struct {
 }
 
 type verifyCodeErrorInfo struct {
-	wrongTimes    int
-	lastWrongTime time.Time
+	WrongTimes    int       `json:"wrongTimes"`
+	LastWrongTime time.Time `json:"lastWrongTime"`
 }
+
+const verifyCodeErrorLifetime = 24 * time.Hour
 
 var (
 	ResetLinkReg           *regexp.Regexp
-	verifyCodeErrorMap     = map[string]*verifyCodeErrorInfo{}
+	verifyCodeErrorMap     = newSharedMap[*verifyCodeErrorInfo]("verify_code_error")
 	verifyCodeErrorMapLock sync.Mutex
 )
 
@@ -390,21 +392,21 @@ func checkVerifyCodeErrorTimes(user *User, dest, lang string) error {
 	verifyCodeErrorMapLock.Lock()
 	defer verifyCodeErrorMapLock.Unlock()
 
-	errorInfo, ok := verifyCodeErrorMap[key]
+	errorInfo, ok := verifyCodeErrorMap.Load(key)
 	if !ok || errorInfo == nil {
 		return nil
 	}
 
-	if errorInfo.wrongTimes < failedSigninLimit {
+	if errorInfo.WrongTimes < failedSigninLimit {
 		return nil
 	}
 
-	minutes := failedSigninFrozenTime - int(time.Now().UTC().Sub(errorInfo.lastWrongTime).Minutes())
+	minutes := failedSigninFrozenTime - int(time.Now().UTC().Sub(errorInfo.LastWrongTime).Minutes())
 	if minutes > 0 {
 		return fmt.Errorf(i18n.Translate(lang, "check:You have entered the wrong password or code too many times, please wait for %d minutes and try again"), minutes)
 	}
 
-	delete(verifyCodeErrorMap, key)
+	verifyCodeErrorMap.Delete(key)
 	return nil
 }
 
@@ -419,21 +421,21 @@ func recordVerifyCodeErrorInfo(user *User, dest, lang string) error {
 	verifyCodeErrorMapLock.Lock()
 	defer verifyCodeErrorMapLock.Unlock()
 
-	errorInfo, ok := verifyCodeErrorMap[key]
+	errorInfo, ok := verifyCodeErrorMap.Load(key)
 	if !ok || errorInfo == nil {
 		errorInfo = &verifyCodeErrorInfo{}
-		verifyCodeErrorMap[key] = errorInfo
 	}
 
-	if errorInfo.wrongTimes < failedSigninLimit {
-		errorInfo.wrongTimes++
+	if errorInfo.WrongTimes < failedSigninLimit {
+		errorInfo.WrongTimes++
 	}
 
-	if errorInfo.wrongTimes >= failedSigninLimit {
-		errorInfo.lastWrongTime = time.Now().UTC()
+	if errorInfo.WrongTimes >= failedSigninLimit {
+		errorInfo.LastWrongTime = time.Now().UTC()
 	}
+	verifyCodeErrorMap.Store(key, errorInfo, verifyCodeErrorLifetime)
 
-	leftChances := failedSigninLimit - errorInfo.wrongTimes
+	leftChances := failedSigninLimit - errorInfo.WrongTimes
 	if leftChances >= 0 {
 		return fmt.Errorf(i18n.Translate(lang, "check:password or code is incorrect, you have %s remaining chances"), strconv.Itoa(leftChances))
 	}
@@ -447,7 +449,7 @@ func resetVerifyCodeErrorTimes(user *User, dest string) {
 	verifyCodeErrorMapLock.Lock()
 	defer verifyCodeErrorMapLock.Unlock()
 
-	delete(verifyCodeErrorMap, key)
+	verifyCodeErrorMap.Delete(key)
 }
 
 func CheckVerifyCodeWithLimit(user *User, dest, code, lang string) error {

@@ -320,8 +320,13 @@ type cachedFlows struct {
 
 var flowCache sync.Map
 
+func init() {
+	RegisterClusterEvent("flow", func(owner string) { flowCache.Delete(owner) })
+}
+
 func clearFlowCache(owner string) {
 	flowCache.Delete(owner)
+	NotifyCluster("flow", owner)
 }
 
 // getEnabledFlows returns the enabled flows of the organization at the trigger for the application, in their order

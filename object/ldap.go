@@ -58,6 +58,9 @@ func AddLdap(ldap *Ldap) (bool, error) {
 		return false, err
 	}
 
+	if affected != 0 {
+		NotifyCluster("ldap", ldap.Id)
+	}
 	return affected != 0, nil
 }
 
@@ -168,6 +171,9 @@ func UpdateLdap(ldap *Ldap) (bool, error) {
 		return false, err
 	}
 
+	if affected != 0 {
+		NotifyCluster("ldap", ldap.Id)
+	}
 	return affected != 0, nil
 }
 
@@ -177,5 +183,8 @@ func DeleteLdap(ldap *Ldap) (bool, error) {
 		return false, err
 	}
 
+	if affected != 0 {
+		NotifyCluster("ldap", ldap.Id)
+	}
 	return affected != 0, nil
 }

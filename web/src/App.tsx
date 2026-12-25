@@ -37,6 +37,7 @@ const CompliancePage = React.lazy(() => import("@/ee/pages/CompliancePage"));
 const SecurityScreenPage = React.lazy(() => import("@/ee/pages/SecurityScreenPage"));
 const AccessReviewListPage = React.lazy(() => import("@/ee/pages/AccessReviewListPage"));
 const SigninRiskListPage = React.lazy(() => import("@/ee/pages/SigninRiskListPage"));
+const ClusterPage = React.lazy(() => import("@/ee/pages/ClusterPage"));
 const FlowListPage = React.lazy(() => import("@/pages/FlowListPage"));
 const FlowEditPage = React.lazy(() => import("@/pages/FlowEditPage"));
 const DeviceListPage = React.lazy(() => import("@/pages/DeviceListPage"));
@@ -313,6 +314,7 @@ export default function App() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/mfa/setup" element={<MfaSetupPage />} />
           <Route path="/sysinfo" element={<SystemInfoPage />} />
+          <Route path="/cluster" element={<ClusterPage />} />
           <Route path="/settings" element={<SettingEditPage />} />
 
           <Route path="/organizations" element={<OrganizationListPage />} />

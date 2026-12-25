@@ -65,6 +65,7 @@ func runServer() {
 	// web.BConfig.WebConfig.Session.SessionCookieSameSite = http.SameSiteNoneMode
 
 	routers.InitAPI()
+	unlockStartup := ee.LockClusterStartup()
 	object.InitFlag()
 	object.InitAdapter()
 	object.CreateTables()
@@ -80,9 +81,11 @@ func runServer() {
 			panic(fmt.Sprintf("Error exporting data to %s: %v", exportPath, err))
 		}
 		fmt.Printf("Data exported successfully to %s\n", exportPath)
+		unlockStartup()
 		return
 	}
 
+	ee.InitCluster()
 	object.InitDefaultStorageProvider()
 	object.InitLogProviders()
 	object.InitLdapAutoSynchronizer()
@@ -90,10 +93,10 @@ func runServer() {
 	authz.InitApi()
 	object.InitUserManager()
 	object.InitFromFile()
+	unlockStartup()
 	object.InitCleanupTokens()
 	object.InitCleanupRecords()
 	object.InitCleanupDeviceAuthMap()
-	object.InitCleanupCasTickets()
 	object.InitSamlAssertionStore()
 	object.InitExpirePermissions()
 	object.InitUpdateSubscriptionStates()

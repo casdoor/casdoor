@@ -100,6 +100,7 @@ type cachedProvisioningApplications struct {
 
 func ClearProvisioningApplicationCache() {
 	provisioningApplicationCache = sync.Map{}
+	object.NotifyCluster("provisioning-applications", "")
 }
 
 // getProvisioningApplications returns the applications of an organization that provision accounts, cached because
@@ -500,6 +501,9 @@ func StartProvisioningWorker() {
 			tick := 0
 			for {
 				time.Sleep(5 * time.Second)
+				if !object.ShouldRunScheduledJob() {
+					continue
+				}
 				if tick%12 == 0 {
 					runScheduledReconciliations()
 				}

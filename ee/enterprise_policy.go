@@ -61,6 +61,7 @@ func GetCachedEnterprisePolicy(owner string) *object.EnterprisePolicy {
 
 func clearEnterprisePolicyCache(owner string) {
 	enterprisePolicyCache.Delete(owner)
+	object.NotifyCluster("enterprise-policy", owner)
 }
 
 // ValidateEnterprisePolicy checks the policy an admin saves: the three admin lists don't overlap, and whoever turns

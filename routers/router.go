@@ -457,6 +457,8 @@ func InitAPI() {
 	web.Router("/api/get-version-info", &controllers.ApiController{}, "GET:GetVersionInfo")
 	web.Router("/api/get-license", &controllers.ApiController{}, "GET:GetLicense")
 	web.Router("/api/get-tls-listeners", &eecontrollers.ApiController{}, "GET:GetTlsListeners")
+	web.Router("/api/get-cluster-status", &eecontrollers.ApiController{}, "GET:GetClusterStatus")
+	web.Router("/api/set-cluster-node-draining", &eecontrollers.ApiController{}, "POST:SetClusterNodeDraining")
 	web.Router("/api/get-upgrade-info", &controllers.ApiController{}, "GET:GetUpgradeInfo")
 	web.Router("/api/upgrade-system", &controllers.ApiController{}, "POST:UpgradeSystem")
 	web.Router("/api/get-license-report", &controllers.ApiController{}, "GET:GetLicenseReport")

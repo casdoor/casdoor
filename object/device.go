@@ -122,8 +122,13 @@ type cachedDeviceTrustPolicy struct {
 
 var deviceTrustPolicyCache sync.Map
 
+func init() {
+	RegisterClusterEvent("device-trust", func(owner string) { deviceTrustPolicyCache.Delete(owner) })
+}
+
 func clearDeviceTrustPolicyCache(owner string) {
 	deviceTrustPolicyCache.Delete(owner)
+	NotifyCluster("device-trust", owner)
 }
 
 // GetDeviceTrustPolicy returns the device trust of the organization when it is on, cached for a minute
@@ -420,35 +425,20 @@ func ReportDevicePosture(device *Device, posture *DevicePosture, agentVersion st
 	return err
 }
 
-var (
-	deviceChallenges = map[string]time.Time{}
-	deviceLock       sync.Mutex
-)
+var deviceChallenges = newSharedMap[bool]("device_challenge")
 
 // NewDeviceChallenge returns a one-time nonce that the device agent signs to prove the device a sign-in comes from
 func NewDeviceChallenge() string {
 	buf := make([]byte, 24)
 	_, _ = rand.Read(buf)
 	nonce := base64.RawURLEncoding.EncodeToString(buf)
-
-	deviceLock.Lock()
-	defer deviceLock.Unlock()
-	now := time.Now()
-	for key, expire := range deviceChallenges {
-		if now.After(expire) {
-			delete(deviceChallenges, key)
-		}
-	}
-	deviceChallenges[nonce] = now.Add(deviceSignatureWindow)
+	deviceChallenges.Store(nonce, true, deviceSignatureWindow)
 	return nonce
 }
 
 func consumeDeviceChallenge(nonce string) bool {
-	deviceLock.Lock()
-	defer deviceLock.Unlock()
-	expire, ok := deviceChallenges[nonce]
-	delete(deviceChallenges, nonce)
-	return ok && time.Now().Before(expire)
+	_, ok := deviceChallenges.LoadAndDelete(nonce)
+	return ok
 }
 
 // DeviceAssertion is what the device agent signs for the sign-in page, sent base64 JSON in the header

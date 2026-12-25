@@ -30,6 +30,27 @@ func NewLdapAutoSynchronizer() *LdapAutoSynchronizer {
 	}
 }
 
+func init() {
+	RegisterClusterEvent("ldap", func(ldapId string) {
+		if globalLdapAutoSynchronizer == nil {
+			return
+		}
+		ldap, err := GetLdap(ldapId)
+		if err != nil {
+			logs.Error("the auto sync of the LDAP %s is not refreshed: %s", ldapId, err.Error())
+			return
+		}
+		if ldap == nil || ldap.AutoSync == 0 {
+			globalLdapAutoSynchronizer.StopAutoSync(ldapId)
+			return
+		}
+		err = globalLdapAutoSynchronizer.StartAutoSync(ldapId)
+		if err != nil {
+			logs.Error("the auto sync of the LDAP %s is not refreshed: %s", ldapId, err.Error())
+		}
+	})
+}
+
 func GetLdapAutoSynchronizer() *LdapAutoSynchronizer {
 	return globalLdapAutoSynchronizer
 }

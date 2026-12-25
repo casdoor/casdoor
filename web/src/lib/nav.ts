@@ -31,7 +31,7 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-const EnterpriseOnlyPages = ["/access-reviews", "/privileged-accounts", "/privileged-access", "/compliance", "/mcp-approvals"];
+const EnterpriseOnlyPages = ["/access-reviews", "/privileged-accounts", "/privileged-access", "/compliance", "/mcp-approvals", "/cluster"];
 
 /** The console navigation, mirroring the antd ManagementPage menu. */
 export function getNavGroups(account: Account | null | undefined): NavGroup[] {
@@ -192,6 +192,7 @@ export function getNavGroups(account: Account | null | undefined): NavGroup[] {
   if (Setting.isAdminUser(account)) {
     adminItems.push(
       {key: "/sysinfo", label: i18next.t("general:System Info")},
+      {key: "/cluster", label: i18next.t("system:Cluster")},
       {key: "/settings", label: i18next.t("general:Global Settings")},
     );
   }
