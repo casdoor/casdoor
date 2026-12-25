@@ -47,6 +47,10 @@ const FaceRecognitionCommonModal = React.lazy(() => import("@/components/common/
 const FaceRecognitionModal = React.lazy(() => import("@/components/common/FaceRecognitionModal").then((m) => ({default: m.FaceRecognitionModal})));
 
 type LoginType = "login" | "code" | "cas" | "saml" | "device";
+function getMagicLinkEmailKey(application: any) {
+  return `magicLinkEmail:${application?.organization}/${application?.name}`;
+}
+
 type LoginMethod = "password" | "verificationCode" | "verificationCodeEmail" | "verificationCodePhone" | "ldap" | "webAuthn" | "wechat" | "faceId" | "magicLink" | "device" | "certificate";
 
 function getDefaultLoginMethod(application: any): LoginMethod {
@@ -349,6 +353,9 @@ export default function LoginPage({type = "login", application: applicationProp,
   const [magicLinkCode, setMagicLinkCode] = React.useState("");
   // why the link opened here could not sign in, e.g. the code to type into the browser that asked for it
   const [magicLinkError, setMagicLinkError] = React.useState<string | null>(null);
+  const [magicLinkErrorCode, setMagicLinkErrorCode] = React.useState("");
+  // a new link asked for from the page of a link that no longer works, sent once the address is in place
+  const [resendMagicLink, setResendMagicLink] = React.useState(false);
   const [captchaForMagicLink, setCaptchaForMagicLink] = React.useState(false);
 
   const owner = params.owner;
@@ -828,12 +835,25 @@ export default function LoginPage({type = "login", application: applicationProp,
       .then((sent: boolean) => {
         if (sent) {
           setMagicLinkSent(true);
+          try {
+            localStorage.setItem(getMagicLinkEmailKey(application), username.trim());
+          } catch {
+            // only a convenience for when the link no longer works
+          }
         } else if (Setting.isInlineCaptchaEnabled(application)) {
           refreshInlineCaptcha();
         }
       })
       .finally(() => setLoading(false));
   };
+
+  React.useEffect(() => {
+    if (resendMagicLink && username) {
+      setResendMagicLink(false);
+      requestMagicLink();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resendMagicLink, username]);
 
   /** the captcha rules of SendCodeInput, the link is sent the same way a code is */
   const requestMagicLink = () => {
@@ -909,6 +929,7 @@ export default function LoginPage({type = "login", application: applicationProp,
           localStorage.setItem("lastLoginOrg", values?.organization || "");
           checkMfa(res, values, oAuthParams, (ok) => handleLoginResult(ok, values, oAuthParams));
         } else if (values.signinMethod === "Magic link" && !values.username) {
+          setMagicLinkErrorCode(res.code ?? "");
           setMagicLinkError(res.msg);
         } else {
           Setting.showMessage("error", `${i18next.t("application:Failed to sign in")}: ${res.msg}`);
@@ -1341,14 +1362,49 @@ export default function LoginPage({type = "login", application: applicationProp,
   }
 
   if (magicLinkError !== null) {
+    // an expired or used link was a dead end: people clicked the same old link again and again (2026-12)
+    const spent = ["magic-link-expired", "magic-link-used", "magic-link-invalid"].includes(magicLinkErrorCode);
+    let lastEmail = "";
+    try {
+      lastEmail = spent ? localStorage.getItem(getMagicLinkEmailKey(application)) ?? "" : "";
+    } catch {
+      lastEmail = "";
+    }
+    const backToForm = () => {
+      setMagicLinkError(null);
+      setMagicLinkErrorCode("");
+      if (spent) {
+        setLoginMethod("magicLink");
+      }
+    };
     return (
       <AuthLayout preview={!!preview} application={application}>
         <Alert>
           <AlertDescription>{magicLinkError}</AlertDescription>
         </Alert>
-        <Button variant="outline" className="mt-4 w-full" onClick={() => setMagicLinkError(null)}>
-          {i18next.t("login:Sign in again")}
-        </Button>
+        {lastEmail ? (
+          <>
+            <Button className="mt-4 w-full" disabled={loading} onClick={() => {
+              backToForm();
+              setUsername(lastEmail);
+              setResendMagicLink(true);
+            }}>
+              {i18next.t("login:Send a new link to {{email}}", {email: lastEmail})}
+            </Button>
+            <Button variant="outline" className="mt-2 w-full" onClick={() => {
+              backToForm();
+              setUsername(lastEmail);
+              setMagicLinkCode("");
+              setMagicLinkSent(true);
+            }}>
+              {i18next.t("login:Enter the code from the latest email")}
+            </Button>
+          </>
+        ) : (
+          <Button className="mt-4 w-full" onClick={backToForm}>
+            {spent ? i18next.t("login:Send a new sign-in link") : i18next.t("login:Sign in again")}
+          </Button>
+        )}
       </AuthLayout>
     );
   }
