@@ -2983,6 +2983,8 @@
     "Apply - Tooltip": "把新对象添加到组织里。已经存在的对象保持不动，所以可以再次执行，把其他系统里新加的内容补过来。",
     "Apply the migration": "执行迁移",
     "Choose the action that reads the other system": "请选择读取其他系统的插件",
+    "Choose the organization the users are imported into, built-in can't take them": "请选择导入用户要放进的组织，不能导入 built-in",
+    "Create an organization for the imported users first, built-in can't take them": "请先为导入的用户新建一个组织，不能导入 built-in",
     "Edit Migration": "编辑迁移",
     "Exists": "已存在",
     "Files": "文件",

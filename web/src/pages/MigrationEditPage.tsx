@@ -1,10 +1,11 @@
 import * as React from "react";
 import i18next from "i18next";
-import {useParams} from "react-router-dom";
+import {Link, useParams} from "react-router-dom";
 import {Button} from "@/components/ui/button";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table";
 import {ConfirmButton} from "@/components/common/ConfirmButton";
 import {ActionSelect} from "@/components/common/ActionSelect";
+import {SearchableSelect} from "@/components/common/SearchableSelect";
 import {SimpleEditPage, type EditField} from "@/components/crud/SimpleEditPage";
 import {useAccount} from "@/hooks/use-account";
 import {useOrganizationOptions} from "@/hooks/use-options";
@@ -31,19 +32,44 @@ function readFile(file: File): Promise<ImportFile> {
 export default function MigrationEditPage() {
   const {organizationName = "", migrationName = ""} = useParams();
   const {account} = useAccount();
-  const organizations = useOrganizationOptions();
+  // built-in can't take imported users, every user of it is a global admin
+  const organizations = useOrganizationOptions().filter((option) => option.value !== "built-in");
   const [files, setFiles] = React.useState<ImportFile[]>([]);
 
   const fields: EditField[] = [
     {
-      type: "select",
+      type: "custom",
       name: "organization",
       labelKey: "general:Organization",
-      options: () => organizations,
-      disabled: () => !Setting.isAdminUser(account),
-      // the actions are installed per organization
-      onChange: (value, ctx, updateFields) =>
-        updateFields(value === ctx.record.organization ? {organization: value} : {organization: value, plugin: ""}),
+      render: (ctx, update) => {
+        const isBuiltIn = !ctx.record.organization || ctx.record.organization === "built-in";
+        return (
+          <div className="space-y-1">
+            <SearchableSelect
+              disabled={!Setting.isAdminUser(account)}
+              value={isBuiltIn ? "" : ctx.record.organization}
+              onChange={(v) => {
+                update("organization", v);
+                // an action of another organization isn't in the new one, the ones of built-in are shared
+                if (!isBuiltIn && v !== ctx.record.organization) {
+                  update("plugin", "");
+                }
+              }}
+              options={organizations}
+            />
+            {isBuiltIn ? (
+              <p className="text-xs text-warning">
+                {organizations.length > 0 ?
+                  i18next.t("migration:Choose the organization the users are imported into, built-in can't take them") :
+                  <>
+                    {i18next.t("migration:Create an organization for the imported users first, built-in can't take them")}{" "}
+                    <Link to="/organizations" className="underline">{i18next.t("general:Organizations")}</Link>
+                  </>}
+              </p>
+            ) : null}
+          </div>
+        );
+      },
     },
     {type: "text", name: "name", labelKey: "general:Name", required: true},
     {type: "text", name: "displayName", labelKey: "general:Display name"},
@@ -53,7 +79,7 @@ export default function MigrationEditPage() {
       labelKey: "general:Action",
       render: (ctx, update) => (
         <div className="space-y-1">
-          <ActionSelect owner={ctx.record.organization} kind="import" value={ctx.record.plugin} onChange={(v) => update("plugin", v)} />
+          <ActionSelect owner={ctx.record.organization} kind="import" sharedFromBuiltIn value={ctx.record.plugin} onChange={(v) => update("plugin", v)} />
           <p className="text-xs text-muted-foreground">{i18next.t("migration:Import action - Tooltip")}</p>
         </div>
       ),

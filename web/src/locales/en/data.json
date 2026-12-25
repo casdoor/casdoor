@@ -3205,6 +3205,8 @@
     "Apply - Tooltip": "Adds the new objects to the organization. Objects that already exist are left as they are, so the migration can be applied again to bring over what was added in the other system since.",
     "Apply the migration": "Apply the migration",
     "Choose the action that reads the other system": "Choose the action that reads the other system",
+    "Choose the organization the users are imported into, built-in can't take them": "Choose the organization the users are imported into, built-in can't take them",
+    "Create an organization for the imported users first, built-in can't take them": "Create an organization for the imported users first, built-in can't take them",
     "Edit Migration": "Edit Migration",
     "Exists": "Exists",
     "Files": "Files",
