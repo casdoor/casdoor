@@ -64,11 +64,14 @@ func sendWebhook(webhook *Webhook, record *Record, extendedUser *User) (int, str
 	} else {
 		type RecordEx struct {
 			Record
-			ExtendedUser *User `xorm:"-" json:"extendedUser,omitempty"`
+			ExtendedUser interface{} `xorm:"-" json:"extendedUser,omitempty"`
 		}
-		recordEx := &RecordEx{
-			Record:       *record,
-			ExtendedUser: extendedUser,
+		recordEx := &RecordEx{Record: *record}
+		if extendedUser != nil {
+			recordEx.ExtendedUser = extendedUser
+		} else if webhook.IsUserExtended {
+			// a receiver that asked for the user expects an object, also for a failed sign-in that has no user
+			recordEx.ExtendedUser = map[string]interface{}{}
 		}
 
 		body = strings.NewReader(util.StructToJson(recordEx))
