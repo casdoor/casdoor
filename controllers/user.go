@@ -616,11 +616,21 @@ func (c *ApiController) DeleteUser() {
 // @router /get-email-and-phone [get]
 func (c *ApiController) GetEmailAndPhone() {
 	organization := c.Ctx.Request.Form.Get("organization")
-	username := c.Ctx.Request.Form.Get("username")
+	// object.GetUserByFields() looks the user up after trimming the input, lowering
+	// the email and converting an E.164 phone to its national number, so the same
+	// normalization is needed below. Otherwise an input like "Abc@abc.com" finds the
+	// user but matches none of the cases, and the response carries neither a content
+	// type nor a destination to send the verification code to.
+	username := strings.TrimSpace(c.Ctx.Request.Form.Get("username"))
 
 	enableErrorMask2 := conf.GetConfigBool("enableErrorMask2")
 	if enableErrorMask2 {
 		c.ResponseError("Error")
+		return
+	}
+
+	if username == "" {
+		c.ResponseError(c.T("check:Empty username."))
 		return
 	}
 
@@ -643,12 +653,6 @@ func (c *ApiController) GetEmailAndPhone() {
 
 	respUser := object.User{Name: user.Name}
 	var contentType string
-	// object.GetUserByFields() looks the user up after trimming the input, lowering
-	// the email and converting an E.164 phone to its national number, so the same
-	// normalization is needed here. Otherwise an input like "Abc@abc.com" finds the
-	// user but matches none of the cases below, and the response carries neither a
-	// content type nor a destination to send the verification code to.
-	username = strings.TrimSpace(username)
 	nationalPhone, _ := util.ParseE164Phone(username)
 	switch {
 	case user.Email != "" && strings.EqualFold(username, user.Email):

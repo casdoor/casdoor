@@ -43,6 +43,7 @@ export default function ForgetPage() {
   const [confirm, setConfirm] = React.useState("");
   const [passwordFocused, setPasswordFocused] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [accountError, setAccountError] = React.useState(false);
 
   React.useEffect(() => {
     ApplicationBackend.getApplication("admin", applicationName)
@@ -87,8 +88,14 @@ export default function ForgetPage() {
   };
 
   const findAccount = () => {
+    const identifier = username.trim();
+    if (identifier === "") {
+      setAccountError(true);
+      return;
+    }
+
     setLoading(true);
-    AuthBackend.getEmailAndPhone(application.organization, username)
+    AuthBackend.getEmailAndPhone(application.organization, identifier)
       .then((res: any) => {
         if (res.status !== "ok") {
           Setting.showMessage("error", res.msg);
@@ -103,7 +110,7 @@ export default function ForgetPage() {
           return;
         }
 
-        setAccount(res.data?.name ?? username);
+        setAccount(res.data?.name ?? identifier);
         setDest({email, phone, countryCode: res.data?.countryCode ?? ""});
         setMethod(email ? "email" : "phone");
         setStep("verify");
@@ -276,8 +283,18 @@ export default function ForgetPage() {
                 autoComplete="username"
                 placeholder={accountPlaceholder()}
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                aria-invalid={accountError}
+                aria-describedby={accountError ? "account-error" : undefined}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  setAccountError(false);
+                }}
               />
+              {accountError ? (
+                <p id="account-error" className="text-xs text-destructive">
+                  {i18next.t("forget:Please input your username!")}
+                </p>
+              ) : null}
             </div>
             <Button type="submit" className="w-full" loading={loading}>
               {i18next.t("forget:Next Step")}
