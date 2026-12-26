@@ -9,7 +9,7 @@ RUN yarn install --frozen-lockfile --network-timeout 1000000
 COPY ./web .
 RUN NODE_OPTIONS="--max-old-space-size=4096" yarn run build
 
-FROM --platform=$BUILDPLATFORM golang:1.26.10 AS BACK
+FROM --platform=$BUILDPLATFORM golang:1.26.12 AS BACK
 WORKDIR /go/src/casdoor
 # The release tag, read by build.sh; without it build.sh takes the nearest tag
 ARG VERSION
