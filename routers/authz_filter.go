@@ -743,7 +743,7 @@ func authorizeRequest(ctx *context.Context, subOwner string, subName string, met
 
 	isAllowed := true
 	for _, obj := range objects {
-		allowed, err := authz.IsAllowed(subOwner, subName, method, urlPath, obj.Owner, obj.Name, extraInfo)
+		allowed, err := authz.IsAllowed(subOwner, subName, method, urlPath, obj.Owner, obj.Name, extraInfo, ctx.Input.Query)
 		if err != nil {
 			return false, "", "", err
 		}

@@ -547,7 +547,10 @@ func CheckUserPermission(requestUserId, userId string, strict bool, lang string)
 	return hasPermission, errors.New(i18n.Translate(lang, "auth:Unauthorized operation"))
 }
 
-func CheckApiPermission(userId string, organization string, path string, method string) (bool, error) {
+// CheckApiPermission tells whether an "API" permission allows the request. A resource
+// is an API path like "batch-enforce", or an API path with query params the request
+// must carry, like "batch-enforce?modelId=org/model", which scopes the API to one object.
+func CheckApiPermission(userId string, organization string, path string, method string, getQuery func(string) string) (bool, error) {
 	if organization == "" {
 		return false, nil
 	}
@@ -564,7 +567,11 @@ func CheckApiPermission(userId string, organization string, path string, method 
 	allowCount := 0
 	denyCount := 0
 	for _, permission := range permissions {
-		if !permission.IsEnabled || permission.State != "Approved" || permission.ResourceType != "API" || !permission.isResourceHit(path) {
+		if !permission.IsEnabled || permission.State != "Approved" || permission.ResourceType != "API" {
+			continue
+		}
+		resource, ok := permission.getApiResourceHit(path, getQuery)
+		if !ok {
 			continue
 		}
 
@@ -589,7 +596,7 @@ func CheckApiPermission(userId string, organization string, path string, method 
 		var isAllowed bool
 
 		if userHit {
-			isAllowed, err = enforcer.Enforce(userId, path, method)
+			isAllowed, err = enforcer.Enforce(userId, resource, method)
 			if err != nil {
 				return false, err
 			}
@@ -605,7 +612,7 @@ func CheckApiPermission(userId string, organization string, path string, method 
 			}
 		}
 		if groupHit {
-			isAllowed, err = enforcer.Enforce(userId, path, method)
+			isAllowed, err = enforcer.Enforce(userId, resource, method)
 			if err != nil {
 				return false, err
 			}
@@ -642,7 +649,7 @@ func CheckApiPermission(userId string, organization string, path string, method 
 			}
 
 			for _, role := range checkRoleList {
-				isAllowed, err = enforcer.Enforce(role.GetId(), path, method)
+				isAllowed, err = enforcer.Enforce(role.GetId(), resource, method)
 
 				if isAllowed {
 					if permission.Effect == "Allow" {

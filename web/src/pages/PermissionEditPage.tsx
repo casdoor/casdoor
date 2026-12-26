@@ -156,12 +156,16 @@ export default function PermissionEditPage() {
       type: "multiselect",
       name: "resources",
       labelKey: "general:Resources",
-      // antd only lets a "Custom" permission invent its own resource names
-      creatable: (ctx) => ctx.record.resourceType === "Custom" || isMcpTool(ctx),
+      // antd only lets a "Custom" permission invent its own resource names, an API one may add query params like "batch-enforce?modelId=org/model"
+      creatable: (ctx) => ctx.record.resourceType === "Custom" || ctx.record.resourceType === "API" || isMcpTool(ctx),
       // an API permission is scoped to backend paths, an MCP tool one to the tools of the MCP servers; everything else to applications
       options: (ctx) =>
         ctx.record.resourceType === "API"
-          ? Setting.getApiPaths().map((path: string) => ({value: path, label: path}))
+          ? [
+            ...Setting.getApiPaths().map((path: string) => ({value: path, label: path})),
+            // enforce and batch-enforce limited to one model, so the caller can't evaluate the other models of the organization
+            ...models.flatMap((model) => ["enforce", "batch-enforce"].map((path) => `${path}?modelId=${model.owner}/${model.name}`)).map((path: string) => ({value: path, label: path})),
+          ]
           : isMcpTool(ctx) ? mcpToolOptions() : [{value: "*", label: i18next.t("general:All")}, ...applications],
     },
     {

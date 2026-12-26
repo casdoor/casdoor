@@ -230,7 +230,8 @@ p, *, *, POST, /api/revoke-consent, *, *
 	}
 }
 
-func IsAllowed(subOwner string, subName string, method string, urlPath string, objOwner string, objName string, extraInfo map[string]interface{}) (bool, error) {
+// IsAllowed tells whether the subject may make the request, getQuery reads its query params for the "API" permissions scoped by them
+func IsAllowed(subOwner string, subName string, method string, urlPath string, objOwner string, objName string, extraInfo map[string]interface{}, getQuery func(string) string) (bool, error) {
 	if urlPath == "/api/mcp" {
 		// every MCP request needs a credential, so that MCP clients start the OAuth flow when they connect
 		if subOwner == "anonymous" && subName == "anonymous" {
@@ -305,7 +306,7 @@ func IsAllowed(subOwner string, subName string, method string, urlPath string, o
 	}
 
 	if !res {
-		res, err = object.CheckApiPermission(util.GetId(subOwner, subName), objOwner, urlPath, method)
+		res, err = object.CheckApiPermission(util.GetId(subOwner, subName), objOwner, urlPath, method, getQuery)
 		if err != nil {
 			return false, err
 		}

@@ -16,6 +16,7 @@ package object
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/casdoor/casdoor/conf"
@@ -651,6 +652,39 @@ func (p *Permission) isRoleHit(userId string) bool {
 		}
 	}
 	return false
+}
+
+// getApiResourceHit returns the resource of an "API" permission that the request hits, as
+// the object to enforce. A plain path hits by itself, a path with query params hits only
+// when the request carries every one of them with the same value.
+func (p *Permission) getApiResourceHit(path string, getQuery func(string) string) (string, bool) {
+	if p.isResourceHit(path) {
+		return path, true
+	}
+
+	for _, resource := range p.Resources {
+		resourcePath, rawQuery, ok := strings.Cut(resource, "?")
+		if !ok || resourcePath != path {
+			continue
+		}
+
+		values, err := url.ParseQuery(rawQuery)
+		if err != nil || len(values) == 0 || getQuery == nil {
+			continue
+		}
+
+		isHit := true
+		for key, list := range values {
+			if len(list) != 1 || getQuery(key) != list[0] {
+				isHit = false
+				break
+			}
+		}
+		if isHit {
+			return resource, true
+		}
+	}
+	return "", false
 }
 
 func (p *Permission) isResourceHit(name string) bool {
