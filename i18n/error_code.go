@@ -35,7 +35,7 @@ var errorCodes = map[string]string{
 	"check:Username cannot be an email address":               "username-invalid",
 	"check:Username cannot contain white spaces":              "username-invalid",
 	"check:Username cannot start with a digit":                "username-invalid",
-	"check:Username is too long (maximum is 255 characters).": "username-invalid",
+	"check:Username is too long (maximum is 100 characters).": "username-invalid",
 	"check:Username must have at least 2 characters":          "username-invalid",
 	"check:The username may only contain alphanumeric characters, underlines or hyphens, cannot have consecutive hyphens or underlines, and cannot begin or end with a hyphen or underline.":                                                                              "username-invalid",
 	"check:Username supports email format. Also The username may only contain alphanumeric characters, underlines or hyphens, cannot have consecutive hyphens or underlines, and cannot begin or end with a hyphen or underline. Also pay attention to the email format.": "username-invalid",

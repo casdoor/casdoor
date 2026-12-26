@@ -135,7 +135,7 @@
     "Username cannot be an email address": "Kullanıcı adı e-posta adresi olamaz",
     "Username cannot contain white spaces": "Kullanıcı adı boşluk içeremez",
     "Username cannot start with a digit": "Kullanıcı adı rakamla başlayamaz",
-    "Username is too long (maximum is 255 characters).": "Kullanıcı adı çok uzun (maksimum 255 karakter).",
+    "Username is too long (maximum is 100 characters).": "Kullanıcı adı çok uzun (maksimum 100 karakter).",
     "Username must have at least 2 characters": "Kullanıcı adı en az 2 karakter olmalı",
     "Username supports email format. Also The username may only contain alphanumeric characters, underlines or hyphens, cannot have consecutive hyphens or underlines, and cannot begin or end with a hyphen or underline. Also pay attention to the email format.": "Kullanıcı adı e-posta biçimini destekler. Ayrıca kullanıcı adı yalnızca alfanümerik karakterler, alt çizgiler veya tireler içerebilir, ardışık tireler veya alt çizgiler olamaz ve tire veya alt çizgi ile başlayıp bitemez. Ayrıca e-posta biçimine dikkat edin.",
     "You have entered the wrong password or code too many times, please wait for %d minutes and try again": "Çok fazla hatalı şifre veya kod girdiniz, lütfen %d dakika bekleyin ve tekrar deneyin",

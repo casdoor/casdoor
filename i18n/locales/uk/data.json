@@ -135,7 +135,7 @@
     "Username cannot be an email address": "Ім’я користувача не може бути email-адресою",
     "Username cannot contain white spaces": "Ім’я користувача не може містити пробіли",
     "Username cannot start with a digit": "Ім’я користувача не може починатися з цифри",
-    "Username is too long (maximum is 255 characters).": "Ім’я користувача занадто довге (максимум 255 символів).",
+    "Username is too long (maximum is 100 characters).": "Ім’я користувача занадто довге (максимум 100 символів).",
     "Username must have at least 2 characters": "Ім’я користувача має містити щонайменше 2 символи",
     "Username supports email format. Also The username may only contain alphanumeric characters, underlines or hyphens, cannot have consecutive hyphens or underlines, and cannot begin or end with a hyphen or underline. Also pay attention to the email format.": "Ім’я користувача підтримує формат email. Також може містити лише буквено-цифрові символи, підкреслення або дефіси, не може мати послідовні дефіси або підкреслення та не може починатися або закінчуватися дефісом або підкресленням. Зверніть увагу на формат email.",
     "You have entered the wrong password or code too many times, please wait for %d minutes and try again": "Ви ввели неправильний пароль або код забагато разів, зачекайте %d хвилин і спробуйте знову",
