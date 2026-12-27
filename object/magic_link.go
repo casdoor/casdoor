@@ -183,18 +183,22 @@ func GetMagicLinkRedirectPath(token string) (string, error) {
 	return signinUrl.String(), nil
 }
 
-func getMagicLinkEmailTitle(provider *Provider, organization *Organization) string {
+// getMagicLinkEmailTitle puts the code in the subject: with the same subject every time, Gmail folded each new mail
+// under the first one, a user opened the link of a mail three days old, got "expired", and typed its code into the
+// page that had just sent a new one (2026-12-16). Each mail now stands on its own, and the code shows in the
+// notification.
+func getMagicLinkEmailTitle(provider *Provider, organization *Organization, code string) string {
 	// the provider's own title is the one of its verification code mail, it is only
 	// meant for the link when the provider's content is written for the link too
 	if provider.Title != "" && strings.Contains(provider.Content, "%link") {
-		return provider.Title
+		return strings.ReplaceAll(provider.Title, "%code", code)
 	}
 
 	name := organization.DisplayName
 	if name == "" {
 		name = organization.Name
 	}
-	return fmt.Sprintf("Your sign-in link for %s", name)
+	return fmt.Sprintf("%s sign-in code: %s", name, code)
 }
 
 func getMagicLinkEmailContent(provider *Provider, magicLinkUrl string, code string, user *User) string {
@@ -308,7 +312,7 @@ func SendMagicLinkToEmail(organization *Organization, user *User, provider *Prov
 		return err
 	}
 
-	title := getMagicLinkEmailTitle(provider, organization)
+	title := getMagicLinkEmailTitle(provider, organization, GetMagicLinkCode(token))
 	content := getMagicLinkEmailContent(provider, getMagicLinkUrl(origin, token), GetMagicLinkCode(token), user)
 	err = SendEmail(provider, title, content, []string{dest}, organization.DisplayName)
 	if err != nil {
@@ -390,6 +394,12 @@ func ConsumeMagicLinkCode(email string, code string, sessionHash string, applica
 	}
 
 	if hashMagicLinkCode(magicLink.Name, code) != magicLink.CodeHash {
+		// the code of an earlier mail to this browser: told so, and not counted against the latest link. A user typed
+		// the code of the mail before into the page that had just sent a new one and was only told it was wrong
+		// (2026-12-16)
+		if isOlderMagicLinkCode(magicLink, code) {
+			return nil, fmt.Errorf(i18n.Translate(lang, "verification:This code is from an earlier email, use the code in the latest one, sent %d minutes ago"), (time.Now().Unix()-magicLink.Time)/60)
+		}
 		_, err = ormer.Engine.Where("token_hash = ?", magicLink.TokenHash).Incr("failed_times").Update(&MagicLink{})
 		if err != nil {
 			return nil, err
@@ -398,6 +408,36 @@ func ConsumeMagicLinkCode(email string, code string, sessionHash string, applica
 	}
 
 	return claimMagicLink(magicLink, lang)
+}
+
+// isOlderMagicLinkCode tells whether the code is the one of an earlier link mailed to the same address for the same
+// browser as the latest one
+func isOlderMagicLinkCode(latest *MagicLink, code string) bool {
+	links := []*MagicLink{}
+	err := ormer.Engine.Where("owner = ? and application = ? and session_hash = ? and lower(email) = ? and name <> ?", latest.Owner, latest.Application, latest.SessionHash, strings.ToLower(latest.Email), latest.Name).Desc("time").Limit(10).Find(&links)
+	if err != nil {
+		return false
+	}
+	for _, link := range links {
+		if link.CodeHash != "" && hashMagicLinkCode(link.Name, code) == link.CodeHash {
+			return true
+		}
+	}
+	return false
+}
+
+// GetMagicLinkEmail returns the address a link was mailed to, whether or not it can still be used, "" for a token
+// that is no link of the application
+func GetMagicLinkEmail(token string, application *Application) string {
+	if token == "" {
+		return ""
+	}
+	magicLink := &MagicLink{TokenHash: HashMagicLinkSecret(token)}
+	existed, err := ormer.Engine.Get(magicLink)
+	if err != nil || !existed || magicLink.Application != application.Name || magicLink.Owner != application.Organization {
+		return ""
+	}
+	return magicLink.Email
 }
 
 // CheckMagicLinkSignup rejects a magic link signup for an application that asks the

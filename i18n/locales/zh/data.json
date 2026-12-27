@@ -454,6 +454,7 @@
     "The signup item: %s is required, so the magic link cannot sign up a new user": "注册项: %s 为必填, 因此魔法链接无法注册新用户",
     "The verification code has already been used!": "验证码已使用过!",
     "The verification code has not been sent yet!": "这里还没有给这个地址发过验证码，或者验证码是在别的页面、别的组织发的：请点“发送验证码”，填最新一条消息里的验证码。",
+    "This code is from an earlier email, use the code in the latest one, sent %d minutes ago": "这是之前一封邮件里的验证码，请用最新那封（%d 分钟前发出）里的验证码",
     "This link was requested from another browser. Go back to that browser and enter the code: %s": "此链接是在另一个浏览器中申请的，请回到那个浏览器并输入验证码：%s",
     "Too many SMS codes have been sent to this number, please try again later": "发给这个号码的验证码太多了，请稍后再试",
     "Turing test failed.": "验证码还未发送",
