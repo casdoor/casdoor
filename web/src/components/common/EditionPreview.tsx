@@ -26,7 +26,7 @@ export function getEditionPreviewHint(): string {
 }
 
 /** The three editions side by side, for the sign-in pages and the license card. */
-export function EditionSwitcher({className}: {className?: string}) {
+export function EditionSwitcher({className, signIn = false}: {className?: string; signIn?: boolean}) {
   if (!isEditionPreviewEnabled()) {
     return null;
   }
@@ -53,7 +53,7 @@ export function EditionSwitcher({className}: {className?: string}) {
             )}
             onClick={() => {
               if (!active) {
-                Conf.setDemoEdition(edition);
+                Conf.setDemoEdition(edition, signIn);
               }
             }}
           >
@@ -93,7 +93,7 @@ export function EditionMenu() {
             key={edition}
             onSelect={() => {
               if (edition !== Conf.Edition) {
-                Conf.setDemoEdition(edition);
+                Conf.setDemoEdition(edition, true);
               }
             }}
           >

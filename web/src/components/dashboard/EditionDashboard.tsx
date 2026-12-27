@@ -194,7 +194,7 @@ function UpgradeButton({edition, variant = "default", className}: {edition: stri
   const label = edition === "Enterprise" ? i18next.t("home:Try the enterprise edition") : i18next.t("home:Try the commercial edition");
   if (Conf.ThemeShowcase) {
     return (
-      <Button type="button" variant={variant} className={className} onClick={() => Conf.setDemoEdition(edition)}>
+      <Button type="button" variant={variant} className={className} onClick={() => Conf.setDemoEdition(edition, true)}>
         {label}
         <ArrowRight />
       </Button>

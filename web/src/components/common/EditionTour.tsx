@@ -79,6 +79,7 @@ export function getEditionDemoUrl(edition: string, path: string): string | undef
   }
   const target = new URL(path, demoUrl);
   target.searchParams.set("edition", edition.toLowerCase());
+  Conf.addDemoSignin(target);
   return target.toString();
 }
 

@@ -210,7 +210,7 @@ function applyDemoEdition() {
       // nothing was kept then
     }
     if (fromUrl && window.self === window.top) {
-      goToDemoSite(edition, demoUrl, true);
+      goToDemoSite(edition, demoUrl, true, false);
     }
     return;
   }
@@ -224,11 +224,23 @@ function getOtherDemoUrl(edition: string): string | undefined {
   return demoUrl && new URL(demoUrl).host !== window.location.host ? demoUrl : undefined;
 }
 
-/** Opens the same page on the demo site of that edition. */
-function goToDemoSite(edition: string, demoUrl: string, replace: boolean) {
+// the account every demo site shows on its sign-in page
+const DemoAccount = {username: "built-in/admin", password: "123"};
+
+/** Signs the visitor in on the other demo site with the demo account, see consumeQueryCredentials(). */
+export function addDemoSignin(url: URL) {
+  url.searchParams.set("username", DemoAccount.username);
+  url.searchParams.set("password", DemoAccount.password);
+}
+
+/** Opens the same page on the demo site of that edition, signed in when the visitor was signed in here. */
+function goToDemoSite(edition: string, demoUrl: string, replace: boolean, signIn: boolean) {
   const target = new URL(window.location.pathname + window.location.search, demoUrl);
   target.searchParams.set("edition", edition.toLowerCase());
   target.searchParams.delete("theme");
+  if (signIn) {
+    addDemoSignin(target);
+  }
   if (replace) {
     window.location.replace(target.toString());
   } else {
@@ -236,11 +248,11 @@ function goToDemoSite(edition: string, demoUrl: string, replace: boolean) {
   }
 }
 
-export function setDemoEdition(edition: string) {
+export function setDemoEdition(edition: string, signIn = false) {
   // an edition with a demo site of its own is tried there, on the same page
   const demoUrl = getOtherDemoUrl(edition);
   if (demoUrl) {
-    goToDemoSite(edition, demoUrl, false);
+    goToDemoSite(edition, demoUrl, false, signIn);
     return;
   }
 

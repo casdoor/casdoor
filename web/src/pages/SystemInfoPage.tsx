@@ -569,7 +569,7 @@ function LicenseCard() {
             <p className="text-muted-foreground">
               {getEditionPreviewHint()}
             </p>
-            <EditionSwitcher className="flex w-full flex-wrap rounded-xl [&>button]:flex-1 [&>svg]:hidden" />
+            <EditionSwitcher signIn className="flex w-full flex-wrap rounded-xl [&>button]:flex-1 [&>svg]:hidden" />
           </div>
         ) : null}
       </CardContent>
