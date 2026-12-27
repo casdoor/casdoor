@@ -215,7 +215,11 @@ var (
 	marketplaceIndexMutex sync.Mutex
 	marketplaceIndexCache *MarketplaceIndex
 	marketplaceIndexTime  time.Time
+	marketplaceIndexTtl   time.Duration
 )
+
+// the Marketplace page waits for the catalog: a CDN that does not answer is given up soon for the next one
+const marketplaceIndexTimeout = 10 * time.Second
 
 var (
 	variablePattern    = regexp.MustCompile(`\{\{\s*([a-zA-Z][a-zA-Z0-9]*)\s*\}\}`)
@@ -244,7 +248,7 @@ func GetMarketplaceIndex(refresh bool) (*MarketplaceIndex, error) {
 	marketplaceIndexMutex.Lock()
 	defer marketplaceIndexMutex.Unlock()
 
-	if !refresh && marketplaceIndexCache != nil && time.Since(marketplaceIndexTime) < 10*time.Minute {
+	if !refresh && marketplaceIndexCache != nil && time.Since(marketplaceIndexTime) < marketplaceIndexTtl {
 		return marketplaceIndexCache, nil
 	}
 
@@ -252,7 +256,7 @@ func GetMarketplaceIndex(refresh bool) (*MarketplaceIndex, error) {
 	var data []byte
 	var err error
 	for _, baseUrl = range getMarketplaceUrls() {
-		data, err = FetchMarketplaceFile(baseUrl + "/index.json")
+		data, err = FetchMarketplaceFileWithTimeout(baseUrl+"/index.json", false, marketplaceIndexTimeout)
 		if err == nil {
 			break
 		}
@@ -274,10 +278,14 @@ func GetMarketplaceIndex(refresh bool) (*MarketplaceIndex, error) {
 			item.Screenshots[i] = JoinMarketplaceUrl(baseUrl, screenshot)
 		}
 	}
-	mergePaidIntegrations(index)
+	paidListed := mergePaidIntegrations(index)
 
 	marketplaceIndexCache = index
 	marketplaceIndexTime = time.Now()
+	marketplaceIndexTtl = 10 * time.Minute
+	if !paidListed {
+		marketplaceIndexTtl = time.Minute
+	}
 	return index, nil
 }
 

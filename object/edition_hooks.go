@@ -50,7 +50,7 @@ var (
 	AddChainedRecordHook                  func(record *Record) (int64, error)
 	ConsumePushChallengeHook              func(id string, provider string, receiver string) error
 	CheckProviderEditionHook              func(provider *Provider) error
-	MergePaidIntegrationsHook             func(index *MarketplaceIndex)
+	MergePaidIntegrationsHook             func(index *MarketplaceIndex) bool
 	NewPluginSyncerProviderHook           func(syncer *Syncer) SyncerProvider
 	GetUserByWechatUnionIdHook            func(owner string, unionId string) (*User, error)
 	CheckProvisioningConfigHook           func(application *Application) error
@@ -204,10 +204,12 @@ func CheckProviderEdition(provider *Provider) error {
 	return CheckProviderEditionHook(provider)
 }
 
-func mergePaidIntegrations(index *MarketplaceIndex) {
-	if MergePaidIntegrationsHook != nil {
-		MergePaidIntegrationsHook(index)
+// mergePaidIntegrations tells whether the paid integrations could be listed, true when there are none to list
+func mergePaidIntegrations(index *MarketplaceIndex) bool {
+	if MergePaidIntegrationsHook == nil {
+		return true
 	}
+	return MergePaidIntegrationsHook(index)
 }
 
 func GetUserByWechatUnionId(owner string, unionId string) (*User, error) {

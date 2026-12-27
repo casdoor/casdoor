@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/beego/beego/v2/core/logs"
 	"github.com/casdoor/casdoor/edition"
@@ -18,11 +19,15 @@ import (
 
 // mergePaidIntegrations adds the paid integrations of the Marketplace server to the index from the CDN. With a
 // license, their versions carry the checksums of the files written for it.
-func mergePaidIntegrations(index *object.MarketplaceIndex) {
+//
+// It waits for each server only a short while, the Marketplace page waits for it: it took 25 to 35 seconds for a
+// licensed Casdoor at the end of 2026 and new users left the page before it loaded. Without them the index is kept
+// for a short while only, so the next visit tries again.
+func mergePaidIntegrations(index *object.MarketplaceIndex) bool {
 	var err error
 	for _, serverUrl := range object.GetMarketplaceServerUrls() {
 		var data []byte
-		data, err = object.FetchMarketplaceFileWithLicense(serverUrl+"/paid-index.json", edition.GetLicenseText() != "")
+		data, err = object.FetchMarketplaceFileWithTimeout(serverUrl+"/paid-index.json", edition.GetLicenseText() != "", paidIndexTimeout)
 		if err != nil {
 			continue
 		}
@@ -49,12 +54,15 @@ func mergePaidIntegrations(index *object.MarketplaceIndex) {
 			index.Integrations = append(index.Integrations, item)
 		}
 		index.Revoked = append(index.Revoked, paid.Revoked...)
-		return
+		return true
 	}
 	if err != nil {
 		logs.Warn("the paid integrations of the Marketplace are not listed: %s", err.Error())
 	}
+	return false
 }
+
+const paidIndexTimeout = 8 * time.Second
 
 // GetMarketplaceDownload downloads a file an integration lists in its downloads, such as the plugin of an API
 // gateway, with the license when the integration is paid
