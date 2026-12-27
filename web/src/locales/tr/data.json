@@ -401,6 +401,8 @@
     "With errors": "Hatalı",
     "You are unexpected to see this prompt page": "Bu uyarı sayfasını görmeye beklemiyordunuz",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Bu uygulamanın kabul ettiği hiçbir çok faktörlü kimlik doğrulamayı etkinleştirmediniz, lütfen önce hesap sayfanızda ayarlayın",
+    "saml-no-entity-id-hint": "Redirect URLs boş: OIDC/OAuth sekmesinde hizmet sağlayıcının varlık kimliğini (SAML isteklerindeki Issuer) ve ACS adresini ekleyin, yoksa her SAML girişi reddedilir.",
+    "saml-no-reply-url-hint": "SAML reply URL boş: giriş yalnızca hizmet sağlayıcıdan başlatılabilir. Casdoor'dan başlatmak için (aşağıdaki IdP başlatmalı adres) buraya hizmet sağlayıcının ACS adresini girin.",
     "the proof token expires in {seconds} seconds and can be redeemed once": "kanıt belirtecinin süresi {seconds} saniye içinde dolar ve bir kez kullanılabilir"
   },
   "cert": {
@@ -1609,6 +1611,7 @@
     "Set the password of the administrator admin to finish the setup": "Kurulumu tamamlamak için yönetici admin parolasını belirleyin",
     "Sign In": "Oturum aç",
     "Sign in again": "Tekrar giriş yap",
+    "Sign in from the console": "Konsoldan giriş yapın",
     "Sign in to another organization": "Başka bir kuruluşta oturum açın",
     "Sign in with Face ID": "Face ID ile oturum aç",
     "Sign in with Telegram": "Telegram ile giriş yap",
@@ -1627,6 +1630,8 @@
     "WeChat": "WeChat oturumu",
     "WebAuthn": "WebAuthn kimlik doğrulama",
     "Welcome to Casdoor": "Casdoor'a hoş geldiniz",
+    "Your Casdoor Cloud instance?": "Casdoor Cloud örneğiniz mi?",
+    "cloud-owner-signin-hint": "Casdoor Cloud'a kaydolduysanız o hesap bu örnek için değil konsol içindir: bu örneğe yönetici olarak girmek için aşağıdaki \"Konsoldan giriş yapın\" bağlantısına tıklayın.",
     "sign up now": "hemen kaydolun",
     "username or Email": "kullanıcı adınız veya Eposta adresiniz",
     "username or phone": "kullanıcı adınız veya telefon numaranız",

@@ -401,6 +401,8 @@
     "With errors": "Có lỗi",
     "You are unexpected to see this prompt page": "Bạn không mong đợi thấy trang này hiện lên",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Bạn chưa bật xác thực đa yếu tố nào mà ứng dụng này chấp nhận, hãy thiết lập trong trang tài khoản trước",
+    "saml-no-entity-id-hint": "Redirect URLs đang trống: hãy thêm ở tab OIDC/OAuth mã thực thể của nhà cung cấp dịch vụ (Issuer trong yêu cầu SAML của nó) và URL ACS, nếu không mọi lần đăng nhập SAML sẽ bị từ chối.",
+    "saml-no-reply-url-hint": "SAML reply URL đang trống: chỉ có thể bắt đầu đăng nhập từ nhà cung cấp dịch vụ. Để bắt đầu từ Casdoor (URL do IdP khởi tạo bên dưới), hãy nhập URL ACS của nhà cung cấp dịch vụ vào đây.",
     "the proof token expires in {seconds} seconds and can be redeemed once": "token chứng minh hết hạn sau {seconds} giây và chỉ dùng được một lần"
   },
   "cert": {
@@ -1609,6 +1611,7 @@
     "Set the password of the administrator admin to finish the setup": "Đặt mật khẩu cho quản trị viên admin để hoàn tất cài đặt",
     "Sign In": "Đăng nhập",
     "Sign in again": "Đăng nhập lại",
+    "Sign in from the console": "Đăng nhập từ bảng điều khiển",
     "Sign in to another organization": "Đăng nhập vào tổ chức khác",
     "Sign in with Face ID": "Đăng nhập bằng Face ID",
     "Sign in with Telegram": "Đăng nhập bằng Telegram",
@@ -1627,6 +1630,8 @@
     "WeChat": "Đăng nhập WeChat",
     "WebAuthn": "Xác thực WebAuthn",
     "Welcome to Casdoor": "Chào mừng đến với Casdoor",
+    "Your Casdoor Cloud instance?": "Phiên bản Casdoor Cloud của bạn?",
+    "cloud-owner-signin-hint": "Nếu bạn đăng ký trên Casdoor Cloud, tài khoản đó dùng cho bảng điều khiển, không phải cho phiên bản này: nhấn \"Đăng nhập từ bảng điều khiển\" bên dưới để vào với tư cách quản trị viên của phiên bản này.",
     "sign up now": "Đăng ký ngay bây giờ",
     "username or Email": "Tên đăng nhập hoặc Email",
     "username or phone": "Tên đăng nhập hoặc điện thoại",

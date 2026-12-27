@@ -1070,6 +1070,10 @@ func (c *ApiController) Login() {
 				return
 			}
 			c.addAuthMethods("face")
+		} else if authForm.Password == "" && authForm.SigninMethod == "Password" && authForm.Code == "" && c.GetMfaUserSession() == "" {
+			// without this, an empty password goes on as a code sign-in and a username is taken for a phone number
+			c.ResponseError(c.T("check:Password cannot be empty"))
+			return
 		} else if authForm.Password == "" {
 			var application *object.Application
 			application, err = getSigninApplication(fmt.Sprintf("admin/%s", authForm.Application), authForm.Organization)

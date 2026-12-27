@@ -401,6 +401,8 @@
     "With errors": "Avec erreurs",
     "You are unexpected to see this prompt page": "Il n'était pas prévu que vous voyez cette page de saisie",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Vous n'avez activé aucune authentification multifacteur acceptée par cette application, configurez-la d'abord sur votre page de compte",
+    "saml-no-entity-id-hint": "Redirect URLs est vide : ajoutez-y, dans l'onglet OIDC/OAuth, l'ID d'entité du fournisseur de services (l'Issuer de ses requêtes SAML) et son URL ACS, sinon chaque connexion SAML est refusée.",
+    "saml-no-reply-url-hint": "SAML reply URL est vide : la connexion ne peut partir que du fournisseur de services. Pour la lancer depuis Casdoor (l'URL initiée par l'IdP ci-dessous), saisissez ici l'URL ACS du fournisseur de services.",
     "the proof token expires in {seconds} seconds and can be redeemed once": "le jeton de preuve expire dans {seconds} secondes et ne peut être utilisé qu'une fois"
   },
   "cert": {
@@ -1609,6 +1611,7 @@
     "Set the password of the administrator admin to finish the setup": "Définissez le mot de passe de l'administrateur admin pour terminer la configuration",
     "Sign In": "Se connecter",
     "Sign in again": "Se reconnecter",
+    "Sign in from the console": "Connectez-vous depuis la console",
     "Sign in to another organization": "Se connecter à une autre organisation",
     "Sign in with Face ID": "Se connecter avec Face ID",
     "Sign in with Telegram": "Se connecter avec Telegram",
@@ -1627,6 +1630,8 @@
     "WeChat": "Connexion WeChat",
     "WebAuthn": "Authentification WebAuthn",
     "Welcome to Casdoor": "Bienvenue sur Casdoor",
+    "Your Casdoor Cloud instance?": "Votre instance Casdoor Cloud ?",
+    "cloud-owner-signin-hint": "Si vous vous êtes inscrit sur Casdoor Cloud, ce compte sert à la console, pas à cette instance : cliquez sur « Connectez-vous depuis la console » ci-dessous pour entrer en tant qu'administrateur de cette instance.",
     "sign up now": "Inscrivez-vous maintenant",
     "username or Email": "identifiant ou adresse e-mail",
     "username or phone": "identifiant ou téléphone",

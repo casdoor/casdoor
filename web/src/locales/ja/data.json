@@ -401,6 +401,8 @@
     "With errors": "エラーあり",
     "You are unexpected to see this prompt page": "このプロンプトページを見ることは予期せぬことである",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "このアプリが受け付ける多要素認証が有効になっていません。先にアカウントページで設定してください",
+    "saml-no-entity-id-hint": "Redirect URLs が空です。OIDC/OAuth タブでサービスプロバイダーのエンティティ ID（SAML リクエストの Issuer）と ACS URL を追加してください。追加しないと SAML サインインはすべて拒否されます。",
+    "saml-no-reply-url-hint": "SAML reply URL が空です。サインインはサービスプロバイダー側からしか開始できません。Casdoor から開始する（下の IdP 起点 URL）には、ここにサービスプロバイダーの ACS URL を入力してください。",
     "the proof token expires in {seconds} seconds and can be redeemed once": "証明トークンは {seconds} 秒後に失効し、1 回だけ使えます"
   },
   "cert": {
@@ -1609,6 +1611,7 @@
     "Set the password of the administrator admin to finish the setup": "セットアップを完了するには、管理者 admin のパスワードを設定してください",
     "Sign In": "サインイン",
     "Sign in again": "もう一度サインイン",
+    "Sign in from the console": "コンソールからサインイン",
     "Sign in to another organization": "別の組織にサインイン",
     "Sign in with Face ID": "顔IDでサインイン",
     "Sign in with Telegram": "Telegramでサインイン",
@@ -1627,6 +1630,8 @@
     "WeChat": "微信",
     "WebAuthn": "ウェブオーセン",
     "Welcome to Casdoor": "Casdoor へようこそ",
+    "Your Casdoor Cloud instance?": "あなたの Casdoor Cloud インスタンスですか？",
+    "cloud-owner-signin-hint": "Casdoor Cloud で登録したアカウントはコンソール用で、このインスタンスのアカウントではありません。下の「コンソールからサインイン」をクリックすると、このインスタンスの管理者として入れます。",
     "sign up now": "今すぐサインアップ",
     "username or Email": "ユーザー名またはメールアドレス",
     "username or phone": "ユーザー名または電話番号",

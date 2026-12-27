@@ -169,6 +169,34 @@ export function CloudMenuItem() {
   );
 }
 
+/** The console of Casdoor Cloud that hosts this instance, empty on any other deployment. */
+export function getCloudConsoleUrl(): string {
+  return Conf.UpgradeUrl ? Conf.UpgradeUrl.replace(/\/upgrade$/, "") : "";
+}
+
+/**
+ * The owner of a hosted instance signs in to the Casdoor Cloud console, not to the instance, so the sign-in page of
+ * built-in points them back to the console, which signs them in to the instance as built-in/admin.
+ */
+export function showCloudOwnerLink(application: any): boolean {
+  return getCloudConsoleUrl() !== "" && application?.organization === "built-in";
+}
+
+export function CloudOwnerLink() {
+  const url = `${getCloudConsoleUrl()}/open?host=${encodeURIComponent(window.location.host)}`;
+  return (
+    <a
+      href={url}
+      className="group inline-flex items-center gap-2 rounded-full border bg-background/80 py-1 pl-1 pr-3 text-sm text-muted-foreground shadow-sm backdrop-blur transition-colors hover:border-sky-500/50 hover:text-foreground"
+    >
+      <CloudIcon className="h-6 w-6 rounded-full" />
+      {i18next.t("login:Your Casdoor Cloud instance?")}
+      <span className="font-medium text-foreground">{i18next.t("login:Sign in from the console")}</span>
+      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+    </a>
+  );
+}
+
 export function CloudLoginLink() {
   if (!showCloudLoginLink()) {
     return null;

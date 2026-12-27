@@ -401,6 +401,8 @@
     "With errors": "Com erros",
     "You are unexpected to see this prompt page": "Você não deveria ver esta página de prompt",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Você não ativou nenhuma autenticação multifator aceita por esta aplicação, configure-a primeiro na página da sua conta",
+    "saml-no-entity-id-hint": "Redirect URLs está vazio: adicione lá, na aba OIDC/OAuth, o ID de entidade do provedor de serviços (o Issuer das solicitações SAML dele) e a URL ACS, ou todo login SAML será recusado.",
+    "saml-no-reply-url-hint": "SAML reply URL está vazio: o login só pode começar no provedor de serviços. Para começá-lo pelo Casdoor (a URL iniciada pelo IdP abaixo), informe aqui a URL ACS do provedor de serviços.",
     "the proof token expires in {seconds} seconds and can be redeemed once": "o token de prova expira em {seconds} segundos e pode ser resgatado uma vez"
   },
   "cert": {
@@ -1609,6 +1611,7 @@
     "Set the password of the administrator admin to finish the setup": "Defina a senha do administrador admin para concluir a configuração",
     "Sign In": "Entrar",
     "Sign in again": "Entrar novamente",
+    "Sign in from the console": "Entre pelo console",
     "Sign in to another organization": "Entrar em outra organização",
     "Sign in with Face ID": "Entrar com Face ID",
     "Sign in with Telegram": "Entrar com Telegram",
@@ -1627,6 +1630,8 @@
     "WeChat": "Início de sessão WeChat",
     "WebAuthn": "Autenticação WebAuthn",
     "Welcome to Casdoor": "Bem-vindo ao Casdoor",
+    "Your Casdoor Cloud instance?": "Sua instância do Casdoor Cloud?",
+    "cloud-owner-signin-hint": "Se você se cadastrou no Casdoor Cloud, essa conta é do console, não desta instância: clique em \"Entre pelo console\" abaixo para entrar como administrador desta instância.",
     "sign up now": "Inscreva-se agora",
     "username or Email": "Nome de usuário ou email",
     "username or phone": "Nome de usuário ou telefone",

@@ -1,6 +1,7 @@
 
 import i18next from "i18next";
-import {Copy, Link as LinkIcon} from "lucide-react";
+import {AlertTriangle, Copy, Link as LinkIcon} from "lucide-react";
+import {Alert, AlertDescription} from "@/components/ui/alert";
 import {Button} from "@/components/ui/button";
 import {Input} from "@/components/ui/input";
 import {Switch} from "@/components/ui/switch";
@@ -35,8 +36,27 @@ export function ApplicationSamlTab({
   samlMetadataUrl,
   idpInitiatedSsoUrl,
 }: ApplicationSamlTabProps) {
+  // both are only noticed when the service provider sends its first user over, see getAuthnRequest() in the backend
+  const hasEntityId = (application.redirectUris ?? []).some((uri: string) => uri !== "");
+  const problems = [
+    hasEntityId ? "" : i18next.t("application:saml-no-entity-id-hint"),
+    application.samlReplyUrl ? "" : i18next.t("application:saml-no-reply-url-hint"),
+  ].filter((problem) => problem !== "");
+
   return (
     <>
+      {problems.length > 0 ? (
+        <div className="col-span-full">
+          <Alert>
+            <AlertTriangle className="size-4" />
+            <AlertDescription>
+              <ul className="list-disc space-y-1 pl-4">
+                {problems.map((problem) => <li key={problem}>{problem}</li>)}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        </div>
+      ) : null}
       <FormRow labelKey="application:SAML reply URL">
         <Input value={application.samlReplyUrl ?? ""} onChange={(e) => updateField("samlReplyUrl", e.target.value)} />
       </FormRow>

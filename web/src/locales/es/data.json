@@ -401,6 +401,8 @@
     "With errors": "Con errores",
     "You are unexpected to see this prompt page": "Es inesperado ver esta página de inicio",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "No has activado ninguna autenticación multifactor que acepte esta aplicación, configúrala primero en tu página de cuenta",
+    "saml-no-entity-id-hint": "Redirect URLs está vacío: añada allí, en la pestaña OIDC/OAuth, el ID de entidad del proveedor de servicios (el Issuer de sus solicitudes SAML) y su URL ACS, o se rechazará cada inicio de sesión SAML.",
+    "saml-no-reply-url-hint": "SAML reply URL está vacío: el inicio de sesión solo puede empezar en el proveedor de servicios. Para empezarlo desde Casdoor (la URL iniciada por el IdP de abajo), introduzca aquí la URL ACS del proveedor de servicios.",
     "the proof token expires in {seconds} seconds and can be redeemed once": "el token de prueba caduca en {seconds} segundos y se puede canjear una vez"
   },
   "cert": {
@@ -1609,6 +1611,7 @@
     "Set the password of the administrator admin to finish the setup": "Establezca la contraseña del administrador admin para completar la configuración",
     "Sign In": "Iniciar sesión",
     "Sign in again": "Iniciar sesión de nuevo",
+    "Sign in from the console": "Inicie sesión desde la consola",
     "Sign in to another organization": "Iniciar sesión en otra organización",
     "Sign in with Face ID": "Iniciar sesión con Face ID",
     "Sign in with Telegram": "Iniciar sesión con Telegram",
@@ -1627,6 +1630,8 @@
     "WeChat": "Inicio de sesión WeChat",
     "WebAuthn": "Autenticación WebAuthn",
     "Welcome to Casdoor": "Bienvenido a Casdoor",
+    "Your Casdoor Cloud instance?": "¿Es su instancia de Casdoor Cloud?",
+    "cloud-owner-signin-hint": "Si se registró en Casdoor Cloud, esa cuenta es para la consola, no para esta instancia: haga clic en «Inicie sesión desde la consola» abajo para entrar como administrador de esta instancia.",
     "sign up now": "Regístrate ahora",
     "username or Email": "Nombre de usuario o correo electrónico",
     "username or phone": "Nombre de usuario o teléfono",

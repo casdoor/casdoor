@@ -431,6 +431,8 @@
     "With errors": "With errors",
     "You are unexpected to see this prompt page": "You are unexpected to see this prompt page",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first",
+    "saml-no-entity-id-hint": "Redirect URLs is empty: add the entity ID of the service provider (the Issuer of its SAML requests) and its ACS URL there, on the OIDC/OAuth tab, or every SAML sign-in is rejected.",
+    "saml-no-reply-url-hint": "SAML reply URL is empty: sign-in can only start from the service provider. To start it from Casdoor (the IdP-initiated URL below), enter the ACS URL of the service provider here.",
     "the proof token expires in {seconds} seconds and can be redeemed once": "the proof token expires in {seconds} seconds and can be redeemed once"
   },
   "cert": {
@@ -1658,6 +1660,7 @@
     "Set the password of the administrator admin to finish the setup": "Set the password of the administrator admin to finish the setup",
     "Sign In": "Sign In",
     "Sign in again": "Sign in again",
+    "Sign in from the console": "Sign in from the console",
     "Sign in to another organization": "Sign in to another organization",
     "Sign in with Face ID": "Sign in with Face ID",
     "Sign in with Telegram": "Sign in with Telegram",
@@ -1678,6 +1681,8 @@
     "WeChat": "WeChat",
     "WebAuthn": "WebAuthn",
     "Welcome to Casdoor": "Welcome to Casdoor",
+    "Your Casdoor Cloud instance?": "Your Casdoor Cloud instance?",
+    "cloud-owner-signin-hint": "If you signed up on Casdoor Cloud, that account is for the console, not for this instance: click \"Sign in from the console\" below to come in as the admin of this instance.",
     "sign up now": "sign up now",
     "username or Email": "username or Email",
     "username or phone": "username or phone",

@@ -401,6 +401,8 @@
     "With errors": "Z błędami",
     "You are unexpected to see this prompt page": "Nieoczekiwanie widzisz tę stronę monitu",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Nie włączono żadnego uwierzytelniania wieloskładnikowego akceptowanego przez tę aplikację, najpierw skonfiguruj je na stronie konta",
+    "saml-no-entity-id-hint": "Redirect URLs jest puste: dodaj tam, na karcie OIDC/OAuth, identyfikator encji dostawcy usług (Issuer jego żądań SAML) i jego adres ACS, inaczej każde logowanie SAML zostanie odrzucone.",
+    "saml-no-reply-url-hint": "SAML reply URL jest puste: logowanie może się zacząć tylko u dostawcy usług. Aby zaczynać je w Casdoor (adres inicjowany przez IdP poniżej), wpisz tu adres ACS dostawcy usług.",
     "the proof token expires in {seconds} seconds and can be redeemed once": "token potwierdzenia wygasa za {seconds} s i można go użyć raz"
   },
   "cert": {
@@ -1609,6 +1611,7 @@
     "Set the password of the administrator admin to finish the setup": "Ustaw hasło administratora admin, aby zakończyć konfigurację",
     "Sign In": "Zaloguj się",
     "Sign in again": "Zaloguj się ponownie",
+    "Sign in from the console": "Zaloguj się z konsoli",
     "Sign in to another organization": "Zaloguj się do innej organizacji",
     "Sign in with Face ID": "Zaloguj się za pomocą Face ID",
     "Sign in with Telegram": "Zaloguj się przez Telegram",
@@ -1627,6 +1630,8 @@
     "WeChat": "Logowanie WeChat",
     "WebAuthn": "Uwierzytelnianie WebAuthn",
     "Welcome to Casdoor": "Witamy w Casdoor",
+    "Your Casdoor Cloud instance?": "Twoja instancja Casdoor Cloud?",
+    "cloud-owner-signin-hint": "Jeśli rejestrowałeś się w Casdoor Cloud, to konto służy do konsoli, a nie do tej instancji: kliknij poniżej „Zaloguj się z konsoli”, aby wejść jako administrator tej instancji.",
     "sign up now": "zarejestruj się teraz",
     "username or Email": "nazwa użytkownika lub e-mail",
     "username or phone": "nazwa użytkownika lub telefon",

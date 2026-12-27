@@ -1,5 +1,6 @@
 import * as React from "react";
 import i18next from "i18next";
+import * as Conf from "@/Conf";
 import {Link, useLocation, useNavigate, useParams} from "react-router-dom";
 import {Button} from "@/components/ui/button";
 import {Checkbox} from "@/components/ui/checkbox";
@@ -7,6 +8,7 @@ import {Input} from "@/components/ui/input";
 import {Label} from "@/components/ui/label";
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar";
 import {Alert, AlertDescription} from "@/components/ui/alert";
+import {showCloudOwnerLink} from "@/components/common/CloudPromo";
 import {CustomHtml, CustomStyle} from "@/components/common/CustomHtml";
 import {isTrustedApplication} from "@/lib/custom-html";
 import {AuthDivider, AuthLayout, AuthLoading} from "@/components/auth/AuthLayout";
@@ -53,13 +55,39 @@ function getMagicLinkEmailKey(application: any) {
 
 type LoginMethod = "password" | "verificationCode" | "verificationCodeEmail" | "verificationCodePhone" | "ldap" | "webAuthn" | "wechat" | "faceId" | "magicLink" | "device" | "certificate";
 
+/** Whether the application has a provider that can send it sign-in codes of the category, "Email" or "SMS". */
+function hasCodeProvider(application: any, category: string): boolean {
+  return (application?.providers?.some((providerItem: any) => providerItem?.provider?.category === category &&
+    ["login", "", "All", "all", "None"].includes(providerItem.rule)) ?? false) ||
+    (category === "Email" && Conf.HasDefaultEmailProvider);
+}
+
+/**
+ * The rule a sign-in method can be used with: "All" of the verification code offers only the email, or only the
+ * phone, when the application has no provider to send the codes of the other one, instead of a dead end.
+ */
+function getUsableRule(application: any, signinMethod: any): string {
+  if (signinMethod?.name !== "Verification code" || signinMethod?.rule !== "All") {
+    return signinMethod?.rule;
+  }
+  const hasEmail = hasCodeProvider(application, "Email");
+  const hasSms = hasCodeProvider(application, "SMS");
+  if (hasEmail && !hasSms) {
+    return "Email only";
+  }
+  if (!hasEmail && hasSms) {
+    return "Phone only";
+  }
+  return "All";
+}
+
 function getDefaultLoginMethod(application: any): LoginMethod {
   const first = application?.signinMethods?.[0];
   switch (first?.name) {
   case "Password":
     return "password";
   case "Verification code":
-    switch (first?.rule) {
+    switch (getUsableRule(application, first)) {
     case "All":
       return "verificationCode";
     case "Email only":
@@ -126,7 +154,7 @@ function getSigninMethods(application: any, type: string) {
     // the magic link's rule says whether it may sign up, both rules share one tab
     const value = signinMethod.name === "Magic link"
       ? "magicLink"
-      : SIGNIN_METHOD_KEYS.get(`${signinMethod.name}-${signinMethod.rule}`);
+      : SIGNIN_METHOD_KEYS.get(`${signinMethod.name}-${getUsableRule(application, signinMethod)}`);
     if (!value) {
       return;
     }
@@ -205,9 +233,9 @@ function getOnlyCountryCode(application: any): string {
 
 /** Which of the three verification-code methods the "Verification code" tab stands for. */
 function getCodeLoginMethod(application: any): LoginMethod {
-  const rule = (application?.signinMethods ?? []).find(
+  const rule = getUsableRule(application, (application?.signinMethods ?? []).find(
     (item: any) => item.name === "Verification code" && !Setting.isSigninMethodHidden(item),
-  )?.rule;
+  ));
   if (rule === "Email only") {
     return "verificationCodeEmail";
   }
@@ -932,7 +960,9 @@ export default function LoginPage({type = "login", application: applicationProp,
           setMagicLinkErrorCode(res.code ?? "");
           setMagicLinkError(res.msg);
         } else {
-          Setting.showMessage("error", `${i18next.t("application:Failed to sign in")}: ${res.msg}`);
+          // the owner of a hosted instance tries the email of their Casdoor Cloud account here
+          const ownerHint = String(values.username ?? "").includes("@") && showCloudOwnerLink(application) ? ` ${i18next.t("login:cloud-owner-signin-hint")}` : "";
+          Setting.showMessage("error", `${i18next.t("application:Failed to sign in")}: ${res.msg}${ownerHint}`);
           if (values.signinMethod === "Magic link") {
             setMagicLinkCode("");
           }

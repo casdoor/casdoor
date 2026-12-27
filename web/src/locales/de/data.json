@@ -401,6 +401,8 @@
     "With errors": "Mit Fehlern",
     "You are unexpected to see this prompt page": "Sie sind unerwartet auf diese Aufforderungsseite gelangt",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "Sie haben keine von dieser Anwendung akzeptierte Multi-Faktor-Authentifizierung aktiviert, bitte richten Sie sie zuerst auf Ihrer Kontoseite ein",
+    "saml-no-entity-id-hint": "Redirect URLs ist leer: Tragen Sie dort auf dem Tab OIDC/OAuth die Entity-ID des Dienstanbieters (den Issuer seiner SAML-Anfragen) und seine ACS-URL ein, sonst wird jede SAML-Anmeldung abgelehnt.",
+    "saml-no-reply-url-hint": "SAML reply URL ist leer: Die Anmeldung kann nur beim Dienstanbieter beginnen. Um sie in Casdoor zu starten (die IdP-initiierte URL unten), tragen Sie hier die ACS-URL des Dienstanbieters ein.",
     "the proof token expires in {seconds} seconds and can be redeemed once": "das Nachweis-Token läuft in {seconds} Sekunden ab und kann einmal eingelöst werden"
   },
   "cert": {
@@ -1609,6 +1611,7 @@
     "Set the password of the administrator admin to finish the setup": "Legen Sie das Passwort des Administrators admin fest, um die Einrichtung abzuschließen",
     "Sign In": "Anmelden",
     "Sign in again": "Erneut anmelden",
+    "Sign in from the console": "Über die Konsole anmelden",
     "Sign in to another organization": "Bei einer anderen Organisation anmelden",
     "Sign in with Face ID": "Mit Face ID anmelden",
     "Sign in with Telegram": "Mit Telegram anmelden",
@@ -1627,6 +1630,8 @@
     "WeChat": "WeChat-Anmeldung",
     "WebAuthn": "WebAuthn-Anmeldung",
     "Welcome to Casdoor": "Willkommen bei Casdoor",
+    "Your Casdoor Cloud instance?": "Ihre Casdoor-Cloud-Instanz?",
+    "cloud-owner-signin-hint": "Wenn Sie sich bei Casdoor Cloud registriert haben, gilt dieses Konto für die Konsole, nicht für diese Instanz: Klicken Sie unten auf „Über die Konsole anmelden“, um sich als Administrator dieser Instanz anzumelden.",
     "sign up now": "Melde dich jetzt an",
     "username or Email": "Benutzername oder E-Mail",
     "username or phone": "Benutzername oder Telefon",

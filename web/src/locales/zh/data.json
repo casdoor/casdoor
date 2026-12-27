@@ -403,6 +403,8 @@
     "With errors": "有错误",
     "You are unexpected to see this prompt page": "错误：该提醒页面不应出现",
     "You have not enabled any multi-factor authentication this application accepts, please set it up on your account page first": "你还没有开启这个应用接受的多因素认证，请先在账号页面里设置",
+    "saml-no-entity-id-hint": "Redirect URLs 是空的：请在 OIDC/OAuth 标签页里填上服务提供方的实体 ID（它的 SAML 请求里的 Issuer）和 ACS 地址，否则所有 SAML 登录都会被拒绝。",
+    "saml-no-reply-url-hint": "SAML reply URL 是空的：只能从服务提供方发起登录。要从 Casdoor 发起（下面的 IdP 发起登录地址），请在这里填服务提供方的 ACS 地址。",
     "the proof token expires in {seconds} seconds and can be redeemed once": "凭证 {seconds} 秒后过期，只能兑换一次"
   },
   "cert": {
@@ -1612,6 +1614,7 @@
     "Set the password of the administrator admin to finish the setup": "设置管理员 admin 的密码以完成安装",
     "Sign In": "登录",
     "Sign in again": "重新登录",
+    "Sign in from the console": "从控制台登录",
     "Sign in to another organization": "登录其他组织",
     "Sign in with Face ID": "人脸登录",
     "Sign in with Telegram": "使用Telegram登录",
@@ -1630,6 +1633,8 @@
     "WeChat": "微信",
     "WebAuthn": "Web身份验证",
     "Welcome to Casdoor": "欢迎使用 Casdoor",
+    "Your Casdoor Cloud instance?": "这是你的 Casdoor Cloud 实例？",
+    "cloud-owner-signin-hint": "如果你是在 Casdoor Cloud 注册的，那个账号用于控制台，不是这个实例的账号：点下方的“从控制台登录”，以这个实例的管理员身份进入。",
     "sign up now": "立即注册",
     "username or Email": "用户名或Email",
     "username or phone": "用户名或手机号",
