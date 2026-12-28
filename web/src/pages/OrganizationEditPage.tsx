@@ -33,6 +33,7 @@ import {EditionNotice} from "@/components/common/EditionNotice";
 import {SecurityPolicyTab} from "@/ee/components/organization/SecurityPolicyTab";
 import {EnterprisePolicyTab} from "@/ee/components/organization/EnterprisePolicyTab";
 import {OrganizationDeviceTrustTab} from "@/components/organization/OrganizationDeviceTrustTab";
+import {PortalTab} from "@/ee/components/organization/PortalTab";
 
 const PASSWORD_TYPES = ["plain", "salt", "sha512-salt", "md5-salt", "bcrypt", "pbkdf2-salt", "argon2id", "pbkdf2-django", "pbkdf2-sm3"];
 const TOKEN_FORMATS = ["JWT", "JWT-Empty", "JWT-Custom", "JWT-Standard"];
@@ -191,6 +192,7 @@ export default function OrganizationEditPage() {
           <TabsTrigger value="account">{i18next.t("organization:Account items")}</TabsTrigger>
           <TabsTrigger value="security">{i18next.t("application:Security")}</TabsTrigger>
           <TabsTrigger value="device-trust">{i18next.t("organization:Device trust")}</TabsTrigger>
+          <TabsTrigger value="portal">{i18next.t("portal:Portal")}</TabsTrigger>
           <TabsTrigger value="enterprise">{i18next.t("general:Compliance")}</TabsTrigger>
           <TabsTrigger value="advanced">{i18next.t("provider:Advanced")}</TabsTrigger>
         </TabsList>
@@ -518,6 +520,9 @@ export default function OrganizationEditPage() {
           <OrganizationDeviceTrustTab owner={organization.name} policy={organization.deviceTrust} onChange={(policy) => update("deviceTrust", policy)} />
         </TabsContent>
 
+        <TabsContent value="portal" className={formGridClass}>
+          <PortalTab owner={organization.name} portal={organization.portal} onChange={(portal) => update("portal", portal)} />
+        </TabsContent>
         <TabsContent value="enterprise" className={formGridClass}>
           <EnterprisePolicyTab owner={organization.name} policy={organization.enterprisePolicy} onChange={(policy) => update("enterprisePolicy", policy)} />
         </TabsContent>

@@ -135,6 +135,9 @@ p, *, *, GET, /api/device/challenge, *, *
 p, *, *, GET, /api/get-device-enrollment, *, *
 p, *, *, POST, /api/approve-device-enrollment, *, *
 p, *, *, GET, /api/get-my-devices, *, *
+p, *, *, GET, /api/get-portal, *, *
+p, *, *, POST, /api/open-portal-entry, *, *
+p, *, *, POST, /api/set-portal-favorites, *, *
 p, *, *, POST, /api/delete-device, *, *
 p, *, *, GET, /api/export-own-data, *, *
 p, *, *, POST, /api/delete-own-account, *, *

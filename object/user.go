@@ -1533,6 +1533,13 @@ func DeleteUser(user *User) (bool, error) {
 		return false, err
 	}
 
+	if DeletePortalPreferenceHook != nil {
+		err = DeletePortalPreferenceHook(user.Owner, user.Name)
+		if err != nil {
+			return false, err
+		}
+	}
+
 	oldUser, err := getUser(user.Owner, user.Name)
 	if err != nil {
 		return false, err

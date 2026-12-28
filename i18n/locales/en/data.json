@@ -189,7 +189,8 @@
     "Signing key rotation": "Signing key rotation",
     "Tamper-proof audit records": "Tamper-proof audit records",
     "Three-admin separation": "Three-admin separation",
-    "Trusted organizations": "Trusted organizations"
+    "Trusted organizations": "Trusted organizations",
+    "Workbench portal": "Workbench portal"
   },
   "enforcer": {
     "the adapter: %s is not found": "the adapter: %s is not found"

@@ -2,6 +2,7 @@ import * as React from "react";
 import i18next from "i18next";
 import {ChevronRight} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
+import {Link} from "react-router-dom";
 import {Button} from "@/components/ui/button";
 import {Collapsible, CollapsibleContent, CollapsibleTrigger} from "@/components/ui/collapsible";
 import {GridCards, type GridCardItem} from "@/components/common/GridCards";
@@ -93,7 +94,14 @@ export default function AppListPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={i18next.t("general:Apps")} />
+      <PageHeader
+        title={i18next.t("general:Apps")}
+        actions={account?.organization?.portal?.enabled ? (
+          <Button asChild variant="outline" size="sm">
+            <Link to="/portal">{i18next.t("portal:Open the portal")}</Link>
+          </Button>
+        ) : null}
+      />
       {allTags.length > 0 ? (
         <div className="flex flex-wrap gap-2">
           {allTags.map((tag) => {

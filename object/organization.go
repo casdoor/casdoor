@@ -113,6 +113,7 @@ type Organization struct {
 	SecurityPolicy   *SecurityPolicy    `xorm:"json" json:"securityPolicy"`
 	EnterprisePolicy *EnterprisePolicy  `xorm:"json" json:"enterprisePolicy"`
 	DeviceTrust      *DeviceTrustPolicy `xorm:"json" json:"deviceTrust"`
+	Portal           *PortalConfig      `xorm:"json" json:"portal"`
 
 	LdapAttributes     []string `xorm:"mediumtext" json:"ldapAttributes"`
 	EnableLdapPassword bool     `xorm:"bool" json:"enableLdapPassword"`

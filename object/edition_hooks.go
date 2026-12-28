@@ -63,6 +63,7 @@ var (
 	ApplyCertCryptoPolicyHook             func(cert *Cert, isNew bool, lang string) error
 	CheckApplicationCryptoPolicyHook      func(application *Application, lang string) error
 	CheckCryptoAssetPolicyHook            func(owner string, alg string, keySize int) (string, bool)
+	DeletePortalPreferenceHook            func(owner string, name string) error
 )
 
 var errEnterpriseFeatures = fmt.Errorf("this needs the enterprise features of Casdoor")

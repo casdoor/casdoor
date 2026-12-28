@@ -60,6 +60,9 @@ func CheckApplicationEdition(application *Application) error {
 	if util.InSlice(application.GrantTypes, MobileOneClickGrantType) {
 		return edition.Require(edition.Commercial, edition.FeatureMobileOneClick)
 	}
+	if application.PortalUrl != "" || application.HideInPortal {
+		return edition.Require(edition.Commercial, edition.FeaturePortal)
+	}
 	return nil
 }
 
@@ -93,6 +96,9 @@ func CheckOrganizationEdition(organization *Organization) error {
 	}
 	if organization.IsTrusted {
 		return edition.Require(edition.Commercial, edition.FeatureTrustedOrg)
+	}
+	if !organization.Portal.isEmpty() {
+		return edition.Require(edition.Commercial, edition.FeaturePortal)
 	}
 	return nil
 }

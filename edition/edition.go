@@ -82,6 +82,7 @@ const (
 	FeatureCryptoPolicy     = "CNSA 2.0 crypto policy"
 	FeatureCustomFooter     = "Custom footer"
 	FeatureCluster          = "High-availability cluster"
+	FeaturePortal           = "Workbench portal"
 )
 
 const (
@@ -108,6 +109,7 @@ var featureKeys = map[string]string{
 	FeatureFormFill:     "form-fill",
 	FeatureCloudSignin:  "cloud-signin",
 	FeatureCustomFooter: "custom-footer",
+	FeaturePortal:       "portal",
 }
 
 var ranks = map[string]int{

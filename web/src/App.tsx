@@ -35,6 +35,7 @@ const MfaSetupPage = React.lazy(() => import("@/pages/auth/MfaSetupPage"));
 const SystemInfoPage = React.lazy(() => import("@/pages/SystemInfoPage"));
 const CompliancePage = React.lazy(() => import("@/ee/pages/CompliancePage"));
 const SecurityScreenPage = React.lazy(() => import("@/ee/pages/SecurityScreenPage"));
+const PortalPage = React.lazy(() => import("@/ee/pages/PortalPage"));
 const AccessReviewListPage = React.lazy(() => import("@/ee/pages/AccessReviewListPage"));
 const SigninRiskListPage = React.lazy(() => import("@/ee/pages/SigninRiskListPage"));
 const ClusterPage = React.lazy(() => import("@/ee/pages/ClusterPage"));
@@ -245,6 +246,10 @@ function RequireConsoleAccess({children}: {children: React.ReactNode}) {
     !isDelegatedAdmin(account) &&
     !location.pathname.startsWith("/mfa/setup")
   ) {
+    // the regular users of an organization with the portal land on it instead
+    if (account.organization?.portal?.enabled && ["/", "/apps"].includes(location.pathname)) {
+      return <Navigate to="/portal" replace />;
+    }
     return <ConsoleDisabledPage />;
   }
   return <>{children}</>;
@@ -294,6 +299,9 @@ export default function App() {
         <Route path="/buy-plan/:owner/:pricingName/result" element={<PaymentResultPage />} />
         <Route path="/qrcode/:owner/:paymentName" element={<QrCodePage />} />
         <Route path="/marketplace/theme-preview" element={<ThemePreviewPage />} />
+
+        {/* The workbench portal, full screen without the console chrome, also when the console is disabled */}
+        <Route path="/portal" element={<RequireAuth><PortalPage /></RequireAuth>} />
 
         {/* A wall display, full screen without the console chrome */}
         <Route path="/compliance/screen" element={<RequireAuth><RequireConsoleAccess><SecurityScreenPage /></RequireConsoleAccess></RequireAuth>} />

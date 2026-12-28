@@ -142,6 +142,8 @@ func (c *ApiController) getEditionFeatureName(feature string) string {
 		return c.T("edition:Custom footer")
 	case edition.FeatureCluster:
 		return c.T("edition:High-availability cluster")
+	case edition.FeaturePortal:
+		return c.T("edition:Workbench portal")
 	default:
 		return feature
 	}

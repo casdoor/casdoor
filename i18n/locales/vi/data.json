@@ -189,7 +189,8 @@
     "Signing key rotation": "Xoay vòng khóa ký",
     "Tamper-proof audit records": "Nhật ký kiểm toán chống giả mạo",
     "Three-admin separation": "Tách biệt quản trị viên hệ thống, bảo mật và kiểm toán",
-    "Trusted organizations": "Tổ chức tin cậy"
+    "Trusted organizations": "Tổ chức tin cậy",
+    "Workbench portal": "Workbench portal"
   },
   "enforcer": {
     "the adapter: %s is not found": "không tìm thấy adapter: %s"

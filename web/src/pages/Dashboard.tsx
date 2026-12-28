@@ -165,6 +165,10 @@ export default function Dashboard() {
       load();
       return;
     }
+    if (account.organization?.portal?.enabled) {
+      navigate("/portal", {replace: true});
+      return;
+    }
     const navItems = account.organization?.userNavItems;
     const isAllEnabled = !Array.isArray(navItems) || navItems.includes("all");
     if (isAllEnabled || navItems.includes("/apps")) {

@@ -189,7 +189,8 @@
     "Signing key rotation": "Rotação da chave de assinatura",
     "Tamper-proof audit records": "Registros de auditoria à prova de adulteração",
     "Three-admin separation": "Separação dos administradores de sistema, segurança e auditoria",
-    "Trusted organizations": "Organizações confiáveis"
+    "Trusted organizations": "Organizações confiáveis",
+    "Workbench portal": "Workbench portal"
   },
   "enforcer": {
     "the adapter: %s is not found": "O adaptador: %s não foi encontrado"

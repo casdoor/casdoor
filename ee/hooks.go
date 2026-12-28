@@ -27,6 +27,7 @@ func init() {
 		new(PrivilegedRequest),
 		new(AccessReviewItem),
 		new(SigninRiskEvent),
+		new(PortalPreference),
 	)
 
 	object.EncryptUserFieldsHook = EncryptUserFields
@@ -58,6 +59,7 @@ func init() {
 	object.CheckProvisioningConfigHook = CheckProvisioningConfig
 	object.ClearProvisioningApplicationCacheHook = ClearProvisioningApplicationCache
 	object.IsProvisionedUserUpdateHook = isProvisionedUserUpdate
+	object.DeletePortalPreferenceHook = deletePortalPreference
 	object.ProvisionUserHook = provisionUser
 	object.RequestOrganizationProvisioningHook = requestOrganizationProvisioning
 	object.IsTrustedOrganizationHook = isTrustedOrganization
