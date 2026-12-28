@@ -190,7 +190,7 @@
     "Tamper-proof audit records": "改ざん防止の監査ログ",
     "Three-admin separation": "システム・セキュリティ・監査管理者の分離",
     "Trusted organizations": "信頼済みの組織",
-    "Workbench portal": "Workbench portal"
+    "Workbench portal": "ワークベンチポータル"
   },
   "enforcer": {
     "the adapter: %s is not found": "アダプタ「%s」が見つかりません"

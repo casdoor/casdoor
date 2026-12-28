@@ -13,6 +13,7 @@ import {Input} from "@/components/ui/input";
 import {Loading} from "@/components/common/Loading";
 import * as PortalBackend from "@/ee/backend/PortalBackend";
 import type {Portal, PortalEntry} from "@/ee/backend/PortalBackend";
+import {useLanguage} from "@/hooks/use-language";
 import * as Setting from "@/lib/setting";
 import {cn} from "@/lib/utils";
 
@@ -133,16 +134,20 @@ export function PortalView({account, showTodos}: {account: any; showTodos: boole
   const [group, setGroup] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState(false);
   const searchRef = React.useRef<HTMLInputElement>(null);
+  // the portal's own texts come translated for the UI language, so they are fetched again when it changes
+  const language = useLanguage();
 
   React.useEffect(() => {
     PortalBackend.getPortal().then((res: any) => {
       if (res.status === "ok") {
         setPortal(res.data);
+        setGroup(null);
+        setError("");
       } else {
         setError(res.msg);
       }
     });
-  }, []);
+  }, [language]);
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

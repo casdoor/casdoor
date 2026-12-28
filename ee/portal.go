@@ -201,6 +201,39 @@ func filterPortalKeys(keys []string, entries []*PortalEntry) []string {
 	return res
 }
 
+// translatePortal shows the texts of the portal in the user's language where the organization translated them
+func translatePortal(portal *Portal, translations []*object.PortalTranslation, lang string) {
+	texts := map[string]string{}
+	for _, translation := range translations {
+		if translation != nil && translation.Language == lang && translation.Text != "" && translation.Translation != "" {
+			texts[translation.Text] = translation.Translation
+		}
+	}
+	if len(texts) == 0 {
+		return
+	}
+
+	translate := func(text string) string {
+		if res, ok := texts[text]; ok {
+			return res
+		}
+		return text
+	}
+
+	portal.Title = translate(portal.Title)
+	portal.Notice = translate(portal.Notice)
+	groupOrder := []string{}
+	for _, group := range portal.GroupOrder {
+		groupOrder = append(groupOrder, translate(group))
+	}
+	portal.GroupOrder = groupOrder
+	for _, entry := range portal.Entries {
+		entry.DisplayName = translate(entry.DisplayName)
+		entry.Description = translate(entry.Description)
+		entry.Group = translate(entry.Group)
+	}
+}
+
 // GetPortal returns the applications and links the user can open from the portal of their organization
 func GetPortal(user *object.User, lang string) (*Portal, error) {
 	organization, err := object.GetOrganizationByUser(user)
@@ -232,6 +265,7 @@ func GetPortal(user *object.User, lang string) (*Portal, error) {
 		portal.Notice = organization.Portal.Notice
 		portal.GroupOrder = organization.Portal.GroupOrder
 		portal.Recommended = filterPortalKeys(organization.Portal.Recommended, entries)
+		translatePortal(portal, organization.Portal.Translations, lang)
 	}
 
 	preference, err := getPortalPreference(user)

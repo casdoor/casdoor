@@ -3082,6 +3082,7 @@
     "Notice - Tooltip": "显示在门户顶部，所有用户都能看到",
     "Open the portal": "打开工作台",
     "Opens": "打开次数",
+    "Original text": "原文",
     "Pin the apps you use most with the star on them, they stay here on every device": "点应用上的星标把常用的应用固定在这里，换设备也在",
     "Pin to favorites": "设为常用",
     "Portal": "工作台门户",
@@ -3096,6 +3097,9 @@
     "The workbench portal needs the commercial edition of Casdoor": "工作台门户需要 Casdoor 商业版",
     "There are no apps for you yet, ask your administrator to add them": "还没有可以打开的应用，请联系管理员添加",
     "To do": "待办",
+    "Translation": "译文",
+    "Translations": "多语言",
+    "Translations - Tooltip": "门户的标题、公告、分组名和应用或链接名称在其他界面语言下怎么显示。和原文完全一致的文字，对使用该语言的用户显示成译文",
     "Usage statistics": "使用统计",
     "Visible to groups": "可见群组"
   }

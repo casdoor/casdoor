@@ -12,6 +12,7 @@ import {Textarea} from "@/components/ui/textarea";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table";
 import {EditionNotice, useFeatureMissing} from "@/components/common/EditionNotice";
 import {MultiSelect} from "@/components/common/MultiSelect";
+import {SelectField} from "@/components/common/SelectField";
 import {TagsInput} from "@/components/common/TagsInput";
 import {EditableTable} from "@/components/crud/EditableTable";
 import {FormRow} from "@/components/crud/FormRow";
@@ -115,7 +116,8 @@ export function PortalTab({owner, portal, onChange}: {owner: string; portal: any
     }
   }
   const entryOptions = Array.from(names.entries()).map(([key, name]) => ({value: key, label: name, keywords: key}));
-  const configured = value.enabled || value.title || value.notice || links.length > 0 || (value.recommended ?? []).length > 0;
+  const translations: any[] = value.translations ?? [];
+  const configured = value.enabled || value.title || value.notice || links.length > 0 || (value.recommended ?? []).length > 0 || translations.length > 0;
 
   return (
     <>
@@ -178,6 +180,26 @@ export function PortalTab({owner, portal, onChange}: {owner: string; portal: any
                 <MultiSelect value={row.groups ?? []} onChange={(v) => update({groups: v})} options={groupOptions.map((item) => ({value: String(item.value), label: String(item.value)}))} placeholder={i18next.t("portal:Everyone")} />
               ),
             },
+          ]}
+        />
+      </FormRow>
+      <FormRow labelKey="portal:Translations" block>
+        <EditableTable
+          rows={translations}
+          onChange={(rows) => set("translations", rows)}
+          newRow={() => ({language: Setting.getLanguage() === "en" ? "zh" : Setting.getLanguage(), text: "", translation: ""})}
+          rowKey={(_row: any, index) => String(index)}
+          columns={[
+            {
+              key: "language",
+              title: i18next.t("user:Language"),
+              width: 130,
+              render: (row: any, _, update) => (
+                <SelectField value={row.language} onChange={(v) => update({language: v})} options={Setting.Countries.map((item) => ({id: item.key, name: item.label}))} />
+              ),
+            },
+            {key: "text", title: i18next.t("portal:Original text"), render: (row: any, _, update) => <Input value={row.text ?? ""} onChange={(e) => update({text: e.target.value})} />},
+            {key: "translation", title: i18next.t("portal:Translation"), render: (row: any, _, update) => <Input value={row.translation ?? ""} onChange={(e) => update({translation: e.target.value})} />},
           ]}
         />
       </FormRow>

@@ -425,14 +425,23 @@ type PortalLink struct {
 // PortalConfig is how an organization sets up the portal its users open their applications from, which needs a
 // commercial edition license
 type PortalConfig struct {
-	Enabled     bool          `json:"enabled"`
-	Title       string        `json:"title"`
-	Notice      string        `json:"notice"`
-	Links       []*PortalLink `json:"links"`
-	Recommended []string      `json:"recommended"`
-	GroupOrder  []string      `json:"groupOrder"`
+	Enabled      bool                 `json:"enabled"`
+	Title        string               `json:"title"`
+	Notice       string               `json:"notice"`
+	Links        []*PortalLink        `json:"links"`
+	Recommended  []string             `json:"recommended"`
+	GroupOrder   []string             `json:"groupOrder"`
+	Translations []*PortalTranslation `json:"translations"`
+}
+
+// PortalTranslation shows a text of the portal in another UI language, e.g. its title, notice, a group or the name
+// of an app or link, so that one organization serves users of several languages
+type PortalTranslation struct {
+	Language    string `json:"language"`
+	Text        string `json:"text"`
+	Translation string `json:"translation"`
 }
 
 func (config *PortalConfig) isEmpty() bool {
-	return config == nil || (!config.Enabled && config.Title == "" && config.Notice == "" && len(config.Links) == 0 && len(config.Recommended) == 0 && len(config.GroupOrder) == 0)
+	return config == nil || (!config.Enabled && config.Title == "" && config.Notice == "" && len(config.Links) == 0 && len(config.Recommended) == 0 && len(config.GroupOrder) == 0 && len(config.Translations) == 0)
 }

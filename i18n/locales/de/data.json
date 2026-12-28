@@ -190,7 +190,7 @@
     "Tamper-proof audit records": "Manipulationssichere Audit-Protokolle",
     "Three-admin separation": "Trennung von System-, Sicherheits- und Audit-Administratoren",
     "Trusted organizations": "Vertrauenswürdige Organisationen",
-    "Workbench portal": "Workbench portal"
+    "Workbench portal": "Arbeitsportal"
   },
   "enforcer": {
     "the adapter: %s is not found": "Der Adapter: %s wurde nicht gefunden"

@@ -3304,6 +3304,7 @@
     "Notice - Tooltip": "Shown at the top of the portal to all its users",
     "Open the portal": "Open the portal",
     "Opens": "Opens",
+    "Original text": "Original text",
     "Pin the apps you use most with the star on them, they stay here on every device": "Pin the apps you use most with the star on them, they stay here on every device",
     "Pin to favorites": "Pin to favorites",
     "Portal": "Portal",
@@ -3318,6 +3319,9 @@
     "The workbench portal needs the commercial edition of Casdoor": "The workbench portal needs the commercial edition of Casdoor",
     "There are no apps for you yet, ask your administrator to add them": "There are no apps for you yet, ask your administrator to add them",
     "To do": "To do",
+    "Translation": "Translation",
+    "Translations": "Translations",
+    "Translations - Tooltip": "Show the portal's title, notice, groups and app or link names in other UI languages. A text that matches the original exactly is shown as its translation to users of that language",
     "Usage statistics": "Usage statistics",
     "Visible to groups": "Visible to groups"
   }
