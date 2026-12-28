@@ -21,10 +21,17 @@ import {LanguageSelect} from "@/components/common/LanguageSelect";
 import {ThemeToggle} from "@/components/common/ThemeToggle";
 import {PortalView} from "@/ee/components/portal/PortalView";
 import {useAccount} from "@/hooks/use-account";
+import {useLanguage} from "@/hooks/use-language";
 import {useLogout} from "@/hooks/use-logout";
 import {isDelegatedAdmin} from "@/ee/lib/delegated-admin";
 import {isWidgetVisible} from "@/lib/nav";
 import * as Setting from "@/lib/setting";
+
+// the same translations of the organization's portal texts as the backend applies to the portal's content
+function translatePortalText(text: string, portal: any, language: string): string {
+  const translation = (portal?.translations ?? []).find((item: any) => item?.language === language && item.text === text && item.translation);
+  return translation?.translation ?? text;
+}
 
 /** The portal as a page of its own, also for the users of an organization that disables the console. */
 export default function PortalPage() {
@@ -32,6 +39,7 @@ export default function PortalPage() {
   const navigate = useNavigate();
   const logout = useLogout();
   const isMissing = useFeatureMissing("portal");
+  const language = useLanguage();
 
   if (!account) {
     return null;
@@ -39,7 +47,7 @@ export default function PortalPage() {
 
   const consoleAllowed = !account.organization?.disableConsole || Setting.isLocalAdminUser(account) || isDelegatedAdmin(account);
   const avatarUrl = Setting.getEffectiveAvatarUrl(account);
-  const title = account.organization?.portal?.title || account.organization?.displayName || account.owner;
+  const title = translatePortalText(account.organization?.portal?.title || account.organization?.displayName || account.owner, account.organization?.portal, language);
   const logo = account.organization?.logo;
 
   return (
