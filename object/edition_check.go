@@ -60,10 +60,30 @@ func CheckApplicationEdition(application *Application) error {
 	if util.InSlice(application.GrantTypes, MobileOneClickGrantType) {
 		return edition.Require(edition.Commercial, edition.FeatureMobileOneClick)
 	}
-	if application.PortalUrl != "" || application.HideInPortal {
+	if (application.PortalUrl != "" || application.HideInPortal) && isApplicationPortalChanged(application) {
 		return edition.Require(edition.Commercial, edition.FeaturePortal)
 	}
 	return nil
+}
+
+// Portal settings saved earlier, e.g. with a license that has since expired, stay savable as long as they are
+// unchanged, so that the rest of the application or organization can still be edited
+
+func isApplicationPortalChanged(application *Application) bool {
+	old := Application{Owner: application.Owner, Name: application.Name}
+	existed, err := ormer.Engine.Get(&old)
+	if err != nil || !existed {
+		return true
+	}
+	return old.PortalUrl != application.PortalUrl || old.HideInPortal != application.HideInPortal
+}
+
+func isOrganizationPortalChanged(organization *Organization) bool {
+	old, err := getOrganization(organization.Owner, organization.Name)
+	if err != nil || old == nil {
+		return true
+	}
+	return util.StructToJson(old.Portal) != util.StructToJson(organization.Portal)
 }
 
 // CheckApplicationFooterEdition refuses a new footer for the entry pages without a license. An application that
@@ -97,7 +117,7 @@ func CheckOrganizationEdition(organization *Organization) error {
 	if organization.IsTrusted {
 		return edition.Require(edition.Commercial, edition.FeatureTrustedOrg)
 	}
-	if !organization.Portal.isEmpty() {
+	if !organization.Portal.isEmpty() && isOrganizationPortalChanged(organization) {
 		return edition.Require(edition.Commercial, edition.FeaturePortal)
 	}
 	return nil
