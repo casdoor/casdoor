@@ -1,6 +1,7 @@
 import * as React from "react";
 import i18next from "i18next";
 import {useLocation, useNavigate} from "react-router-dom";
+import {AlertCircle} from "lucide-react";
 import {Alert, AlertDescription} from "@/components/ui/alert";
 import {Button} from "@/components/ui/button";
 import {Loading} from "@/components/common/Loading";
@@ -118,6 +119,8 @@ export default function AuthCallback() {
   const [signinAgainUrl, setSigninAgainUrl] = React.useState<string | null>(null);
   // signed in for the device verification page: the user goes back to the device, so stay here
   const [deviceDone, setDeviceDone] = React.useState(false);
+  // where "Sign in again" goes after a failed sign-in
+  const [retryUrl, setRetryUrl] = React.useState("/");
   const startedRef = React.useRef(false);
 
   React.useEffect(() => {
@@ -198,6 +201,18 @@ export default function AuthCallback() {
     const applicationName = innerParams.get("application");
     const casService = innerParams.get("service") ?? "";
     const codeVerifier = Provider.getCodeVerifier(state);
+
+    // shown in the application's sign-in panel, with a way back to its sign-in page
+    const fail = (message: string) => {
+      setRetryUrl(getSigninAgainUrl(innerParams) || "/");
+      if (applicationName) {
+        ApplicationBackend.getApplication("admin", applicationName)
+          .then((appRes: any) => setApplication(appRes.status === "ok" ? appRes.data : null))
+          .finally(() => setMsg(message));
+      } else {
+        setMsg(message);
+      }
+    };
 
     const body: Record<string, any> = {
       type: responseType,
@@ -353,6 +368,10 @@ export default function AuthCallback() {
     // answer over, so continue from it instead of signing in again.
     const fallback = consumeReactFallbackPayload(location.search);
     if (fallback !== null) {
+      if (fallback.res?.status !== "ok") {
+        fail(fallback.res?.msg || i18next.t("application:Failed to sign in"));
+        return;
+      }
       if (fallback.flow === "cas") {
         const service = fallback.casService ?? casService;
         checkMfa(fallback.res, {service}, (ok) => handleCas(ok, service));
@@ -373,14 +392,14 @@ export default function AuthCallback() {
         if (res.status === "ok") {
           checkMfa(res, {service: casService}, (ok) => handleCas(ok, casService));
         } else {
-          setMsg(res.msg);
+          fail(res.msg);
         }
       });
       return;
     }
 
     if (responseType === "link" && !Util.consumeLinkNonce(innerParams.get("linkNonce"))) {
-      setMsg(i18next.t("general:Unauthorized"));
+      fail(i18next.t("general:Unauthorized"));
       return;
     }
 
@@ -390,10 +409,10 @@ export default function AuthCallback() {
         if (res.status === "ok") {
           checkMfa(res, oAuthParams, handleOAuth);
         } else {
-          setMsg(res.msg);
+          fail(res.msg);
         }
       })
-      .catch((error) => setMsg(`${i18next.t("general:Failed to connect to server")}: ${error}`));
+      .catch((error) => fail(`${i18next.t("general:Failed to connect to server")}: ${error}`));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -481,10 +500,15 @@ export default function AuthCallback() {
 
   if (msg !== null) {
     return (
-      <AuthLayout>
-        <Alert variant="destructive">
-          <AlertDescription>{msg}</AlertDescription>
-        </Alert>
+      <AuthLayout application={application}>
+        <div className="flex flex-col items-center gap-4 text-center">
+          <AlertCircle className="h-10 w-10 text-destructive" />
+          <h1 className="text-lg font-semibold">{i18next.t("application:Failed to sign in")}</h1>
+          <p className="text-sm text-muted-foreground">{msg}</p>
+          <Button className="w-full" onClick={() => Setting.goToLink(retryUrl)}>
+            {i18next.t("login:Sign in again")}
+          </Button>
+        </div>
       </AuthLayout>
     );
   }

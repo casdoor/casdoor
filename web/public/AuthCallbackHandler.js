@@ -414,12 +414,8 @@
     if (responseType === "cas") {
       var casService = innerParams.get("service") || "";
       var casRes = await loginCas(body, casService);
-      if (casRes.status !== "ok") {
-        setStatus(casRes.msg || "Failed to sign in.", true);
-        return;
-      }
-
-      if (shouldFallbackToReact(casRes)) {
+      // an error is shown by the React page, with the application's branding and a way to sign in again
+      if (casRes.status !== "ok" || shouldFallbackToReact(casRes)) {
         storeReactFallbackPayload({
           search: window.location.search,
           body: body,
@@ -452,20 +448,17 @@
       }
     });
     var res = await response.json();
-    if (res.status !== "ok") {
-      setStatus(res.msg || "Failed to sign in.", true);
-      return;
-    }
 
     // The consent page issues the real code, so it needs the original
     // authorization request, which is what the state carries.
-    if (isConsentRequired(res)) {
+    if (res.status === "ok" && isConsentRequired(res)) {
       goToConsentPage(applicationName, queryString);
       return;
     }
 
-    // the device verification page shows the result with the application's branding and language
-    if (shouldFallbackToReact(res) || responseType === "device") {
+    // the device verification page shows the result with the application's branding and language,
+    // and so does the React page for an error
+    if (res.status !== "ok" || shouldFallbackToReact(res) || responseType === "device") {
       storeReactFallbackPayload({
         search: window.location.search,
         body: body,
