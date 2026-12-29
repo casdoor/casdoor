@@ -138,6 +138,8 @@ type Application struct {
 	DisableSelfSignup            bool            `json:"disableSelfSignup"`
 	SignupApproval               bool            `json:"signupApproval"`
 	EnableGuestSignin            bool            `json:"enableGuestSignin"`
+	GuestSigninIpLimit           int             `json:"guestSigninIpLimit"`
+	GuestSigninDailyLimit        int             `json:"guestSigninDailyLimit"`
 	DisableSignin                bool            `json:"disableSignin"`
 	EnableSigninSession          bool            `json:"enableSigninSession"`
 	EnableAutoSignin             bool            `json:"enableAutoSignin"`

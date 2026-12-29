@@ -100,7 +100,11 @@ func GetOAuthToken(grantType string, clientId string, clientSecret string, code 
 	var tokenError *TokenError
 	switch grantType {
 	case "authorization_code": // Authorization Code Grant
-		token, tokenError, err = GetAuthorizationCodeToken(application, clientSecret, code, verifier, resource, lang)
+		if code == "guest-user" {
+			token, tokenError, err = createGuestUserToken(application, clientSecret, clientIp, lang)
+		} else {
+			token, tokenError, err = GetAuthorizationCodeToken(application, clientSecret, code, verifier, resource, lang)
+		}
 	case "password": // Resource Owner Password Credentials Grant
 		token, tokenError, err = GetPasswordToken(application, username, password, scope, host, clientIp, lang)
 	case "client_credentials": // Client Credentials Grant
@@ -203,27 +207,9 @@ func GetAuthorizationCodeToken(application *Application, clientSecret string, co
 		}, nil
 	}
 
-	// Handle guest user creation
+	// the internal callers pass the application's own secret, so the guest is counted only against the daily limit
 	if code == "guest-user" {
-		if application.Organization == "built-in" {
-			return nil, &TokenError{
-				Error:            InvalidGrant,
-				ErrorDescription: "guest signin is not allowed for built-in organization",
-			}, nil
-		}
-		if !application.EnableGuestSignin {
-			return nil, &TokenError{
-				Error:            InvalidGrant,
-				ErrorDescription: "guest signin is not enabled for this application",
-			}, nil
-		}
-		if !application.EnableSignUp {
-			return nil, &TokenError{
-				Error:            InvalidGrant,
-				ErrorDescription: "sign up is not enabled for this application",
-			}, nil
-		}
-		return createGuestUserToken(application, clientSecret, verifier, lang)
+		return createGuestUserToken(application, clientSecret, "", lang)
 	}
 
 	token, err := getTokenByCode(code)

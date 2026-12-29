@@ -31,6 +31,9 @@ var errorCodes = map[string]string{
 	"check:The account has already linked another %s account":    "account-already-linked",
 	"auth:The account for provider: %s and username: %s (%s) is already linked to another account: %s (%s)": "account-already-linked",
 
+	"check:Too many guest accounts were created from your network, please try again later or sign up":        "guest-limit",
+	"check:The application has reached its daily limit of guest accounts, please try again later or sign up": "guest-limit",
+
 	"check:Empty username.":                                   "username-required",
 	"check:Username cannot be an email address":               "username-invalid",
 	"check:Username cannot contain white spaces":              "username-invalid",

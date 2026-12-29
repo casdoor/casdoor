@@ -18,6 +18,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -1033,7 +1034,7 @@ func parseAndValidateSubjectToken(subjectToken string, requestingClientId string
 }
 
 // createGuestUserToken creates a new guest user and returns a token for them.
-func createGuestUserToken(application *Application, clientSecret string, verifier string, lang string) (*Token, *TokenError, error) {
+func createGuestUserToken(application *Application, clientSecret string, clientIp string, lang string) (*Token, *TokenError, error) {
 	if clientSecret != "" && !application.IsClientSecretValid(clientSecret) {
 		return nil, &TokenError{
 			Error:            InvalidClient,
@@ -1041,70 +1042,26 @@ func createGuestUserToken(application *Application, clientSecret string, verifie
 		}, nil
 	}
 
-	guestUsername := generateGuestUsername()
-	guestPassword := util.GenerateId()
-
-	organization, err := GetOrganization(util.GetId("admin", application.Organization))
+	err := CheckGuestSignin(application, clientIp, clientSecret == "", lang)
 	if err != nil {
+		var limitErr *GuestLimitError
+		if errors.As(err, &limitErr) {
+			return nil, &TokenError{
+				Error:            "temporarily_unavailable",
+				ErrorDescription: err.Error(),
+			}, nil
+		}
 		return nil, &TokenError{
-			Error:            EndpointError,
-			ErrorDescription: fmt.Sprintf("failed to get organization: %s", err.Error()),
-		}, nil
-	}
-	if organization == nil {
-		return nil, &TokenError{
-			Error:            InvalidClient,
-			ErrorDescription: fmt.Sprintf("organization: %s does not exist", application.Organization),
-		}, nil
-	}
-
-	initScore, err := organization.GetInitScore()
-	if err != nil {
-		return nil, &TokenError{
-			Error:            EndpointError,
-			ErrorDescription: fmt.Sprintf("failed to get init score: %s", err.Error()),
+			Error:            InvalidGrant,
+			ErrorDescription: err.Error(),
 		}, nil
 	}
 
-	newUserId, idErr := GenerateIdForNewUser(application)
-	if idErr != nil {
-		newUserId = util.GenerateId()
-	}
-
-	guestUser := &User{
-		Owner:             application.Organization,
-		Name:              guestUsername,
-		CreatedTime:       util.GetCurrentTime(),
-		Id:                newUserId,
-		Type:              "normal-user",
-		Password:          guestPassword,
-		Tag:               "guest-user",
-		DisplayName:       fmt.Sprintf("Guest_%s", guestUsername[:8]),
-		Avatar:            "",
-		Address:           []string{},
-		Email:             "",
-		Phone:             "",
-		Score:             initScore,
-		IsAdmin:           false,
-		IsForbidden:       false,
-		IsDeleted:         false,
-		SignupApplication: application.Name,
-		Properties:        map[string]string{},
-		RegisterType:      "Guest Signup",
-		RegisterSource:    fmt.Sprintf("%s/%s", application.Organization, application.Name),
-	}
-
-	affected, err := AddUser(guestUser, lang)
+	guestUser, err := CreateGuestUser(application, clientIp, lang)
 	if err != nil {
 		return nil, &TokenError{
 			Error:            EndpointError,
 			ErrorDescription: fmt.Sprintf("failed to create guest user: %s", err.Error()),
-		}, nil
-	}
-	if !affected {
-		return nil, &TokenError{
-			Error:            EndpointError,
-			ErrorDescription: "failed to create guest user",
 		}, nil
 	}
 

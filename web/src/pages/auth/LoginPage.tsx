@@ -1558,6 +1558,20 @@ export default function LoginPage({type = "login", application: applicationProp,
   // the QR panels replace the credential form entirely
   const isPanelMethod = loginMethod === "wechat" || loginMethod === "device" || loginMethod === "certificate";
   // device login is offered next to the form when the application asks for it
+  // a guest needs signup to be allowed, Casdoor creates a user for each guest
+  const guestSigninOnLoginPage = type !== "device" && !!application.enableGuestSignin && Setting.isSignupAllowed(application);
+  const signinAsGuest = () => {
+    if (preview) {
+      return;
+    }
+    doLogin(applyRequestType({
+      application: application.name,
+      organization: application.organization,
+      signinMethod: "Guest",
+      autoSignin: true,
+      language: Setting.getLanguage(),
+    }));
+  };
   const deviceLoginOnLoginPage = type !== "device" && (application.signinMethods ?? []).some(
     (item: any) => item.name === "Device login" && item.rule === "Login page",
   );
@@ -1873,6 +1887,11 @@ export default function LoginPage({type = "login", application: applicationProp,
           {type === "device" ? (
             <Button type="button" variant="outline" className="w-full" onClick={cancelDeviceLogin}>
               {i18next.t("general:Cancel")}
+            </Button>
+          ) : null}
+          {guestSigninOnLoginPage ? (
+            <Button type="button" variant="outline" className="login-guest-button w-full" disabled={loading} onClick={signinAsGuest}>
+              {i18next.t("login:Continue as guest")}
             </Button>
           ) : null}
         </div>

@@ -957,6 +957,26 @@ func signinToUserOrganization(authForm *form.AuthForm) error {
 // withOtherOrganizationHint tells a user not found on the sign-in page of the built-in organization where the users of
 // other organizations sign in. It is added to every unknown name, so it does not tell whether the account exists elsewhere,
 // and not when unknown users are masked as wrong passwords
+// createGuestForSignin creates the guest user of a visitor who clicks "Continue as guest" on the sign-in page.
+// The browser has no client secret, so every guest is counted against the visitor's IP address.
+func (c *ApiController) createGuestForSignin(authForm *form.AuthForm) (*object.User, error) {
+	application, err := getSigninApplication(fmt.Sprintf("admin/%s", authForm.Application), authForm.Organization)
+	if err != nil {
+		return nil, err
+	}
+	if application == nil {
+		return nil, fmt.Errorf(c.T("auth:The application: %s does not exist"), authForm.Application)
+	}
+
+	clientIp := util.GetClientIpFromRequest(c.Ctx.Request)
+	err = object.CheckGuestSignin(application, clientIp, true, c.GetAcceptLanguage())
+	if err != nil {
+		return nil, err
+	}
+
+	return object.CreateGuestUser(application, clientIp, c.GetAcceptLanguage())
+}
+
 func (c *ApiController) withOtherOrganizationHint(err error, authForm *form.AuthForm) error {
 	var signinErr *object.SigninError
 	if authForm.Type != ResponseTypeLogin || authForm.Organization != object.CasdoorOrganization || conf.GetConfigBool("enableErrorMask") || !errors.As(err, &signinErr) || signinErr.Reason != object.SigninReasonUserNotFound {
@@ -1009,10 +1029,14 @@ func (c *ApiController) Login() {
 	isCertSignin := authForm.SigninMethod == object.SigninMethodCertificate && c.GetMfaUserSession() == ""
 	// a trusted device signs the challenge through the device agent, the device is the credential
 	isDeviceSignin := authForm.SigninMethod == object.SigninMethodDevice && c.GetMfaUserSession() == ""
+	// a guest posts nothing, a new guest user is created for the visitor
+	isGuestSignin := authForm.SigninMethod == object.SigninMethodGuest && c.GetMfaUserSession() == ""
 
-	if authForm.Username != "" || isMagicLinkSignin || isCertSignin || isDeviceSignin {
+	if authForm.Username != "" || isMagicLinkSignin || isCertSignin || isDeviceSignin || isGuestSignin {
 		var user *object.User
-		if isMagicLinkSignin {
+		if isGuestSignin {
+			user, err = c.createGuestForSignin(&authForm)
+		} else if isMagicLinkSignin {
 			// the one-time link in the email is the credential, it proves the address
 			user, err = c.checkMagicLinkSignin(&authForm)
 			if err == nil {

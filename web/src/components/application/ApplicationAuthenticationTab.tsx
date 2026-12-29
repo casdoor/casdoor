@@ -58,6 +58,28 @@ export function ApplicationAuthenticationTab({application, updateField}: Applica
           />
         </FormRow>
       ) : null}
+      {application.organization !== "built-in" && application.enableGuestSignin ? (
+        <>
+          <FormRow labelKey="application:Guest signin IP limit">
+            <Input
+              type="number"
+              min={-1}
+              placeholder="10"
+              value={application.guestSigninIpLimit || ""}
+              onChange={(e) => updateField("guestSigninIpLimit", Setting.myParseInt(e.target.value))}
+            />
+          </FormRow>
+          <FormRow labelKey="application:Guest signin daily limit">
+            <Input
+              type="number"
+              min={0}
+              placeholder="0"
+              value={application.guestSigninDailyLimit || ""}
+              onChange={(e) => updateField("guestSigninDailyLimit", Setting.myParseInt(e.target.value))}
+            />
+          </FormRow>
+        </>
+      ) : null}
       <FormRow labelKey="application:Enable exclusive signin">
         <Switch
           checked={!!application.enableExclusiveSignin}
