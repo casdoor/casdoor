@@ -34,13 +34,41 @@ var addPathsWithoutName = map[string]bool{
 	"/api/add-transaction":    true,
 }
 
+// these update APIs find their object without the "id" query parameter
+var updatePathsWithoutId = map[string]bool{
+	"/api/update-device":      true,
+	"/api/update-flow":        true,
+	"/api/update-ldap":        true,
+	"/api/update-permissions": true,
+	"/api/update-session":     true,
+	"/api/update-setting":     true,
+	"/api/update-user":        true,
+}
+
+// these delete APIs take no object with a name in the body
+var deletePathsWithoutName = map[string]bool{
+	"/api/delete-device":              true,
+	"/api/delete-flow":                true,
+	"/api/delete-ldap":                true,
+	"/api/delete-mfa":                 true,
+	"/api/delete-my-session":          true,
+	"/api/delete-my-vault-credential": true,
+	"/api/delete-own-account":         true,
+}
+
 func FieldValidationFilter(ctx *context.Context) {
 	if ctx.Input.Method() != "POST" {
 		return
 	}
 
 	urlPath := ctx.Request.URL.Path
-	if !(strings.HasPrefix(urlPath, "/api/add-") || strings.HasPrefix(urlPath, "/api/update-")) {
+	isDelete := strings.HasPrefix(urlPath, "/api/delete-") && !deletePathsWithoutName[urlPath]
+	if !(strings.HasPrefix(urlPath, "/api/add-") || strings.HasPrefix(urlPath, "/api/update-") || isDelete) {
+		return
+	}
+
+	if strings.HasPrefix(urlPath, "/api/update-") && !updatePathsWithoutId[urlPath] && strings.TrimSpace(ctx.Input.Query("id")) == "" {
+		responseError(ctx, "Parameter 'id' cannot be empty, pass the object as ?id=<owner>/<name>")
 		return
 	}
 
@@ -55,6 +83,13 @@ func FieldValidationFilter(ctx *context.Context) {
 		Name string `json:"name"`
 	}
 	if err := json.Unmarshal(bodyBytes, &requestData); err != nil {
+		return
+	}
+
+	if isDelete {
+		if strings.TrimSpace(requestData.Name) == "" {
+			responseError(ctx, "Field 'name' cannot be empty, send the object to delete as the JSON body, such as {\"owner\": \"...\", \"name\": \"...\"}")
+		}
 		return
 	}
 
