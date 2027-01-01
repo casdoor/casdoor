@@ -55,7 +55,7 @@ type Syncer struct {
 	Host             string         `xorm:"varchar(100)" json:"host"`
 	Port             int            `json:"port"`
 	User             string         `xorm:"varchar(100)" json:"user"`
-	Password         string         `xorm:"varchar(150)" json:"password"`
+	Password         string         `xorm:"mediumtext" json:"password"`
 	SshHost          string         `xorm:"varchar(100)" json:"sshHost"`
 	SshPort          int            `json:"sshPort"`
 	SshUser          string         `xorm:"varchar(100)" json:"sshUser"`
