@@ -223,6 +223,25 @@ func DeleteRole(role *Role) (bool, error) {
 		}
 	}
 
+	// otherwise a new role with the same name would inherit the old role's place as a sub-role
+	parentRoles := []*Role{}
+	err = ormer.Engine.Where("roles like ?", "%"+roleId+"\"%").Find(&parentRoles)
+	if err != nil {
+		return false, err
+	}
+
+	for _, parentRole := range parentRoles {
+		if !util.InSlice(parentRole.Roles, roleId) {
+			continue
+		}
+
+		parentRole.Roles = util.DeleteVal(parentRole.Roles, roleId)
+		_, err = ormer.Engine.ID(core.PK{parentRole.Owner, parentRole.Name}).Cols("roles").Update(parentRole)
+		if err != nil {
+			return false, err
+		}
+	}
+
 	return deleteRole(role)
 }
 
