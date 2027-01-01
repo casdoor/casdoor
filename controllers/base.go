@@ -492,8 +492,8 @@ func (c *ApiController) Finish() {
 	if strings.HasPrefix(c.Ctx.Input.URL(), "/api") {
 		startTime := c.Ctx.Input.GetData("startTime")
 		if startTime != nil {
-			latency := time.Since(startTime.(time.Time)).Milliseconds()
-			object.ApiLatency.WithLabelValues(c.Ctx.Input.URL(), c.Ctx.Input.Method()).Observe(float64(latency))
+			latency := float64(time.Since(startTime.(time.Time)).Microseconds()) / 1000
+			object.ApiLatency.WithLabelValues(c.Ctx.Input.URL(), c.Ctx.Input.Method()).Observe(latency)
 		}
 	}
 	c.Controller.Finish()

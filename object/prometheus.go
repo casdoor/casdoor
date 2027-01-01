@@ -49,8 +49,9 @@ var (
 	}, []string{"path", "method"})
 
 	ApiLatency = promauto.NewHistogramVec(prometheus.HistogramOpts{
-		Name: "casdoor_api_latency",
-		Help: "API processing latency in milliseconds",
+		Name:    "casdoor_api_latency",
+		Help:    "API processing latency in milliseconds",
+		Buckets: []float64{1, 2.5, 5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000},
 	}, []string{"path", "method"})
 
 	CpuUsage = promauto.NewGaugeVec(prometheus.GaugeOpts{
