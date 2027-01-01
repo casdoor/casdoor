@@ -159,7 +159,7 @@ func (c *RootController) CasP3ProxyValidate() {
 
 func getCasPgtCallbackClient(applicationId string) *http.Client {
 	application, err := object.GetApplication(applicationId)
-	if err == nil && application != nil && application.Organization == "built-in" {
+	if err == nil && application != nil && object.IsIntranetTrusted(application.Organization) {
 		return &http.Client{Timeout: 10 * time.Second}
 	}
 	return util.NewInternetOnlyHttpClient(10 * time.Second)

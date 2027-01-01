@@ -296,7 +296,7 @@ func signSsfEvent(stream *SsfStream, eventType string, subject map[string]interf
 }
 
 func getSsfHttpClient(stream *SsfStream) *http.Client {
-	if stream.Owner == "built-in" || conf.GetConfigBool("ssfAllowIntranet") {
+	if IsIntranetTrusted(stream.Owner) || conf.GetConfigBool("ssfAllowIntranet") {
 		return &http.Client{Timeout: 15 * time.Second}
 	}
 	return util.NewInternetOnlyHttpClient(15 * time.Second)

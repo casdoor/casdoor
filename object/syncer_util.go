@@ -35,7 +35,7 @@ type Credential struct {
 }
 
 func (syncer *Syncer) getHttpClient() *http.Client {
-	if syncer.Organization != "built-in" {
+	if !IsIntranetTrusted(syncer.Organization) {
 		return util.NewInternetOnlyHttpClient(30 * time.Second)
 	}
 	return &http.Client{Timeout: 30 * time.Second}

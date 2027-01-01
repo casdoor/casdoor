@@ -406,6 +406,13 @@ func HidesUpgrades() bool {
 	return license != nil && license.Kind == KindOnPremise
 }
 
+// IsHosted tells whether this Casdoor is an instance hosted by Casdoor Cloud, on servers it shares with other
+// instances: its global admins are customers, so what they configure must not reach the intranet either
+func IsHosted() bool {
+	license, _, _ := getState()
+	return license != nil && license.Kind == KindSaaS
+}
+
 // UpgradeUrl tells where the upgrade offers of a hosted instance lead: the page of the Casdoor Cloud console that
 // finds the instance by the host the console runs at and changes its plan, instead of the prices of the self-hosted
 // editions. It is empty elsewhere.

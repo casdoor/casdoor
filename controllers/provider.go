@@ -20,6 +20,7 @@ import (
 
 	"github.com/beego/beego/v2/core/utils/pagination"
 	"github.com/casdoor/casdoor/conf"
+	"github.com/casdoor/casdoor/edition"
 	"github.com/casdoor/casdoor/idp"
 	"github.com/casdoor/casdoor/object"
 	"github.com/casdoor/casdoor/util"
@@ -163,7 +164,7 @@ func (c *ApiController) GetIdpDiscovery() {
 	issuer := c.Ctx.Input.Query("issuer")
 
 	isGlobalAdmin, user := c.isGlobalAdmin()
-	isTrusted := isGlobalAdmin || (user != nil && !object.IsTenantOwner(user.Owner))
+	isTrusted := (isGlobalAdmin && !edition.IsHosted()) || (user != nil && !object.IsTenantOwner(user.Owner))
 	discovery, err := idp.GetOidcDiscoveryByAdmin(issuer, isTrusted)
 	if err != nil {
 		c.ResponseError(err.Error())

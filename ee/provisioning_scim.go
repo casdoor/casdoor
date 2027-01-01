@@ -37,7 +37,7 @@ type scimProvisioningTarget struct {
 func newScimProvisioningTarget(application *object.Application) *scimProvisioningTarget {
 	client := util.NewInternetOnlyHttpClient(30 * time.Second)
 	// the systems behind the applications of a private deployment are usually on its intranet
-	if application.Organization == "built-in" || conf.GetConfigBool("provisioningAllowIntranet") {
+	if object.IsIntranetTrusted(application.Organization) || conf.GetConfigBool("provisioningAllowIntranet") {
 		client = &http.Client{Timeout: 30 * time.Second}
 	}
 	return &scimProvisioningTarget{application: application, config: application.Provisioning, client: client}

@@ -26,14 +26,14 @@ import (
 
 var (
 	webhookClient = &http.Client{Timeout: 30 * time.Second}
-	// only global admins manage the webhooks of "built-in", the ones of other organizations
-	// must not reach the intranet, as their responses are readable by the org admins
+	// only global admins manage the webhooks of "built-in", the ones of other organizations, and all of them on a
+	// hosted instance, must not reach the intranet, as their responses are readable by the org admins
 	webhookInternetOnlyClient = util.NewInternetOnlyHttpClient(30 * time.Second)
 )
 
 func sendWebhook(webhook *Webhook, record *Record, extendedUser *User) (int, string, error) {
 	client := webhookClient
-	if webhook.Organization != "built-in" {
+	if !IsIntranetTrusted(webhook.Organization) {
 		client = webhookInternetOnlyClient
 	}
 	userMap := make(map[string]interface{})

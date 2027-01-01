@@ -18,6 +18,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/casdoor/casdoor/edition"
 	"github.com/casdoor/casdoor/email"
 	"github.com/casdoor/casdoor/notification"
 	"github.com/casdoor/casdoor/util"
@@ -28,7 +29,17 @@ import (
 // "admin" and "built-in", which only global admins manage, and the organizations a global admin trusts.
 // The hosts of a tenant provider must not reach the intranet, like the webhooks of the organizations.
 func IsTenantOwner(owner string) bool {
+	if edition.IsHosted() {
+		return true
+	}
 	return owner != "admin" && owner != "built-in" && !isTrustedOrganization(owner)
+}
+
+// IsIntranetTrusted tells whether what the organization configures (webhooks, syncers, MCP servers, etc.) may reach
+// the intranet: only "built-in", managed by the global admins, and not on a hosted instance, whose global admins are
+// customers sharing the servers with other instances
+func IsIntranetTrusted(owner string) bool {
+	return owner == "built-in" && !edition.IsHosted()
 }
 
 func isTenantProvider(provider *Provider) bool {

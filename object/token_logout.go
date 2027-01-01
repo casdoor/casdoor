@@ -162,7 +162,7 @@ func postLogoutForm(application *Application, logoutUrl string, form url.Values)
 			return http.ErrUseLastResponse
 		},
 	}
-	if application.Organization != "built-in" {
+	if !IsIntranetTrusted(application.Organization) {
 		client.Transport = util.NewNonLocalHttpTransport(30 * time.Second)
 	}
 

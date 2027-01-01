@@ -135,7 +135,7 @@ func GetSsfReceiver(id string) (*SsfReceiver, error) {
 }
 
 func isSsfReceiverInternetOnly(receiver *SsfReceiver) bool {
-	return receiver.Owner != "built-in" && !conf.GetConfigBool("ssfAllowIntranet")
+	return !IsIntranetTrusted(receiver.Owner) && !conf.GetConfigBool("ssfAllowIntranet")
 }
 
 // discoverSsfJwksUri finds the keys of the transmitter in its SSF metadata, or in the RISC metadata of Google

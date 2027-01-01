@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/casdoor/casdoor/conf"
+	"github.com/casdoor/casdoor/edition"
 	"github.com/casdoor/casdoor/proxy"
 	"github.com/casdoor/casdoor/util"
 	"github.com/go-jose/go-jose/v4"
@@ -71,7 +72,7 @@ func fetchFederatedJson(url string, v interface{}, internetOnly bool) error {
 	}
 
 	client := proxy.GetHttpClient(url)
-	if internetOnly {
+	if internetOnly || edition.IsHosted() {
 		client = util.NewInternetOnlyHttpClient(30 * time.Second)
 	}
 	req, err := http.NewRequest("GET", url, nil)

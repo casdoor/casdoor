@@ -24,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/casdoor/casdoor/edition"
 	"github.com/casdoor/casdoor/util"
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"golang.org/x/oauth2"
@@ -38,7 +39,7 @@ type InnerMcpServer struct {
 
 func getServerHttpClient(ctx context.Context, owner string, token string) *http.Client {
 	var httpClient *http.Client
-	if owner != "built-in" {
+	if owner != "built-in" || edition.IsHosted() {
 		httpClient = util.NewInternetOnlyHttpClient(30 * time.Second)
 		ctx = context.WithValue(ctx, oauth2.HTTPClient, httpClient)
 	}
