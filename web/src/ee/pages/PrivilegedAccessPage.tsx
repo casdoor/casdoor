@@ -128,10 +128,10 @@ function RevealDialog({revealed, onClose}: {revealed: any; onClose: () => void})
         <dl className="grid grid-cols-[120px_1fr_auto] items-center gap-x-3 gap-y-2 text-sm">
           <dt className="text-muted-foreground">{i18next.t("signup:Username")}</dt>
           <dd className="break-all font-mono">{revealed.username}</dd>
-          <dd><Button variant="ghost" size="sm" onClick={() => Setting.copyToClipboard(revealed.username)}><Copy className="size-4" /></Button></dd>
+          <dd><Button variant="ghost" size="sm" aria-label={`${i18next.t("general:Copy")} ${i18next.t("signup:Username")}`} onClick={() => Setting.copyToClipboard(revealed.username)}><Copy className="size-4" /></Button></dd>
           <dt className="text-muted-foreground">{i18next.t("general:Password")}</dt>
           <dd className="break-all font-mono">{revealed.password}</dd>
-          <dd><Button variant="ghost" size="sm" onClick={() => Setting.copyToClipboard(revealed.password)}><Copy className="size-4" /></Button></dd>
+          <dd><Button variant="ghost" size="sm" aria-label={`${i18next.t("general:Copy")} ${i18next.t("general:Password")}`} onClick={() => Setting.copyToClipboard(revealed.password)}><Copy className="size-4" /></Button></dd>
         </dl>
         <div className="text-xs text-muted-foreground">{i18next.t("pam:Hidden again in %s seconds").replace("%s", String(Math.max(0, left)))}</div>
       </DialogContent>
