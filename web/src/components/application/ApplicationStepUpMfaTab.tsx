@@ -32,7 +32,7 @@ function CodeBlock({text, wrap}: {text: string; wrap?: boolean}) {
   return (
     <div className="relative">
       <pre className={cn("overflow-x-auto rounded-md border bg-muted/50 p-3 pr-10 font-mono text-xs leading-relaxed", wrap && "whitespace-pre-wrap break-all")}>{text}</pre>
-      <Button variant="ghost" size="icon" className="absolute right-1 top-1 size-7" onClick={() => Setting.copyToClipboard(text)}>
+      <Button variant="ghost" size="icon" className="absolute right-1 top-1 size-7" aria-label={i18next.t("general:Copy")} onClick={() => Setting.copyToClipboard(text)}>
         <Copy className="size-3.5" />
       </Button>
     </div>
