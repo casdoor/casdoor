@@ -16,7 +16,9 @@ package controllers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/beego/beego/v2/core/utils/pagination"
@@ -129,6 +131,10 @@ func (c *ApiController) GetApplication() {
 
 	clientIp := util.GetClientIpFromRequest(c.Ctx.Request)
 	object.CheckEntryIp(clientIp, nil, application, nil, c.GetAcceptLanguage())
+
+	if application != nil {
+		c.Ctx.Output.Header("ETag", `"`+object.ApplicationScopesETag(application.Scopes)+`"`)
+	}
 
 	if scope := c.getDelegatedScope(); scope.Can(ee.DelegatedActionApplications) && scope.HasApplication(application) {
 		c.ResponseOk(application)
@@ -300,7 +306,13 @@ func (c *ApiController) UpdateApplication() {
 		}
 	}
 
-	c.Data["json"] = WrapActionResponse(object.UpdateApplication(id, &application, c.IsGlobalAdmin(), c.GetAcceptLanguage(), columns))
+	affected, err := object.UpdateApplicationWithIfMatch(id, &application, c.IsGlobalAdmin(), c.GetAcceptLanguage(), columns, c.Ctx.Request.Header.Get("If-Match"))
+	if errors.Is(err, object.ErrApplicationScopesPreconditionFailed) {
+		c.Ctx.Output.SetStatus(http.StatusPreconditionFailed)
+		c.ResponseError(err.Error())
+		return
+	}
+	c.Data["json"] = WrapActionResponse(affected, err)
 	c.ServeJSON()
 }
 

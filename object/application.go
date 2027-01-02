@@ -15,9 +15,12 @@
 package object
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/casdoor/casdoor/i18n"
 	"github.com/casdoor/casdoor/util"
@@ -557,7 +560,64 @@ func GetApplication(id string) (*Application, error) {
 	return getApplication(owner, name)
 }
 
+// ErrApplicationScopesPreconditionFailed is returned when an If-Match
+// precondition on the application's scopes does not match the stored scopes.
+var ErrApplicationScopesPreconditionFailed = errors.New("the application scopes have changed since they were read, re-read the application and retry")
+
+// ApplicationScopesETag returns a strong ETag value (without quotes) for an
+// application's scopes, so clients can guard a scopes update with If-Match
+// and avoid silently overwriting a concurrent edit.
+func ApplicationScopesETag(scopes []*ScopeItem) string {
+	if scopes == nil {
+		scopes = []*ScopeItem{}
+	}
+	data, err := json.Marshal(scopes)
+	if err != nil {
+		data = []byte("[]")
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])
+}
+
+// ScopesETagMatches reports whether an If-Match header value matches the
+// current scopes. It accepts a bare or quoted ETag and "*" (any current
+// value, for an application that exists).
+func ScopesETagMatches(ifMatch string, scopes []*ScopeItem) bool {
+	ifMatch = strings.TrimSpace(ifMatch)
+	if ifMatch == "*" {
+		return true
+	}
+	ifMatch = strings.TrimPrefix(ifMatch, "W/")
+	ifMatch = strings.Trim(ifMatch, "\"")
+	if ifMatch == "" {
+		return false
+	}
+	return ifMatch == ApplicationScopesETag(scopes)
+}
+
+func getApplicationRawScopes(owner string, name string) (string, error) {
+	var row struct {
+		Scopes string `xorm:"scopes"`
+	}
+	_, err := ormer.Engine.Table(&Application{}).Where("owner = ? and name = ?", owner, name).Cols("scopes").Get(&row)
+	return row.Scopes, err
+}
+
 func UpdateApplication(id string, application *Application, isGlobalAdmin bool, lang string, columns []string) (bool, error) {
+	return updateApplication(id, application, isGlobalAdmin, lang, columns, "")
+}
+
+// UpdateApplicationWithIfMatch is UpdateApplication with an optional If-Match
+// precondition on the application's scopes. When ifMatch is non-empty and no
+// longer matches the stored scopes, nothing is written and
+// ErrApplicationScopesPreconditionFailed is returned. The write itself is
+// guarded by the scopes value read here, so a concurrent scopes change
+// between the check and the update also fails instead of being overwritten.
+func UpdateApplicationWithIfMatch(id string, application *Application, isGlobalAdmin bool, lang string, columns []string, ifMatch string) (bool, error) {
+	return updateApplication(id, application, isGlobalAdmin, lang, columns, ifMatch)
+}
+
+func updateApplication(id string, application *Application, isGlobalAdmin bool, lang string, columns []string, ifMatch string) (bool, error) {
 	owner, name, err := util.GetOwnerAndNameFromIdWithError(id)
 	if err != nil {
 		return false, err
@@ -565,6 +625,10 @@ func UpdateApplication(id string, application *Application, isGlobalAdmin bool, 
 	oldApplication, err := getApplication(owner, name)
 	if oldApplication == nil {
 		return false, err
+	}
+
+	if ifMatch != "" && !ScopesETagMatches(ifMatch, oldApplication.Scopes) {
+		return false, ErrApplicationScopesPreconditionFailed
 	}
 
 	if !isGlobalAdmin && oldApplication.Organization != application.Organization {
@@ -626,6 +690,17 @@ func UpdateApplication(id string, application *Application, isGlobalAdmin bool, 
 	}
 
 	session := ormer.Engine.ID(core.PK{owner, name}).Where("organization = ?", oldApplication.Organization)
+	if ifMatch != "" {
+		rawScopes, err := getApplicationRawScopes(owner, name)
+		if err != nil {
+			return false, err
+		}
+		if rawScopes == "" {
+			session = session.Where("(scopes is null or scopes = ?)", "")
+		} else {
+			session = session.Where("scopes = ?", rawScopes)
+		}
+	}
 	if len(columns) > 0 {
 		session = session.MustCols(columns...)
 	} else {
@@ -640,6 +715,15 @@ func UpdateApplication(id string, application *Application, isGlobalAdmin bool, 
 	affected, err := session.Update(application)
 	if err != nil {
 		return false, err
+	}
+	if ifMatch != "" && affected == 0 {
+		// Either a concurrent scopes change won the race, or the update
+		// wrote identical values and the driver reported no affected rows.
+		current, err := getApplication(owner, name)
+		if err != nil || current == nil || !ScopesETagMatches(ifMatch, current.Scopes) {
+			return false, ErrApplicationScopesPreconditionFailed
+		}
+		return true, nil
 	}
 
 	ClearProvisioningApplicationCache()
